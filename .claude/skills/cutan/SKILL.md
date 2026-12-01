@@ -176,6 +176,7 @@ The names and methods the `cutout_animation` genre adds to the core vocabulary, 
 | `turn` | 2 | a, b-name | Turn a character to the view `to` — the classic cut-out turn. |
 | `walk` | 4 | a, b-name | Walk: the body travels on `x` while the gait moves it — legs that alternate, a hop, a bounce, a glide (an#214, an#224). |
 | `speech_pulse` | 1 | a, b-name | Pulse a part on each syllable: speech carried without a mouth. |
+| `trip` | 1 | a, b-name | A trip (cutan#203): the foot is caught, and the body pitches forward about the planted foot's toe, arms reaching out; it catches itself and comes back upright (`recover`, the default) or falls on its face. |
 
 ### Expression presets
 

@@ -123,6 +123,7 @@ Every parameter, with its default (generated from the code; never pass one that 
 | `turn` | `to` = `'back'`, `direction` = `'right'`, `from_direction`, `duration` = `0.3`, `view_set` = `'view'`, `step_hz`, `faces`, `from_view` |
 | `walk` | `to_x`, `distance`, `direction`, `steps`, `step_s`, `step_length`, `stride`, `lift`, `bob`, `arm_swing`, `rock`, `hem_tilt`, `hop_height`, `lean`, `view`, `gait`, `legs`, `arms`, `scale` |
 | `speech_pulse` | `beats` = `(0.0,)`, `strength` = `0.06`, `part` = `'head'`, `attack` = `0.06`, `release` = `0.1` |
+| `trip` | `recover` = `True`, `toward`, `pitch` = `0.45`, `pitch_s` = `0.22`, `hold_s` = `0.08`, `recover_s` = `0.3`, `fall_s` = `0.5`, `bounce` = `0.06`, `toe`, `ground` = `0.0`, `arm_lift` = `1.1`, `arms`, `scale` |
 <!-- presets:end -->
 
 ## Part paths

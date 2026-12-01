@@ -47,8 +47,8 @@ so an author never passes ``rest``.
 >>> play_problems(desc, "moonwalk")  # doctest: +NORMALIZE_WHITESPACE
 ["no animation 'moonwalk': the descriptor declares ['blink', 'idle_breath'] and no
   motion preset has that name (presets: ['crawl', 'hop', 'nod', 'point', 'pop_in',
-  'shake', 'slide_in', 'slide_out', 'speech_pulse', 'squash_stretch', 'turn',
-  'waddle', 'walk'])"]
+  'shake', 'slide_in', 'slide_out', 'speech_pulse', 'squash_stretch', 'trip',
+  'turn', 'waddle', 'walk'])"]
 >>> play_source(desc, "hop"), play_source(None, "hop"), play_source(desc, "blink")
 ('preset', 'preset', 'descriptor')
 """
@@ -227,6 +227,11 @@ GAIT_ARG = "gait"
 #: the compiler fills it from the built stage placement. Reserved: an author
 #: sets a length in scene px instead.
 SCALE_ARG = "scale"
+#: The keyword a preset takes the floor's height in, below the entity's origin
+#: (``trip``, cutan#203: it pitches about a toe on the floor); played by name on a
+#: character, the compiler fills it from the rig (its root bone, the ground
+#: contact, below its origin).
+GROUND_ARG = "ground"
 #: The arg a preset that cares about stepped timing takes: the compiler fills
 #: in the shot's ``step_hz`` when the author did not (an#273: a ``turn`` too
 #: short to show its squash between two steps is a hard swap).

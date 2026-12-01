@@ -50,6 +50,7 @@ from cutan.characters.play import (
     GAIT_ARG,
     PARTS_ARG,
     SCALE_ARG,
+    GROUND_ARG,
     STEP_HZ_ARG,
     VIEW_ARG,
     facing_at,
@@ -2706,6 +2707,30 @@ def _drawn_scale(entity: str, vocab: _SwapVocabulary | None) -> float | None:
     return abs(float(transform.scale_y))
 
 
+def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | None:
+    """How far below the entity's origin its feet stand, in scene px: the rig's
+    root bone (the ground contact, cutan's rig contract) below its origin (an's
+    :func:`~an.stage.rig.rig_origin`, the point its placement refers to), at the
+    rig's build factor and the figure's drawn scale. ``None`` with no descriptor
+    rig or no built node (cutan#203: a ``trip`` pitches about a toe on the floor).
+    """
+    if vocab is None:
+        return None
+    desc = vocab.descriptors.get(entity)
+    scale = _drawn_scale(entity, vocab)
+    if desc is None or scale is None:
+        return None
+    from an.stage.rig import bone_positions, rig_origin
+
+    bones = getattr(desc, "bones", None) or []
+    roots = [b.name for b in bones if getattr(b, "parent", None) is None]
+    positions = bone_positions(desc)
+    if len(roots) != 1 or roots[0] not in positions:
+        return None
+    k = float(vocab.entity_scale.get(entity, 1.0))
+    return (positions[roots[0]][1] - rig_origin(desc)[1]) * k * scale
+
+
 def preset_context_of(vocab: _SwapVocabulary | None, *, policy: Any = None):
     """``(entity_id, play) -> PresetContext`` for the extent resolver
     (:func:`cutan.characters.play.play_extent_for`): exactly the ``gait`` and
@@ -2812,6 +2837,11 @@ def _with_view_and_posed_parts(
         scale = _drawn_scale(entity, vocab)
         if scale is not None:
             args = {**args, SCALE_ARG: scale}
+            action = action.model_copy(update={"args": args})
+    if preset_takes(action.animation, GROUND_ARG) and GROUND_ARG not in args:
+        ground = _ground_below_origin(entity, vocab)
+        if ground is not None:
+            args = {**args, GROUND_ARG: ground}
             action = action.model_copy(update={"args": args})
     posed: dict[tuple[str, str], _StepCurve] = {}
     if posed_view is not None and entity in vocab.descriptors:
