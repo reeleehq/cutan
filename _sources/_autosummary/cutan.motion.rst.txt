@@ -28,6 +28,7 @@ cutan.motion
       nod
       point
       speech_pulse
+      trip
       turn
       waddle
       walk

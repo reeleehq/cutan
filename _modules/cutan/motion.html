@@ -206,7 +206,7 @@
 </span><span id="line-18"><span class="sd">the genre's presets into it.</span>
 </span><span id="line-19">
 </span><span id="line-20"><span class="sd">&gt;&gt;&gt; sorted(RIG_PRESETS), set(RIG_PRESETS) &lt;= set(PRESETS)</span>
-</span><span id="line-21"><span class="sd">(['nod', 'point', 'speech_pulse', 'turn', 'waddle', 'walk'], True)</span>
+</span><span id="line-21"><span class="sd">(['nod', 'point', 'speech_pulse', 'trip', 'turn', 'waddle', 'walk'], True)</span>
 </span><span id="line-22"><span class="sd">&gt;&gt;&gt; [(f.action.target, round(f.action.to_value, 2)) for f in _tweens(nod("charlie", count=1))]</span>
 </span><span id="line-23"><span class="sd">[('charlie/head', 0.18), ('charlie/head', 0.0)]</span>
 </span><span id="line-24"><span class="sd">"""</span>
@@ -1232,61 +1232,287 @@
 
 </span><span id="line-1021">
 </span><span id="line-1022">
-</span><span id="line-1023"><span class="c1">#: The genre's presets, by name.</span>
-</span><span id="line-1024"><span class="n">RIG_PRESETS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Action</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-1025">    <span class="n">f</span><span class="o">.</span><span class="vm">__name__</span><span class="p">:</span> <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">nod</span><span class="p">,</span> <span class="n">point</span><span class="p">,</span> <span class="n">waddle</span><span class="p">,</span> <span class="n">turn</span><span class="p">,</span> <span class="n">walk</span><span class="p">,</span> <span class="n">speech_pulse</span><span class="p">)</span>
-</span><span id="line-1026"><span class="p">}</span>
-</span><span id="line-1027"><span class="c1">#: Each genre preset's vocabulary version (ADR 0003 decision 2): bump one in the</span>
-</span><span id="line-1028"><span class="c1">#: SAME change that makes it expand differently for the same args, so every shot</span>
-</span><span id="line-1029"><span class="c1">#: that plays it re-renders visibly instead of silently.</span>
-</span><span id="line-1030"><span class="n">RIG_PRESET_VERSIONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-1031">    <span class="o">**</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="s2">"1"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">RIG_PRESETS</span><span class="p">},</span>
-</span><span id="line-1032">    <span class="c1"># 2 (an#224): the gaits, a legless figure glides instead of rocking, and</span>
-</span><span id="line-1033">    <span class="c1"># the default lengths scale with the figure's drawn scale.</span>
-</span><span id="line-1034">    <span class="c1"># 3 (cutan#13): the drawn scale is the stage scale, not the pose at the</span>
-</span><span id="line-1035">    <span class="c1"># play's start (a figure resized by an authored move strides as drawn).</span>
-</span><span id="line-1036">    <span class="c1"># turn 2 (an#273): a turn shorter than a step is a hard swap, not a squash</span>
-</span><span id="line-1037">    <span class="c1"># that vanishes on the stepped frame between.</span>
-</span><span id="line-1038">    <span class="s2">"turn"</span><span class="p">:</span> <span class="s2">"2"</span><span class="p">,</span>
-</span><span id="line-1039">    <span class="c1"># walk 4 (cutan#14-#16, #18, #20): a one-step walk swings its limbs; the profile</span>
-</span><span id="line-1040">    <span class="c1"># cycle is phased to the contacts and `bob` is its whole travel; the sway</span>
-</span><span id="line-1041">    <span class="c1"># mirrors with the figure; a zero amplitude writes no channel; the body</span>
-</span><span id="line-1042">    <span class="c1"># lands with the landing tween, not a settling set.</span>
-</span><span id="line-1043">    <span class="s2">"walk"</span><span class="p">:</span> <span class="s2">"4"</span><span class="p">,</span>
-</span><span id="line-1044"><span class="p">}</span>
-</span><span id="line-1045">
-</span><span id="line-1046"><span class="c1">#: Every preset a ``play`` can name — the core's and the genre's — the one table</span>
-</span><span id="line-1047"><span class="c1">#: the skill, the demos, the vocabulary and the ``play`` fallback</span>
-</span><span id="line-1048"><span class="c1">#: (:func:`cutan.characters.play.play_source`, an#166) read. A genre preset wins a</span>
-</span><span id="line-1049"><span class="c1">#: name the core also has.</span>
-</span><span id="line-1050"><span class="n">PRESETS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Action</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">CORE_PRESETS</span><span class="p">,</span> <span class="o">**</span><span class="n">RIG_PRESETS</span><span class="p">}</span>
-</span><span id="line-1051"><span class="c1">#: :data:`PRESETS`' vocabulary versions.</span>
-</span><span id="line-1052"><span class="n">PRESET_VERSIONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">CORE_PRESET_VERSIONS</span><span class="p">,</span> <span class="o">**</span><span class="n">RIG_PRESET_VERSIONS</span><span class="p">}</span>
-</span><span id="line-1053">
-</span><span id="line-1054">
-</span><span id="line-1055"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-1056">    <span class="s2">"CORE_PRESETS"</span><span class="p">,</span>
-</span><span id="line-1057">    <span class="s2">"DFLT_TURN_SET"</span><span class="p">,</span>
-</span><span id="line-1058">    <span class="s2">"DFLT_LEGLESS_GAIT"</span><span class="p">,</span>
-</span><span id="line-1059">    <span class="s2">"GAITS"</span><span class="p">,</span>
-</span><span id="line-1060">    <span class="s2">"GAIT_DEFAULTS"</span><span class="p">,</span>
-</span><span id="line-1061">    <span class="s2">"HOME_PRESETS"</span><span class="p">,</span>
-</span><span id="line-1062">    <span class="s2">"LEGGED_GAITS"</span><span class="p">,</span>
-</span><span id="line-1063">    <span class="s2">"PRESETS"</span><span class="p">,</span>
-</span><span id="line-1064">    <span class="s2">"PRESET_VERSIONS"</span><span class="p">,</span>
-</span><span id="line-1065">    <span class="s2">"RIG_PRESETS"</span><span class="p">,</span>
-</span><span id="line-1066">    <span class="s2">"WALK_ARM_NAMES"</span><span class="p">,</span>
-</span><span id="line-1067">    <span class="s2">"WALK_LANDING_S"</span><span class="p">,</span>
-</span><span id="line-1068">    <span class="s2">"WALK_LEG_NAMES"</span><span class="p">,</span>
-</span><span id="line-1069">    <span class="s2">"face_toward"</span><span class="p">,</span>
-</span><span id="line-1070">    <span class="s2">"gait_params"</span><span class="p">,</span>
-</span><span id="line-1071">    <span class="s2">"nod"</span><span class="p">,</span>
-</span><span id="line-1072">    <span class="s2">"point"</span><span class="p">,</span>
-</span><span id="line-1073">    <span class="s2">"speech_pulse"</span><span class="p">,</span>
-</span><span id="line-1074">    <span class="s2">"turn"</span><span class="p">,</span>
-</span><span id="line-1075">    <span class="s2">"waddle"</span><span class="p">,</span>
-</span><span id="line-1076">    <span class="s2">"walk"</span><span class="p">,</span>
-</span><span id="line-1077"><span class="p">]</span>
+</span><span id="line-1023"><span class="c1"># -----------------------------------------------------------------------------</span>
+</span><span id="line-1024"><span class="c1"># trip (cutan#203)</span>
+</span><span id="line-1025"><span class="c1"># -----------------------------------------------------------------------------</span>
+</span><span id="line-1026">
+</span><span id="line-1027"><span class="c1">#: Radians a tripped body pitches forward before it catches itself (``recover``).</span>
+</span><span id="line-1028"><span class="n">DFLT_TRIP_PITCH</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.45</span>
+</span><span id="line-1029"><span class="c1">#: Seconds the pitch takes: the caught foot stops, the body carries on, slowing</span>
+</span><span id="line-1030"><span class="c1">#: as it catches itself (an ease-out).</span>
+</span><span id="line-1031"><span class="n">DFLT_TRIP_PITCH_S</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="mf">0.22</span>
+</span><span id="line-1032"><span class="c1">#: Seconds it hangs at its most forward point before it comes back.</span>
+</span><span id="line-1033"><span class="n">DFLT_TRIP_HOLD_S</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="mf">0.08</span>
+</span><span id="line-1034"><span class="c1">#: Seconds it takes to come back upright.</span>
+</span><span id="line-1035"><span class="n">DFLT_TRIP_RECOVER_S</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="mf">0.3</span>
+</span><span id="line-1036"><span class="c1">#: Seconds from the trip to the floor when it does not recover: the body turns a</span>
+</span><span id="line-1037"><span class="c1">#: quarter turn about its toe accelerating, as a toppling body does (an ease-in).</span>
+</span><span id="line-1038"><span class="n">DFLT_TRIP_FALL_S</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="mf">0.5</span>
+</span><span id="line-1039"><span class="c1">#: Radians the body rebounds off the floor before it lies still (0: dead).</span>
+</span><span id="line-1040"><span class="n">DFLT_TRIP_BOUNCE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.06</span>
+</span><span id="line-1041"><span class="c1">#: Seconds the rebound takes, up and down.</span>
+</span><span id="line-1042"><span class="n">DFLT_TRIP_BOUNCE_S</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="mf">0.16</span>
+</span><span id="line-1043"><span class="c1">#: How far ahead of the entity's origin the planted foot's toe is, toward the fall:</span>
+</span><span id="line-1044"><span class="c1">#: with ``ground``, the point the body pitches about (scene px at drawn scale 1,</span>
+</span><span id="line-1045"><span class="c1">#: like a walk's lengths).</span>
+</span><span id="line-1046"><span class="n">DFLT_TRIP_TOE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">28.0</span>
+</span><span id="line-1047"><span class="c1">#: Radians the arms swing forward as the body pitches (in a fall, by mid-fall).</span>
+</span><span id="line-1048"><span class="n">DFLT_TRIP_ARM_LIFT</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.1</span>
+</span><span id="line-1049"><span class="c1">#: Radians (from their rest, forward) the arms end at when the body lands on its</span>
+</span><span id="line-1050"><span class="c1">#: face: nearly overhead, flat along the floor beyond the head, not poking into it.</span>
+</span><span id="line-1051"><span class="n">TRIP_LANDED_ARM</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">-</span> <span class="mf">0.2</span>
+</span><span id="line-1052"><span class="c1">#: Keyframes per turn about the toe: each is a linear segment of ``x``, ``y`` and</span>
+</span><span id="line-1053"><span class="c1">#: ``rotation``, so the toe drifts off its point by at most the chord's sagitta</span>
+</span><span id="line-1054"><span class="c1">#: (``toe * (1 - cos(step / 2))``, under 0.05 px at the defaults).</span>
+</span><span id="line-1055"><span class="n">TRIP_SAMPLES</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span>
+</span><span id="line-1056">
+</span><span id="line-1057"><span class="n">_TRIP_EASE</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-1058">    <span class="s2">"out"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">u</span><span class="p">:</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">u</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span>
+</span><span id="line-1059">    <span class="s2">"in"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">u</span><span class="p">:</span> <span class="n">u</span> <span class="o">*</span> <span class="n">u</span><span class="p">,</span>
+</span><span id="line-1060">    <span class="s2">"in_out"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">u</span><span class="p">:</span> <span class="n">u</span> <span class="o">*</span> <span class="n">u</span> <span class="o">*</span> <span class="p">(</span><span class="mf">3.0</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">u</span><span class="p">),</span>
+</span><span id="line-1061"><span class="p">}</span>
+</span><span id="line-1062">
+</span><span id="line-1063">
+</span><span id="line-1064"><span class="k">def</span><span class="w"> </span><span class="nf">_trip_direction</span><span class="p">(</span><span class="n">toward</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">rest</span><span class="p">:</span> <span class="n">Rest</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="line-1065"><span class="w">    </span><span class="sd">"""+1 for a fall toward screen right, -1 toward the left: ``toward``, else the</span>
+</span><span id="line-1066"><span class="sd">    way the figure faces (the sign of its rest ``scale_x``: art drawn facing right,</span>
+</span><span id="line-1067"><span class="sd">    mirrored to face left, as a walk reads it, cutan#20)."""</span>
+</span><span id="line-1068">    <span class="k">if</span> <span class="n">toward</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-1069">        <span class="k">return</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">_rest</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="s2">"scale_x"</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="mf">1.0</span>
+</span><span id="line-1070">    <span class="k">if</span> <span class="n">toward</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"left"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">):</span>
+</span><span id="line-1071">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"toward must be 'left' or 'right', got </span><span class="si">{</span><span class="n">toward</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-1072">    <span class="k">return</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">toward</span> <span class="o">==</span> <span class="s2">"right"</span> <span class="k">else</span> <span class="o">-</span><span class="mf">1.0</span>
+</span><span id="line-1073">
+</span><span id="line-1074">
+</span><span id="line-1075"><span class="k">def</span><span class="w"> </span><span class="nf">_chain</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">PathStr</span><span class="p">,</span> <span class="n">prop</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">durations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Seconds</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Action</span><span class="p">:</span>
+</span><span id="line-1076"><span class="w">    </span><span class="sd">"""Linear tweens through ``values`` (each naming its ``from``), landed with a</span>
+</span><span id="line-1077"><span class="sd">    :data:`WALK_LANDING_S` constant tween instead of a settling ``set``, as a</span>
+</span><span id="line-1078"><span class="sd">    walk's channels are: it lands the value exactly and lets later motion carry on."""</span>
+</span><span id="line-1079">    <span class="c1"># the landing comes out of the last segment, as a walk's does: the chain lasts</span>
+</span><span id="line-1080">    <span class="c1"># exactly sum(durations), so what a `sequence` puts after it starts on time</span>
+</span><span id="line-1081">    <span class="n">durations</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">durations</span><span class="p">)</span>
+</span><span id="line-1082">    <span class="n">durations</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">durations</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">WALK_LANDING_S</span><span class="p">,</span> <span class="n">WALK_LANDING_S</span><span class="p">)</span>
+</span><span id="line-1083">    <span class="n">moves</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-1084">        <span class="n">tween</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">prop</span><span class="p">,</span> <span class="n">to</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">d</span><span class="p">,</span> <span class="n">from_</span><span class="o">=</span><span class="n">a</span><span class="p">,</span> <span class="n">easing</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">)</span>
+</span><span id="line-1085">        <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">values</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">durations</span><span class="p">)</span>
+</span><span id="line-1086">    <span class="p">]</span>
+</span><span id="line-1087">    <span class="n">moves</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="line-1088">        <span class="n">tween</span><span class="p">(</span>
+</span><span id="line-1089">            <span class="n">target</span><span class="p">,</span>
+</span><span id="line-1090">            <span class="n">prop</span><span class="p">,</span>
+</span><span id="line-1091">            <span class="n">to</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+</span><span id="line-1092">            <span class="n">duration</span><span class="o">=</span><span class="n">WALK_LANDING_S</span><span class="p">,</span>
+</span><span id="line-1093">            <span class="n">from_</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+</span><span id="line-1094">            <span class="n">easing</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">,</span>
+</span><span id="line-1095">        <span class="p">)</span>
+</span><span id="line-1096">    <span class="p">)</span>
+</span><span id="line-1097">    <span class="k">return</span> <span class="n">sequence</span><span class="p">(</span><span class="o">*</span><span class="n">moves</span><span class="p">)</span>
+</span><span id="line-1098">
+</span><span id="line-1099">
+<div class="viewcode-block" id="trip">
+<a class="viewcode-back" href="../../_autosummary/cutan.motion.html#cutan.motion.trip">[docs]</a>
+</span><span id="line-1100"><span class="k">def</span><span class="w"> </span><span class="nf">trip</span><span class="p">(</span>
+</span><span id="line-1101">    <span class="n">target</span><span class="p">:</span> <span class="n">PathStr</span><span class="p">,</span>
+</span><span id="line-1102">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-1103">    <span class="n">recover</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="line-1104">    <span class="n">toward</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1105">    <span class="n">pitch</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_TRIP_PITCH</span><span class="p">,</span>
+</span><span id="line-1106">    <span class="n">pitch_s</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="n">DFLT_TRIP_PITCH_S</span><span class="p">,</span>
+</span><span id="line-1107">    <span class="n">hold_s</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="n">DFLT_TRIP_HOLD_S</span><span class="p">,</span>
+</span><span id="line-1108">    <span class="n">recover_s</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="n">DFLT_TRIP_RECOVER_S</span><span class="p">,</span>
+</span><span id="line-1109">    <span class="n">fall_s</span><span class="p">:</span> <span class="n">Seconds</span> <span class="o">=</span> <span class="n">DFLT_TRIP_FALL_S</span><span class="p">,</span>
+</span><span id="line-1110">    <span class="n">bounce</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_TRIP_BOUNCE</span><span class="p">,</span>
+</span><span id="line-1111">    <span class="n">toe</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1112">    <span class="n">ground</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1113">    <span class="n">arm_lift</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_TRIP_ARM_LIFT</span><span class="p">,</span>
+</span><span id="line-1114">    <span class="n">arms</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1115">    <span class="n">parts</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Rest</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1116">    <span class="n">rest</span><span class="p">:</span> <span class="n">Rest</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1117">    <span class="n">scale</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1118"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Action</span><span class="p">:</span>
+</span><span id="line-1119"><span class="w">    </span><span class="sd">"""A trip (cutan#203): the foot is caught, and the body pitches forward about</span>
+</span><span id="line-1120"><span class="sd">    the planted foot's toe, arms reaching out; it catches itself and comes back</span>
+</span><span id="line-1121"><span class="sd">    upright (``recover``, the default) or falls on its face.</span>
+</span><span id="line-1122">
+</span><span id="line-1123"><span class="sd">    The play's START is the instant the foot is caught: a cue, or the ``topple``</span>
+</span><span id="line-1124"><span class="sd">    of what it tripped on, is timed by the same start.</span>
+</span><span id="line-1125">
+</span><span id="line-1126"><span class="sd">    **About the toe, not the origin.** A ``tween`` of the entity's ``rotation``</span>
+</span><span id="line-1127"><span class="sd">    turns it about its origin, which sinks the toe into the floor (the support</span>
+</span><span id="line-1128"><span class="sd">    check warns). Here the entity's ``rotation``, ``x`` and ``y`` move together,</span>
+</span><span id="line-1129"><span class="sd">    sampled at :data:`TRIP_SAMPLES` keyframes along the turn, so the toe stays on</span>
+</span><span id="line-1130"><span class="sd">    its point of the floor: ``toe`` px ahead of the origin toward the fall</span>
+</span><span id="line-1131"><span class="sd">    (default :data:`DFLT_TRIP_TOE` × the drawn ``scale``; a length passed is</span>
+</span><span id="line-1132"><span class="sd">    scene px as given) and ``ground`` px below it (both turned with the rest</span>
+</span><span id="line-1133"><span class="sd">    ``rotation``). A rig is placed by its origin (an's ``rig_origin``: by default</span>
+</span><span id="line-1134"><span class="sd">    the centre of its bones' extent), not by its feet; played by name on a</span>
+</span><span id="line-1135"><span class="sd">    factory-made character, whose legs end at its root bone, the compiler fills</span>
+</span><span id="line-1136"><span class="sd">    ``ground`` from its rig. On another rig it cannot know where the feet are</span>
+</span><span id="line-1137"><span class="sd">    and says so (pass ``ground``); ``None`` here takes the origin as the floor.</span>
+</span><span id="line-1138"><span class="sd">    "Forward" is the fall's side on screen: in a front view the toe is simply</span>
+</span><span id="line-1139"><span class="sd">    the foot on that side.</span>
+</span><span id="line-1140">
+</span><span id="line-1141"><span class="sd">    - ``recover=True``: it pitches ``pitch`` radians in ``pitch_s`` (fast, then</span>
+</span><span id="line-1142"><span class="sd">      slowing as it catches itself), hangs ``hold_s``, and comes back upright in</span>
+</span><span id="line-1143"><span class="sd">      ``recover_s``; the arms swing forward ``arm_lift`` and back.</span>
+</span><span id="line-1144"><span class="sd">    - ``recover=False``: it falls a quarter turn about the toe in ``fall_s``,</span>
+</span><span id="line-1145"><span class="sd">      accelerating, rebounds ``bounce`` radians off the floor and lies face down</span>
+</span><span id="line-1146"><span class="sd">      (the front of a figure facing its fall is toward the floor); the arms reach</span>
+</span><span id="line-1147"><span class="sd">      out as it falls and land flat along the floor beyond the head</span>
+</span><span id="line-1148"><span class="sd">      (:data:`TRIP_LANDED_ARM`).</span>
+</span><span id="line-1149">
+</span><span id="line-1150"><span class="sd">    ``toward`` (``'left'``/``'right'``): the side it falls to on screen; default the</span>
+</span><span id="line-1151"><span class="sd">    way it faces (the sign of its rest ``scale_x``). ``arms``: the two arm nodes</span>
+</span><span id="line-1152"><span class="sd">    (``()``: none), else the rig's (:data:`WALK_ARM_NAMES`, found in ``parts``).</span>
+</span><span id="line-1153">
+</span><span id="line-1154"><span class="sd">    &gt;&gt;&gt; t = trip("stu", toe=20.0)</span>
+</span><span id="line-1155"><span class="sd">    &gt;&gt;&gt; ends = {(f.action.target, f.action.property): round(f.action.to_value, 3) for f in _tweens(t)}</span>
+</span><span id="line-1156"><span class="sd">    &gt;&gt;&gt; ends[("stu", "rotation")], ends[("stu", "x")], ends[("stu", "y")]  # upright again</span>
+</span><span id="line-1157"><span class="sd">    (0.0, 0.0, 0.0)</span>
+</span><span id="line-1158"><span class="sd">    &gt;&gt;&gt; fall = {f.action.property: f.action.to_value for f in _tweens(trip("stu", recover=False, toe=20.0))</span>
+</span><span id="line-1159"><span class="sd">    ...         if f.action.target == "stu"}</span>
+</span><span id="line-1160"><span class="sd">    &gt;&gt;&gt; round(fall["rotation"], 4), round(fall["x"], 3), round(fall["y"], 3)  # face down, toe in place</span>
+</span><span id="line-1161"><span class="sd">    (1.5708, 20.0, -20.0)</span>
+</span><span id="line-1162"><span class="sd">    """</span>
+</span><span id="line-1163">    <span class="n">_positive</span><span class="p">(</span><span class="n">pitch_s</span><span class="o">=</span><span class="n">pitch_s</span><span class="p">,</span> <span class="n">recover_s</span><span class="o">=</span><span class="n">recover_s</span><span class="p">,</span> <span class="n">fall_s</span><span class="o">=</span><span class="n">fall_s</span><span class="p">)</span>
+</span><span id="line-1164">    <span class="k">if</span> <span class="n">hold_s</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-1165">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"hold_s must not be negative, got </span><span class="si">{</span><span class="n">hold_s</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-1166">    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">pitch</span> <span class="o">&lt;</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">:</span>
+</span><span id="line-1167">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pitch must be between 0 and pi/2 radians, got </span><span class="si">{</span><span class="n">pitch</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-1168">    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">bounce</span> <span class="o">&lt;=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">4</span><span class="p">:</span>
+</span><span id="line-1169">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bounce must be between 0 and pi/4 radians, got </span><span class="si">{</span><span class="n">bounce</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-1170">    <span class="k">if</span> <span class="n">toe</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">toe</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-1171">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"toe must not be negative (it is a distance), got </span><span class="si">{</span><span class="n">toe</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-1172">    <span class="n">d</span> <span class="o">=</span> <span class="n">_trip_direction</span><span class="p">(</span><span class="n">toward</span><span class="p">,</span> <span class="n">rest</span><span class="p">)</span>
+</span><span id="line-1173">    <span class="n">toe_px</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">toe</span><span class="p">)</span> <span class="k">if</span> <span class="n">toe</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">DFLT_TRIP_TOE</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">scale</span> <span class="ow">or</span> <span class="mf">1.0</span><span class="p">)</span>
+</span><span id="line-1174">    <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">r0</span> <span class="o">=</span> <span class="n">_rest</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">),</span> <span class="n">_rest</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">),</span> <span class="n">_rest</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="s2">"rotation"</span><span class="p">)</span>
+</span><span id="line-1175">    <span class="c1"># the toe, on the floor: (d * toe, ground) in the figure's upright frame,</span>
+</span><span id="line-1176">    <span class="c1"># turned with its rest rotation</span>
+</span><span id="line-1177">    <span class="n">gx</span><span class="p">,</span> <span class="n">gy</span> <span class="o">=</span> <span class="n">d</span> <span class="o">*</span> <span class="n">toe_px</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">ground</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">)</span>
+</span><span id="line-1178">    <span class="n">cr</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">r0</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">r0</span><span class="p">)</span>
+</span><span id="line-1179">    <span class="n">px</span><span class="p">,</span> <span class="n">py</span> <span class="o">=</span> <span class="n">x0</span> <span class="o">+</span> <span class="n">gx</span> <span class="o">*</span> <span class="n">cr</span> <span class="o">-</span> <span class="n">gy</span> <span class="o">*</span> <span class="n">sr</span><span class="p">,</span> <span class="n">y0</span> <span class="o">+</span> <span class="n">gx</span> <span class="o">*</span> <span class="n">sr</span> <span class="o">+</span> <span class="n">gy</span> <span class="o">*</span> <span class="n">cr</span>
+</span><span id="line-1180">
+</span><span id="line-1181">    <span class="c1"># (angle from upright, seconds) waypoints of the body's turn, then sampled</span>
+</span><span id="line-1182">    <span class="k">if</span> <span class="n">recover</span><span class="p">:</span>
+</span><span id="line-1183">        <span class="n">legs</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-1184">            <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">pitch_s</span><span class="p">,</span> <span class="s2">"out"</span><span class="p">),</span>
+</span><span id="line-1185">            <span class="p">(</span><span class="n">pitch</span><span class="p">,</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">hold_s</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span id="line-1186">            <span class="p">(</span><span class="n">pitch</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">recover_s</span><span class="p">,</span> <span class="s2">"in_out"</span><span class="p">),</span>
+</span><span id="line-1187">        <span class="p">]</span>
+</span><span id="line-1188">    <span class="k">else</span><span class="p">:</span>
+</span><span id="line-1189">        <span class="n">quarter</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span>
+</span><span id="line-1190">        <span class="n">legs</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">quarter</span><span class="p">,</span> <span class="n">fall_s</span><span class="p">,</span> <span class="s2">"in"</span><span class="p">)]</span>
+</span><span id="line-1191">        <span class="k">if</span> <span class="n">bounce</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-1192">            <span class="n">legs</span> <span class="o">+=</span> <span class="p">[</span>
+</span><span id="line-1193">                <span class="p">(</span><span class="n">quarter</span><span class="p">,</span> <span class="n">quarter</span> <span class="o">-</span> <span class="n">bounce</span><span class="p">,</span> <span class="n">DFLT_TRIP_BOUNCE_S</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"out"</span><span class="p">),</span>
+</span><span id="line-1194">                <span class="p">(</span><span class="n">quarter</span> <span class="o">-</span> <span class="n">bounce</span><span class="p">,</span> <span class="n">quarter</span><span class="p">,</span> <span class="n">DFLT_TRIP_BOUNCE_S</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"in"</span><span class="p">),</span>
+</span><span id="line-1195">            <span class="p">]</span>
+</span><span id="line-1196">    <span class="n">angles</span><span class="p">,</span> <span class="n">durations</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">],</span> <span class="p">[]</span>
+</span><span id="line-1197">    <span class="k">for</span> <span class="n">a0</span><span class="p">,</span> <span class="n">a1</span><span class="p">,</span> <span class="n">seconds</span><span class="p">,</span> <span class="n">ease</span> <span class="ow">in</span> <span class="n">legs</span><span class="p">:</span>
+</span><span id="line-1198">        <span class="k">if</span> <span class="n">seconds</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-1199">            <span class="k">continue</span>
+</span><span id="line-1200">        <span class="k">if</span> <span class="n">ease</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">a0</span> <span class="o">==</span> <span class="n">a1</span><span class="p">:</span>
+</span><span id="line-1201">            <span class="n">angles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span>
+</span><span id="line-1202">            <span class="n">durations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">seconds</span><span class="p">)</span>
+</span><span id="line-1203">            <span class="k">continue</span>
+</span><span id="line-1204">        <span class="n">e</span> <span class="o">=</span> <span class="n">_TRIP_EASE</span><span class="p">[</span><span class="n">ease</span><span class="p">]</span>
+</span><span id="line-1205">        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">TRIP_SAMPLES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+</span><span id="line-1206">            <span class="n">angles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a0</span> <span class="o">+</span> <span class="p">(</span><span class="n">a1</span> <span class="o">-</span> <span class="n">a0</span><span class="p">)</span> <span class="o">*</span> <span class="n">e</span><span class="p">(</span><span class="n">i</span> <span class="o">/</span> <span class="n">TRIP_SAMPLES</span><span class="p">))</span>
+</span><span id="line-1207">            <span class="n">durations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">seconds</span> <span class="o">/</span> <span class="n">TRIP_SAMPLES</span><span class="p">)</span>
+</span><span id="line-1208">    <span class="n">thetas</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="o">*</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">angles</span><span class="p">]</span>  <span class="c1"># signed: + turns clockwise on screen (y down)</span>
+</span><span id="line-1209">
+</span><span id="line-1210">    <span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="n">theta</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+</span><span id="line-1211">        <span class="c1"># the origin turned by theta about the toe (px, py)</span>
+</span><span id="line-1212">        <span class="n">ox</span><span class="p">,</span> <span class="n">oy</span> <span class="o">=</span> <span class="n">x0</span> <span class="o">-</span> <span class="n">px</span><span class="p">,</span> <span class="n">y0</span> <span class="o">-</span> <span class="n">py</span>
+</span><span id="line-1213">        <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+</span><span id="line-1214">        <span class="k">return</span> <span class="n">px</span> <span class="o">+</span> <span class="n">ox</span> <span class="o">*</span> <span class="n">c</span> <span class="o">-</span> <span class="n">oy</span> <span class="o">*</span> <span class="n">s</span><span class="p">,</span> <span class="n">py</span> <span class="o">+</span> <span class="n">ox</span> <span class="o">*</span> <span class="n">s</span> <span class="o">+</span> <span class="n">oy</span> <span class="o">*</span> <span class="n">c</span>
+</span><span id="line-1215">
+</span><span id="line-1216">    <span class="n">poses</span> <span class="o">=</span> <span class="p">[</span><span class="n">at</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">thetas</span><span class="p">]</span>
+</span><span id="line-1217">    <span class="n">moves</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-1218">        <span class="n">_chain</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">"rotation"</span><span class="p">,</span> <span class="p">[</span><span class="n">r0</span> <span class="o">+</span> <span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">thetas</span><span class="p">],</span> <span class="n">durations</span><span class="p">),</span>
+</span><span id="line-1219">        <span class="n">_chain</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="p">[</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">poses</span><span class="p">],</span> <span class="n">durations</span><span class="p">),</span>
+</span><span id="line-1220">        <span class="n">_chain</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="p">[</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">poses</span><span class="p">],</span> <span class="n">durations</span><span class="p">),</span>
+</span><span id="line-1221">    <span class="p">]</span>
+</span><span id="line-1222">    <span class="n">pair</span> <span class="o">=</span> <span class="n">_limb_pair</span><span class="p">(</span><span class="n">arms</span><span class="p">,</span> <span class="n">WALK_ARM_NAMES</span><span class="p">,</span> <span class="n">parts</span><span class="p">)</span>
+</span><span id="line-1223">    <span class="k">if</span> <span class="n">pair</span> <span class="ow">and</span> <span class="n">arm_lift</span><span class="p">:</span>
+</span><span id="line-1224">        <span class="c1"># Forward in the figure's own frame: the fall's side, mirrored with it.</span>
+</span><span id="line-1225">        <span class="n">local</span> <span class="o">=</span> <span class="n">d</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">_rest</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="s2">"scale_x"</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+</span><span id="line-1226">        <span class="n">reach</span> <span class="o">=</span> <span class="o">-</span><span class="n">local</span> <span class="o">*</span> <span class="n">arm_lift</span>
+</span><span id="line-1227">        <span class="k">for</span> <span class="n">arm</span> <span class="ow">in</span> <span class="n">pair</span><span class="p">:</span>
+</span><span id="line-1228">            <span class="n">a0</span> <span class="o">=</span> <span class="n">_rest</span><span class="p">((</span><span class="n">parts</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">arm</span><span class="p">),</span> <span class="s2">"rotation"</span><span class="p">)</span>
+</span><span id="line-1229">            <span class="k">if</span> <span class="n">recover</span><span class="p">:</span>  <span class="c1"># out with the pitch, held, back with the recovery</span>
+</span><span id="line-1230">                <span class="n">segments</span> <span class="o">=</span> <span class="p">[(</span><span class="n">a0</span> <span class="o">+</span> <span class="n">reach</span><span class="p">,</span> <span class="n">pitch_s</span><span class="p">),</span> <span class="p">(</span><span class="n">a0</span> <span class="o">+</span> <span class="n">reach</span><span class="p">,</span> <span class="n">hold_s</span><span class="p">),</span> <span class="p">(</span><span class="n">a0</span><span class="p">,</span> <span class="n">recover_s</span><span class="p">)]</span>
+</span><span id="line-1231">            <span class="k">else</span><span class="p">:</span>  <span class="c1"># out as it falls, then flat along the floor beyond the head</span>
+</span><span id="line-1232">                <span class="n">segments</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-1233">                    <span class="p">(</span><span class="n">a0</span> <span class="o">+</span> <span class="n">reach</span><span class="p">,</span> <span class="n">fall_s</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span>
+</span><span id="line-1234">                    <span class="p">(</span><span class="n">a0</span> <span class="o">-</span> <span class="n">local</span> <span class="o">*</span> <span class="n">TRIP_LANDED_ARM</span><span class="p">,</span> <span class="n">fall_s</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span>
+</span><span id="line-1235">                <span class="p">]</span>
+</span><span id="line-1236">            <span class="n">values</span><span class="p">,</span> <span class="n">spans</span> <span class="o">=</span> <span class="p">[</span><span class="n">a0</span><span class="p">],</span> <span class="p">[]</span>
+</span><span id="line-1237">            <span class="k">for</span> <span class="n">value</span><span class="p">,</span> <span class="n">seconds</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+</span><span id="line-1238">                <span class="k">if</span> <span class="n">seconds</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-1239">                    <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span id="line-1240">                    <span class="n">spans</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">seconds</span><span class="p">)</span>
+</span><span id="line-1241">            <span class="n">moves</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_chain</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">arm</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"rotation"</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">spans</span><span class="p">))</span>
+</span><span id="line-1242">    <span class="k">return</span> <span class="n">parallel</span><span class="p">(</span><span class="o">*</span><span class="n">moves</span><span class="p">)</span></div>
+
+</span><span id="line-1243">
+</span><span id="line-1244">
+</span><span id="line-1245"><span class="c1">#: The genre's presets, by name.</span>
+</span><span id="line-1246"><span class="n">RIG_PRESETS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Action</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-1247">    <span class="n">f</span><span class="o">.</span><span class="vm">__name__</span><span class="p">:</span> <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">nod</span><span class="p">,</span> <span class="n">point</span><span class="p">,</span> <span class="n">waddle</span><span class="p">,</span> <span class="n">turn</span><span class="p">,</span> <span class="n">walk</span><span class="p">,</span> <span class="n">speech_pulse</span><span class="p">,</span> <span class="n">trip</span><span class="p">)</span>
+</span><span id="line-1248"><span class="p">}</span>
+</span><span id="line-1249"><span class="c1">#: Each genre preset's vocabulary version (ADR 0003 decision 2): bump one in the</span>
+</span><span id="line-1250"><span class="c1">#: SAME change that makes it expand differently for the same args, so every shot</span>
+</span><span id="line-1251"><span class="c1">#: that plays it re-renders visibly instead of silently.</span>
+</span><span id="line-1252"><span class="n">RIG_PRESET_VERSIONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-1253">    <span class="o">**</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="s2">"1"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">RIG_PRESETS</span><span class="p">},</span>
+</span><span id="line-1254">    <span class="c1"># 2 (an#224): the gaits, a legless figure glides instead of rocking, and</span>
+</span><span id="line-1255">    <span class="c1"># the default lengths scale with the figure's drawn scale.</span>
+</span><span id="line-1256">    <span class="c1"># 3 (cutan#13): the drawn scale is the stage scale, not the pose at the</span>
+</span><span id="line-1257">    <span class="c1"># play's start (a figure resized by an authored move strides as drawn).</span>
+</span><span id="line-1258">    <span class="c1"># turn 2 (an#273): a turn shorter than a step is a hard swap, not a squash</span>
+</span><span id="line-1259">    <span class="c1"># that vanishes on the stepped frame between.</span>
+</span><span id="line-1260">    <span class="s2">"turn"</span><span class="p">:</span> <span class="s2">"2"</span><span class="p">,</span>
+</span><span id="line-1261">    <span class="c1"># walk 4 (cutan#14-#16, #18, #20): a one-step walk swings its limbs; the profile</span>
+</span><span id="line-1262">    <span class="c1"># cycle is phased to the contacts and `bob` is its whole travel; the sway</span>
+</span><span id="line-1263">    <span class="c1"># mirrors with the figure; a zero amplitude writes no channel; the body</span>
+</span><span id="line-1264">    <span class="c1"># lands with the landing tween, not a settling set.</span>
+</span><span id="line-1265">    <span class="s2">"walk"</span><span class="p">:</span> <span class="s2">"4"</span><span class="p">,</span>
+</span><span id="line-1266"><span class="p">}</span>
+</span><span id="line-1267">
+</span><span id="line-1268"><span class="c1">#: Every preset a ``play`` can name — the core's and the genre's — the one table</span>
+</span><span id="line-1269"><span class="c1">#: the skill, the demos, the vocabulary and the ``play`` fallback</span>
+</span><span id="line-1270"><span class="c1">#: (:func:`cutan.characters.play.play_source`, an#166) read. A genre preset wins a</span>
+</span><span id="line-1271"><span class="c1">#: name the core also has.</span>
+</span><span id="line-1272"><span class="n">PRESETS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Action</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">CORE_PRESETS</span><span class="p">,</span> <span class="o">**</span><span class="n">RIG_PRESETS</span><span class="p">}</span>
+</span><span id="line-1273"><span class="c1">#: :data:`PRESETS`' vocabulary versions.</span>
+</span><span id="line-1274"><span class="n">PRESET_VERSIONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">CORE_PRESET_VERSIONS</span><span class="p">,</span> <span class="o">**</span><span class="n">RIG_PRESET_VERSIONS</span><span class="p">}</span>
+</span><span id="line-1275">
+</span><span id="line-1276">
+</span><span id="line-1277"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-1278">    <span class="s2">"CORE_PRESETS"</span><span class="p">,</span>
+</span><span id="line-1279">    <span class="s2">"DFLT_TURN_SET"</span><span class="p">,</span>
+</span><span id="line-1280">    <span class="s2">"DFLT_LEGLESS_GAIT"</span><span class="p">,</span>
+</span><span id="line-1281">    <span class="s2">"GAITS"</span><span class="p">,</span>
+</span><span id="line-1282">    <span class="s2">"GAIT_DEFAULTS"</span><span class="p">,</span>
+</span><span id="line-1283">    <span class="s2">"HOME_PRESETS"</span><span class="p">,</span>
+</span><span id="line-1284">    <span class="s2">"LEGGED_GAITS"</span><span class="p">,</span>
+</span><span id="line-1285">    <span class="s2">"PRESETS"</span><span class="p">,</span>
+</span><span id="line-1286">    <span class="s2">"PRESET_VERSIONS"</span><span class="p">,</span>
+</span><span id="line-1287">    <span class="s2">"RIG_PRESETS"</span><span class="p">,</span>
+</span><span id="line-1288">    <span class="s2">"WALK_ARM_NAMES"</span><span class="p">,</span>
+</span><span id="line-1289">    <span class="s2">"WALK_LANDING_S"</span><span class="p">,</span>
+</span><span id="line-1290">    <span class="s2">"WALK_LEG_NAMES"</span><span class="p">,</span>
+</span><span id="line-1291">    <span class="s2">"face_toward"</span><span class="p">,</span>
+</span><span id="line-1292">    <span class="s2">"gait_params"</span><span class="p">,</span>
+</span><span id="line-1293">    <span class="s2">"nod"</span><span class="p">,</span>
+</span><span id="line-1294">    <span class="s2">"point"</span><span class="p">,</span>
+</span><span id="line-1295">    <span class="s2">"speech_pulse"</span><span class="p">,</span>
+</span><span id="line-1296">    <span class="s2">"trip"</span><span class="p">,</span>
+</span><span id="line-1297">    <span class="s2">"turn"</span><span class="p">,</span>
+</span><span id="line-1298">    <span class="s2">"waddle"</span><span class="p">,</span>
+</span><span id="line-1299">    <span class="s2">"walk"</span><span class="p">,</span>
+</span><span id="line-1300"><span class="p">]</span>
 </span></code></pre></div>
     </div></div>
           </main>
@@ -1300,7 +1526,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=9efdc3d6"></script>
+    <script src="../../_static/documentation_options.js?v=3a8547cf"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

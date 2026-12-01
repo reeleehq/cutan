@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-26T17:52:12Z",
+  "built_at": "2026-12-01T18:21:09Z",
   "package": {
     "name": "cutan",
-    "version": "0.0.132",
+    "version": "0.0.133",
     "display_name": "cutan",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "31e1043fda6971b2c51ba16a687e79dae327cc0d",
-    "short_commit": "31e1043",
+    "commit": "3e552dfea8ee1a8e6b41bbfc229b26fce7e920db",
+    "short_commit": "3e552df",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/cutan",
-    "commit_url": "https://github.com/reeleehq/cutan/commit/31e1043fda6971b2c51ba16a687e79dae327cc0d",
+    "commit_url": "https://github.com/reeleehq/cutan/commit/3e552dfea8ee1a8e6b41bbfc229b26fce7e920db",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/cutan",
-    "sha": "31e1043fda6971b2c51ba16a687e79dae327cc0d",
+    "sha": "3e552dfea8ee1a8e6b41bbfc229b26fce7e920db",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45870414543",
-    "run_url": "https://github.com/reeleehq/cutan/actions/runs/45870414543",
+    "run_id": "46712420656",
+    "run_url": "https://github.com/reeleehq/cutan/actions/runs/46712420656",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 96,
-    "objects_documented": 1052
+    "objects_documented": 1053
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.133",
+    "latest": "0.0.134",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/cutan && cd cutan\ngit checkout 31e1043fda6971b2c51ba16a687e79dae327cc0d\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/cutan && cd cutan\ngit checkout 3e552dfea8ee1a8e6b41bbfc229b26fce7e920db\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.132) is behind the latest release on PyPI (0.0.133): `pip install cutan` gives newer code than these docs describe."
+      "The documented version (0.0.133) is behind the latest release on PyPI (0.0.134): `pip install cutan` gives newer code than these docs describe."
     ]
   }
 }

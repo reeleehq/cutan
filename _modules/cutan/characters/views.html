@@ -270,58 +270,60 @@
 
 </span><span id="line-80">
 </span><span id="line-81">
-</span><span id="line-82"><span class="k">def</span><span class="w"> </span><span class="nf">_descriptor</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mall</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CharacterDescriptor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-83"><span class="w">    </span><span class="sd">"""``entity``'s descriptor as it plays it (its ``overrides.faces`` applied), or</span>
-</span><span id="line-84"><span class="sd">    ``None`` for a character with none (procedural, placeholder, unknown ref)."""</span>
-</span><span id="line-85">    <span class="k">if</span> <span class="ow">not</span> <span class="n">mall</span><span class="p">:</span>
-</span><span id="line-86">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-87">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.play</span><span class="w"> </span><span class="kn">import</span> <span class="n">with_entity_faces</span>
-</span><span id="line-88">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.compile.lowering</span><span class="w"> </span><span class="kn">import</span> <span class="n">character_swap_declaration</span>
-</span><span id="line-89">
-</span><span id="line-90">    <span class="n">desc</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">character_swap_declaration</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">mall</span><span class="p">),</span> <span class="s2">"descriptor"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span id="line-91">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">desc</span><span class="p">,</span> <span class="n">CharacterDescriptor</span><span class="p">):</span>
-</span><span id="line-92">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-93">    <span class="k">return</span> <span class="n">with_entity_faces</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">desc</span><span class="p">)</span>
-</span><span id="line-94">
-</span><span id="line-95">
+</span><span id="line-82"><span class="k">def</span><span class="w"> </span><span class="nf">_descriptor</span><span class="p">(</span>
+</span><span id="line-83">    <span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mall</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span id="line-84"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CharacterDescriptor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-85"><span class="w">    </span><span class="sd">"""``entity``'s descriptor as it plays it (its ``overrides.faces`` applied), or</span>
+</span><span id="line-86"><span class="sd">    ``None`` for a character with none (procedural, placeholder, unknown ref)."""</span>
+</span><span id="line-87">    <span class="k">if</span> <span class="ow">not</span> <span class="n">mall</span><span class="p">:</span>
+</span><span id="line-88">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-89">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.play</span><span class="w"> </span><span class="kn">import</span> <span class="n">with_entity_faces</span>
+</span><span id="line-90">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.compile.lowering</span><span class="w"> </span><span class="kn">import</span> <span class="n">character_swap_declaration</span>
+</span><span id="line-91">
+</span><span id="line-92">    <span class="n">desc</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">character_swap_declaration</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">mall</span><span class="p">),</span> <span class="s2">"descriptor"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span id="line-93">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">desc</span><span class="p">,</span> <span class="n">CharacterDescriptor</span><span class="p">):</span>
+</span><span id="line-94">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-95">    <span class="k">return</span> <span class="n">with_entity_faces</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">desc</span><span class="p">)</span>
+</span><span id="line-96">
+</span><span id="line-97">
 <div class="viewcode-block" id="character_view_for">
 <a class="viewcode-back" href="../../../_autosummary/cutan.characters.views.html#cutan.characters.views.character_view_for">[docs]</a>
-</span><span id="line-96"><span class="k">def</span><span class="w"> </span><span class="nf">character_view_for</span><span class="p">(</span>
-</span><span id="line-97">    <span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mall</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">relative_yaw</span><span class="p">:</span> <span class="nb">float</span>
-</span><span id="line-98"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-99"><span class="w">    </span><span class="sd">"""``EntityKind.view_for`` for a character (an#734): a ``set`` of its ``view``</span>
-</span><span id="line-100"><span class="sd">    swap at ``t=0`` to the view that shows it from the camera's angle, or ``None``</span>
-</span><span id="line-101"><span class="sd">    when it draws no ``view`` set, or the view in force is already the one.</span>
-</span><span id="line-102">
-</span><span id="line-103"><span class="sd">    A directional view is given only when its art faces the side the camera sees</span>
-</span><span id="line-104"><span class="sd">    the character face (:func:`cutan.characters.play.art_facing`: right for</span>
-</span><span id="line-105"><span class="sd">    ``+yaw``, left for ``-yaw``); otherwise the character is shown from the front</span>
-</span><span id="line-106"><span class="sd">    (or the back, past a quarter turn away), which needs no mirror.</span>
-</span><span id="line-107">
-</span><span id="line-108"><span class="sd">    &gt;&gt;&gt; from an.ir.schema import AssetRef</span>
-</span><span id="line-109"><span class="sd">    &gt;&gt;&gt; ghost = AssetRef(kind="character", id="ned", store="characters", ref="ned")</span>
-</span><span id="line-110"><span class="sd">    &gt;&gt;&gt; character_view_for(ghost, {}, 0.0) is None</span>
-</span><span id="line-111"><span class="sd">    True</span>
-</span><span id="line-112"><span class="sd">    """</span>
-</span><span id="line-113">    <span class="kn">from</span><span class="w"> </span><span class="nn">an.ir.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SetAction</span>
-</span><span id="line-114">
-</span><span id="line-115">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.play</span><span class="w"> </span><span class="kn">import</span> <span class="n">art_facing</span><span class="p">,</span> <span class="n">declared_faces</span>
+</span><span id="line-98"><span class="k">def</span><span class="w"> </span><span class="nf">character_view_for</span><span class="p">(</span>
+</span><span id="line-99">    <span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">mall</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">relative_yaw</span><span class="p">:</span> <span class="nb">float</span>
+</span><span id="line-100"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-101"><span class="w">    </span><span class="sd">"""``EntityKind.view_for`` for a character (an#734): a ``set`` of its ``view``</span>
+</span><span id="line-102"><span class="sd">    swap at ``t=0`` to the view that shows it from the camera's angle, or ``None``</span>
+</span><span id="line-103"><span class="sd">    when it draws no ``view`` set, or the view in force is already the one.</span>
+</span><span id="line-104">
+</span><span id="line-105"><span class="sd">    A directional view is given only when its art faces the side the camera sees</span>
+</span><span id="line-106"><span class="sd">    the character face (:func:`cutan.characters.play.art_facing`: right for</span>
+</span><span id="line-107"><span class="sd">    ``+yaw``, left for ``-yaw``); otherwise the character is shown from the front</span>
+</span><span id="line-108"><span class="sd">    (or the back, past a quarter turn away), which needs no mirror.</span>
+</span><span id="line-109">
+</span><span id="line-110"><span class="sd">    &gt;&gt;&gt; from an.ir.schema import AssetRef</span>
+</span><span id="line-111"><span class="sd">    &gt;&gt;&gt; ghost = AssetRef(kind="character", id="ned", store="characters", ref="ned")</span>
+</span><span id="line-112"><span class="sd">    &gt;&gt;&gt; character_view_for(ghost, {}, 0.0) is None</span>
+</span><span id="line-113"><span class="sd">    True</span>
+</span><span id="line-114"><span class="sd">    """</span>
+</span><span id="line-115">    <span class="kn">from</span><span class="w"> </span><span class="nn">an.ir.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SetAction</span>
 </span><span id="line-116">
-</span><span id="line-117">    <span class="n">desc</span> <span class="o">=</span> <span class="n">_descriptor</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">mall</span><span class="p">)</span>
-</span><span id="line-118">    <span class="n">drawn</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">desc</span><span class="o">.</span><span class="n">asset_sets</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">VIEW_CHANNEL</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()))</span> <span class="k">if</span> <span class="n">desc</span> <span class="k">else</span> <span class="p">()</span>
-</span><span id="line-119">    <span class="n">view</span> <span class="o">=</span> <span class="n">view_for_yaw</span><span class="p">(</span><span class="n">relative_yaw</span><span class="p">,</span> <span class="n">available</span><span class="o">=</span><span class="n">drawn</span><span class="p">)</span> <span class="k">if</span> <span class="n">drawn</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span id="line-120">    <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-121">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-122">    <span class="k">if</span> <span class="n">view</span> <span class="ow">in</span> <span class="n">DIRECTIONAL_VIEWS</span><span class="p">:</span>
-</span><span id="line-123">        <span class="n">way</span> <span class="o">=</span> <span class="s2">"right"</span> <span class="k">if</span> <span class="n">relative_yaw</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"left"</span>
-</span><span id="line-124">        <span class="k">if</span> <span class="n">art_facing</span><span class="p">(</span><span class="n">declared_faces</span><span class="p">(</span><span class="n">desc</span><span class="p">),</span> <span class="p">{</span><span class="n">VIEW_CHANNEL</span><span class="p">:</span> <span class="n">view</span><span class="p">})</span> <span class="o">!=</span> <span class="n">way</span><span class="p">:</span>
-</span><span id="line-125">            <span class="c1"># a mirror, which a view's actions cannot give yet (an#868)</span>
-</span><span id="line-126">            <span class="n">view</span> <span class="o">=</span> <span class="n">view_for_yaw</span><span class="p">(</span>
-</span><span id="line-127">                <span class="mf">0.0</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">relative_yaw</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">90.0</span> <span class="k">else</span> <span class="mf">180.0</span><span class="p">,</span> <span class="n">available</span><span class="o">=</span><span class="n">drawn</span>
-</span><span id="line-128">            <span class="p">)</span>
-</span><span id="line-129">    <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">view</span> <span class="o">==</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">desc</span><span class="p">,</span> <span class="s2">"rest_view"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
-</span><span id="line-130">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-131">    <span class="k">return</span> <span class="p">[</span><span class="n">SetAction</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="nb">property</span><span class="o">=</span><span class="n">VIEW_CHANNEL</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">view</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)]</span></div>
+</span><span id="line-117">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.play</span><span class="w"> </span><span class="kn">import</span> <span class="n">art_facing</span><span class="p">,</span> <span class="n">declared_faces</span>
+</span><span id="line-118">
+</span><span id="line-119">    <span class="n">desc</span> <span class="o">=</span> <span class="n">_descriptor</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">mall</span><span class="p">)</span>
+</span><span id="line-120">    <span class="n">drawn</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">desc</span><span class="o">.</span><span class="n">asset_sets</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">VIEW_CHANNEL</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()))</span> <span class="k">if</span> <span class="n">desc</span> <span class="k">else</span> <span class="p">()</span>
+</span><span id="line-121">    <span class="n">view</span> <span class="o">=</span> <span class="n">view_for_yaw</span><span class="p">(</span><span class="n">relative_yaw</span><span class="p">,</span> <span class="n">available</span><span class="o">=</span><span class="n">drawn</span><span class="p">)</span> <span class="k">if</span> <span class="n">drawn</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span id="line-122">    <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-123">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-124">    <span class="k">if</span> <span class="n">view</span> <span class="ow">in</span> <span class="n">DIRECTIONAL_VIEWS</span><span class="p">:</span>
+</span><span id="line-125">        <span class="n">way</span> <span class="o">=</span> <span class="s2">"right"</span> <span class="k">if</span> <span class="n">relative_yaw</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"left"</span>
+</span><span id="line-126">        <span class="k">if</span> <span class="n">art_facing</span><span class="p">(</span><span class="n">declared_faces</span><span class="p">(</span><span class="n">desc</span><span class="p">),</span> <span class="p">{</span><span class="n">VIEW_CHANNEL</span><span class="p">:</span> <span class="n">view</span><span class="p">})</span> <span class="o">!=</span> <span class="n">way</span><span class="p">:</span>
+</span><span id="line-127">            <span class="c1"># a mirror, which a view's actions cannot give yet (an#868)</span>
+</span><span id="line-128">            <span class="n">view</span> <span class="o">=</span> <span class="n">view_for_yaw</span><span class="p">(</span>
+</span><span id="line-129">                <span class="mf">0.0</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">relative_yaw</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">90.0</span> <span class="k">else</span> <span class="mf">180.0</span><span class="p">,</span> <span class="n">available</span><span class="o">=</span><span class="n">drawn</span>
+</span><span id="line-130">            <span class="p">)</span>
+</span><span id="line-131">    <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">view</span> <span class="o">==</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">desc</span><span class="p">,</span> <span class="s2">"rest_view"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+</span><span id="line-132">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-133">    <span class="k">return</span> <span class="p">[</span><span class="n">SetAction</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="nb">property</span><span class="o">=</span><span class="n">VIEW_CHANNEL</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">view</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)]</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -336,7 +338,7 @@
 </footer>
     </div>
     
-    <script src="../../../_static/documentation_options.js?v=9efdc3d6"></script>
+    <script src="../../../_static/documentation_options.js?v=3a8547cf"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>

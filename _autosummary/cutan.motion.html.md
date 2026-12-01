@@ -21,7 +21,7 @@ the genre’s presets into it.
 
 ```pycon
 >>> sorted(RIG_PRESETS), set(RIG_PRESETS) <= set(PRESETS)
-(['nod', 'point', 'speech_pulse', 'turn', 'waddle', 'walk'], True)
+(['nod', 'point', 'speech_pulse', 'trip', 'turn', 'waddle', 'walk'], True)
 >>> [(f.action.target, round(f.action.to_value, 2)) for f in _tweens(nod("charlie", count=1))]
 [('charlie/head', 0.18), ('charlie/head', 0.0)]
 ```
@@ -42,15 +42,16 @@ the genre’s presets into it.
 
 ### Functions
 
-| [`face_toward`](#cutan.motion.face_toward)(shot, who, other, \*[, view, ...])     | [`turn()`](#cutan.motion.turn) `who` to `view`, facing `other` — the direction read off the stage, so a profile looks at the other character wherever the layout put them.   |
-|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`gait_params`](#cutan.motion.gait_params)(gait, \*[, scale])                     | The parameters a `gait` walks with: `given` where not `None`, else its default.                                                                                                                       |
-| [`nod`](#cutan.motion.nod)(target, \*[, part, angle, duration, ...])      | Dip the head `count` times (a rotation of `<target>/<part>`).                                                                                                                                         |
-| [`point`](#cutan.motion.point)(target, \*[, angle, raise_duration, ...])    | Swing an arm out to point, hold it, and lower it again.                                                                                                                                               |
-| [`speech_pulse`](#cutan.motion.speech_pulse)(target, \*[, beats, strength, ...])   | Pulse a part on each syllable: speech carried without a mouth (an#248).                                                                                                                               |
-| [`turn`](#cutan.motion.turn)(target, \*[, to, direction, ...])             | Turn a character to the view `to` — the classic cut-out turn (an#197).                                                                                                                                |
-| [`waddle`](#cutan.motion.waddle)(target, \*[, steps, step_duration, ...])    | A walk cycle for a rig with no legs to animate: rock and bob per step.                                                                                                                                |
-| [`walk`](#cutan.motion.walk)(target, \*[, to_x, distance, direction, ...]) | Walk: the body travels on `x` while the gait moves it — legs that alternate, a hop, a bounce, a glide (an#214, an#224).                                                                               |
+| [`face_toward`](#cutan.motion.face_toward)(shot, who, other, \*[, view, ...])     | [`turn()`](#cutan.motion.turn) `who` to `view`, facing `other` — the direction read off the stage, so a profile looks at the other character wherever the layout put them.           |
+|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`gait_params`](#cutan.motion.gait_params)(gait, \*[, scale])                     | The parameters a `gait` walks with: `given` where not `None`, else its default.                                                                                                                               |
+| [`nod`](#cutan.motion.nod)(target, \*[, part, angle, duration, ...])      | Dip the head `count` times (a rotation of `<target>/<part>`).                                                                                                                                                 |
+| [`point`](#cutan.motion.point)(target, \*[, angle, raise_duration, ...])    | Swing an arm out to point, hold it, and lower it again.                                                                                                                                                       |
+| [`speech_pulse`](#cutan.motion.speech_pulse)(target, \*[, beats, strength, ...])   | Pulse a part on each syllable: speech carried without a mouth (an#248).                                                                                                                                       |
+| [`trip`](#cutan.motion.trip)(target, \*[, recover, toward, pitch, ...])    | A trip (cutan#203): the foot is caught, and the body pitches forward about the planted foot's toe, arms reaching out; it catches itself and comes back upright (`recover`, the default) or falls on its face. |
+| [`turn`](#cutan.motion.turn)(target, \*[, to, direction, ...])             | Turn a character to the view `to` — the classic cut-out turn (an#197).                                                                                                                                        |
+| [`waddle`](#cutan.motion.waddle)(target, \*[, steps, step_duration, ...])    | A walk cycle for a rig with no legs to animate: rock and bob per step.                                                                                                                                        |
+| [`walk`](#cutan.motion.walk)(target, \*[, to_x, distance, direction, ...]) | Walk: the body travels on `x` while the gait moves it — legs that alternate, a hop, a bounce, a glide (an#214, an#224).                                                                                       |
 
 ### cutan.motion.DFLT_LEGLESS_GAIT *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'glide'*
 
@@ -86,18 +87,18 @@ the pre-an#224 gaits and keep the shared defaults exactly (no pixel moves).
 
 The gaits that move a leg pair — and need one (the `limbs.legs` capability).
 
-### cutan.motion.PRESETS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[..., [Union](https://docs.python.org/3/library/typing.html#typing.Union)[SetAction, TweenAction, SequenceAction, ParallelAction, DelayAction, LoopAction, ExtensionAction]]]* *= {'crawl': <function crawl>, 'hop': <function hop>, 'nod': <function nod>, 'point': <function point>, 'pop_in': <function pop_in>, 'shake': <function shake>, 'slide_in': <function slide_in>, 'slide_out': <function slide_out>, 'speech_pulse': <function speech_pulse>, 'squash_stretch': <function squash_stretch>, 'turn': <function turn>, 'waddle': <function waddle>, 'walk': <function walk>}*
+### cutan.motion.PRESETS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[..., [Union](https://docs.python.org/3/library/typing.html#typing.Union)[SetAction, TweenAction, SequenceAction, ParallelAction, DelayAction, LoopAction, ExtensionAction]]]* *= {'crawl': <function crawl>, 'hop': <function hop>, 'nod': <function nod>, 'point': <function point>, 'pop_in': <function pop_in>, 'shake': <function shake>, 'slide_in': <function slide_in>, 'slide_out': <function slide_out>, 'speech_pulse': <function speech_pulse>, 'squash_stretch': <function squash_stretch>, 'trip': <function trip>, 'turn': <function turn>, 'waddle': <function waddle>, 'walk': <function walk>}*
 
 Every preset a `play` can name — the core’s and the genre’s — the one table
 the skill, the demos, the vocabulary and the `play` fallback
 ([`cutan.characters.play.play_source()`](cutan.characters.play.html.md#cutan.characters.play.play_source), an#166) read. A genre preset wins a
 name the core also has.
 
-### cutan.motion.PRESET_VERSIONS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'crawl': '1', 'hop': '1', 'nod': '1', 'point': '1', 'pop_in': '1', 'shake': '1', 'slide_in': '1', 'slide_out': '1', 'speech_pulse': '1', 'squash_stretch': '1', 'turn': '2', 'waddle': '1', 'walk': '4'}*
+### cutan.motion.PRESET_VERSIONS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'crawl': '1', 'hop': '1', 'nod': '1', 'point': '1', 'pop_in': '1', 'shake': '1', 'slide_in': '1', 'slide_out': '1', 'speech_pulse': '1', 'squash_stretch': '1', 'trip': '1', 'turn': '2', 'waddle': '1', 'walk': '4'}*
 
 [`PRESETS`](#cutan.motion.PRESETS)’ vocabulary versions.
 
-### cutan.motion.RIG_PRESETS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[..., [Union](https://docs.python.org/3/library/typing.html#typing.Union)[SetAction, TweenAction, SequenceAction, ParallelAction, DelayAction, LoopAction, ExtensionAction]]]* *= {'nod': <function nod>, 'point': <function point>, 'speech_pulse': <function speech_pulse>, 'turn': <function turn>, 'waddle': <function waddle>, 'walk': <function walk>}*
+### cutan.motion.RIG_PRESETS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[..., [Union](https://docs.python.org/3/library/typing.html#typing.Union)[SetAction, TweenAction, SequenceAction, ParallelAction, DelayAction, LoopAction, ExtensionAction]]]* *= {'nod': <function nod>, 'point': <function point>, 'speech_pulse': <function speech_pulse>, 'trip': <function trip>, 'turn': <function turn>, 'waddle': <function waddle>, 'walk': <function walk>}*
 
 The genre’s presets, by name.
 
@@ -207,6 +208,57 @@ speech aspect does) each pulse rides whatever the head is doing.
 ```pycon
 >>> [(round(f.start, 2), f.action.to_value) for f in _tweens(speech_pulse("al", beats=(0.0, 0.3)))]
 [(0.0, 1.06), (0.06, 1.0), (0.3, 1.06), (0.36, 1.0), (0.46, 1.0)]
+```
+
+* **Return type:**
+  [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[`SetAction`, `TweenAction`, `SequenceAction`, `ParallelAction`, `DelayAction`, `LoopAction`, `ExtensionAction`]
+
+### cutan.motion.trip(target, , recover=True, toward=None, pitch=0.45, pitch_s=0.22, hold_s=0.08, recover_s=0.3, fall_s=0.5, bounce=0.06, toe=None, ground=None, arm_lift=1.1, arms=None, parts=None, rest=None, scale=None)
+
+A trip (cutan#203): the foot is caught, and the body pitches forward about
+the planted foot’s toe, arms reaching out; it catches itself and comes back
+upright (`recover`, the default) or falls on its face.
+
+The play’s START is the instant the foot is caught: a cue, or the `topple`
+of what it tripped on, is timed by the same start.
+
+**About the toe, not the origin.** A `tween` of the entity’s `rotation`
+turns it about its origin, which sinks the toe into the floor (the support
+check warns). Here the entity’s `rotation`, `x` and `y` move together,
+sampled at `TRIP_SAMPLES` keyframes along the turn, so the toe stays on
+its point of the floor: `toe` px ahead of the origin toward the fall
+(default `DFLT_TRIP_TOE` × the drawn `scale`; a length passed is
+scene px as given) and `ground` px below it (both turned with the rest
+`rotation`). A rig is placed by its origin (an’s `rig_origin`: by default
+the centre of its bones’ extent), not by its feet; played by name on a
+factory-made character, whose legs end at its root bone, the compiler fills
+`ground` from its rig. On another rig it cannot know where the feet are
+and says so (pass `ground`); `None` here takes the origin as the floor.
+“Forward” is the fall’s side on screen: in a front view the toe is simply
+the foot on that side.
+
+- `recover=True`: it pitches `pitch` radians in `pitch_s` (fast, then
+  slowing as it catches itself), hangs `hold_s`, and comes back upright in
+  `recover_s`; the arms swing forward `arm_lift` and back.
+- `recover=False`: it falls a quarter turn about the toe in `fall_s`,
+  accelerating, rebounds `bounce` radians off the floor and lies face down
+  (the front of a figure facing its fall is toward the floor); the arms reach
+  out as it falls and land flat along the floor beyond the head
+  (`TRIP_LANDED_ARM`).
+
+`toward` (`'left'`/`'right'`): the side it falls to on screen; default the
+way it faces (the sign of its rest `scale_x`). `arms`: the two arm nodes
+(`()`: none), else the rig’s (`WALK_ARM_NAMES`, found in `parts`).
+
+```pycon
+>>> t = trip("stu", toe=20.0)
+>>> ends = {(f.action.target, f.action.property): round(f.action.to_value, 3) for f in _tweens(t)}
+>>> ends[("stu", "rotation")], ends[("stu", "x")], ends[("stu", "y")]  # upright again
+(0.0, 0.0, 0.0)
+>>> fall = {f.action.property: f.action.to_value for f in _tweens(trip("stu", recover=False, toe=20.0))
+...         if f.action.target == "stu"}
+>>> round(fall["rotation"], 4), round(fall["x"], 3), round(fall["y"], 3)  # face down, toe in place
+(1.5708, 20.0, -20.0)
 ```
 
 * **Return type:**
