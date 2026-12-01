@@ -2728,8 +2728,11 @@ def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | 
     if desc is None or scale is None:
         return None
     from an.stage.rig import bone_positions, rig_origin
-    from cutan.characters.factory import FACTORY_PROVIDER
+    from cutan.characters.factory import BUILDS, FACTORY_PROVIDER
 
+    # a leg hangs from its hip, that high above the root: one of the factory's
+    # builds' (a bone moved since would hang the stamped art elsewhere)
+    hip_heights = {float(b.leg_length) for b in BUILDS.values()}
     bones = {b.name: b for b in getattr(desc, "bones", None) or []}
     skin = (getattr(desc, "skins", None) or {}).get("default")
     slots = getattr(skin, "slots", None) or {}
@@ -2740,6 +2743,7 @@ def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | 
         return (
             bone is not None
             and bone.parent == "root"
+            and any(abs(-float(bone.y) - h) < 1e-6 for h in hip_heights)
             and bool(attachments)
             and all(
                 getattr(a.source, "provider", None) == FACTORY_PROVIDER

@@ -308,6 +308,10 @@ def test_every_factory_build_gets_its_floor_whatever_its_head(tmp_path, build):
     vocab = NS(descriptors={"c": desc}, node_transforms={"c": NS(scale_y=1.0)}, entity_scale={"c": 0.2})
     ground = _ground_below_origin("c", vocab)
     assert ground is not None and ground > 0
+    moved = desc.model_copy(deep=True)
+    next(b for b in moved.bones if b.name == "leg_l").y -= 120.0  # re-rigged, art still stamped
+    assert _ground_below_origin("c", NS(descriptors={"c": moved}, node_transforms=vocab.node_transforms,
+                                        entity_scale=vocab.entity_scale)) is None  # fmt: skip
     leg = next(iter(desc.skins["default"].slots["leg_l"].values()))
     leg.source = AssetSource(provider="someone", license="cc0-1.0")  # a re-drawn leg
     assert _ground_below_origin("c", vocab) is None
