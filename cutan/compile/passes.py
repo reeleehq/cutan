@@ -2709,11 +2709,15 @@ def _drawn_scale(entity: str, vocab: _SwapVocabulary | None) -> float | None:
 
 def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | None:
     """How far below the entity's origin its feet stand, in scene px, where the
-    rig says it (cutan#203: a ``trip`` pitches about a toe on the floor): a
-    factory-made character, whose legs hang :data:`~cutan.characters.schema.
-    LEG_LENGTH` from hips that high above the root bone, stands on its root. That
+    rig says it (cutan#203: a ``trip`` pitches about a toe on the floor).
+
+    Legs the factory drew (both leg slots' art stamped with the factory's
+    provenance, hung from the root) hang from the hip exactly to the ground at
+    every build (``BodyBuild``: the leg's art is its build's ``leg_length`` tall,
+    its bone that far above the root), so the feet stand on the root bone. That
     is the root below the rig's origin (an's :func:`~an.stage.rig.rig_origin`,
     the point its placement refers to), at the build factor and the drawn scale.
+    The head does not matter (a DiceBear head keeps its own provenance).
     ``None`` for any other rig: where its feet are depends on its leg drawings,
     which the expansion does not see (gale's legs hang below its root).
     """
@@ -2725,17 +2729,27 @@ def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | 
         return None
     from an.stage.rig import bone_positions, rig_origin
     from cutan.characters.factory import FACTORY_PROVIDER
-    from cutan.characters.schema import LEG_LENGTH
 
-    source = getattr(desc, "source", None)
-    if getattr(source, "provider", None) != FACTORY_PROVIDER:
-        return None
+    bones = {b.name: b for b in getattr(desc, "bones", None) or []}
+    skin = (getattr(desc, "skins", None) or {}).get("default")
+    slots = getattr(skin, "slots", None) or {}
+
+    def factory_leg(leg: str) -> bool:
+        bone = bones.get(leg)
+        attachments = (slots.get(leg) or {}).values()
+        return (
+            bone is not None
+            and bone.parent == "root"
+            and bool(attachments)
+            and all(
+                getattr(a.source, "provider", None) == FACTORY_PROVIDER
+                for a in attachments
+            )
+        )
+
     positions = bone_positions(desc)
-    if "root" not in positions or not all(
-        leg in positions and abs(positions["root"][1] - positions[leg][1] - LEG_LENGTH) < 1e-6
-        for leg in ("leg_l", "leg_r")
-    ):
-        return None  # re-rigged since: its legs no longer end at the root
+    if "root" not in positions or not all(factory_leg(leg) for leg in ("leg_l", "leg_r")):
+        return None
     k = float(vocab.entity_scale.get(entity, 1.0))
     return (positions["root"][1] - rig_origin(desc)[1]) * k * scale
 

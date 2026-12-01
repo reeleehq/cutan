@@ -287,3 +287,28 @@ def test_a_rig_whose_feet_are_not_at_its_root_says_so(tmp_path):
     (said,) = compile_({})
     assert "pass `ground`" in said and "'gale'" in said
     assert compile_({"ground": 185.0}) == []  # given, nothing to say
+
+
+@pytest.mark.parametrize("build", ["regular", "squat", "tall", "stick"])
+def test_every_factory_build_gets_its_floor_whatever_its_head(tmp_path, build):
+    # each build has its own leg_length; a DiceBear head keeps its own provenance
+    # (review of #230): the legs the factory drew are what say the feet are at the root
+    from types import SimpleNamespace as NS
+
+    from an.credits import FACTORY_PROVIDER
+    from an.ir.assets import AssetSource
+    from cutan.characters.factory import new_character
+    from cutan.characters.schema import CharacterDescriptor
+    from cutan.compile.passes import _ground_below_origin
+    import json
+
+    new_character(tmp_path, name="c", seed="c", build=build, use_dicebear=False)
+    desc = CharacterDescriptor.model_validate(json.loads((tmp_path / "c" / "character.json").read_text()))
+    desc.source = AssetSource(provider="dicebear", license="cc0-1.0")  # a DiceBear head's descriptor
+    vocab = NS(descriptors={"c": desc}, node_transforms={"c": NS(scale_y=1.0)}, entity_scale={"c": 0.2})
+    ground = _ground_below_origin("c", vocab)
+    assert ground is not None and ground > 0
+    leg = next(iter(desc.skins["default"].slots["leg_l"].values()))
+    leg.source = AssetSource(provider="someone", license="cc0-1.0")  # a re-drawn leg
+    assert _ground_below_origin("c", vocab) is None
+    assert FACTORY_PROVIDER != "someone"
