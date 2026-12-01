@@ -1044,10 +1044,11 @@ DFLT_TRIP_BOUNCE_S: Seconds = 0.16
 #: with ``ground``, the point the body pitches about (scene px at drawn scale 1,
 #: like a walk's lengths).
 DFLT_TRIP_TOE: float = 28.0
-#: Radians the arms swing forward as the body pitches (a fall reaches out further:
-#: :data:`TRIP_FALL_ARM_SHARE` times this).
+#: Radians the arms swing forward as the body pitches (in a fall, by mid-fall).
 DFLT_TRIP_ARM_LIFT: float = 1.1
-TRIP_FALL_ARM_SHARE: float = 1.4
+#: Radians (from their rest, forward) the arms end at when the body lands on its
+#: face: nearly overhead, flat along the floor beyond the head, not poking into it.
+TRIP_LANDED_ARM: float = math.pi - 0.2
 #: Keyframes per turn about the toe: each is a linear segment of ``x``, ``y`` and
 #: ``rotation``, so the toe drifts off its point by at most the chord's sagitta
 #: (``toe * (1 - cos(step / 2))``, under 0.05 px at the defaults).
@@ -1136,7 +1137,8 @@ def trip(
     - ``recover=False``: it falls a quarter turn about the toe in ``fall_s``,
       accelerating, rebounds ``bounce`` radians off the floor and lies face down
       (the front of a figure facing its fall is toward the floor); the arms reach
-      out further and stay there.
+      out as it falls and land flat along the floor beyond the head
+      (:data:`TRIP_LANDED_ARM`).
 
     ``toward`` (``'left'``/``'right'``): the side it falls to on screen; default the
     way it faces (the sign of its rest ``scale_x``). ``arms``: the two arm nodes
@@ -1208,13 +1210,16 @@ def trip(
     if pair and arm_lift:
         # Forward in the figure's own frame: the fall's side, mirrored with it.
         local = d * (1.0 if _rest(rest, "scale_x") >= 0 else -1.0)
-        reach = -local * arm_lift * (1.0 if recover else TRIP_FALL_ARM_SHARE)
+        reach = -local * arm_lift
         for arm in pair:
             a0 = _rest((parts or {}).get(arm), "rotation")
             if recover:  # out with the pitch, held, back with the recovery
                 segments = [(a0 + reach, pitch_s), (a0 + reach, hold_s), (a0, recover_s)]
-            else:  # out as it falls, and left there
-                segments = [(a0 + reach, fall_s)]
+            else:  # out as it falls, then flat along the floor beyond the head
+                segments = [
+                    (a0 + reach, fall_s / 2),
+                    (a0 - local * TRIP_LANDED_ARM, fall_s / 2),
+                ]
             values, spans = [a0], []
             for value, seconds in segments:
                 if seconds > 0:

@@ -118,6 +118,11 @@ def test_the_arms_reach_forward_in_the_figures_own_frame():
     mirrored = _channels(trip("stu", parts=parts, rest={"scale_x": -1.0}))
     assert min(v for _, v in _keyframes(mirrored[("stu/arm_l", "rotation")])) == pytest.approx(-1.1)
     assert ("stu/arm_l", "rotation") not in _channels(trip("stu", parts=parts, arm_lift=0.0))
+    fall = _keyframes(_channels(trip("stu", parts=parts, recover=False))[("stu/arm_l", "rotation")])
+    # landed: nearly overhead, so with the body a quarter turn over the arm lies
+    # along the floor beyond the head, not down into it
+    assert fall[-1][1] == pytest.approx(-(math.pi - 0.2))
+    assert abs(math.pi / 2 + fall[-1][1]) > 1.0  # its world angle is far from straight down
     assert not any(t.startswith("stu/") for t, _ in _channels(trip("stu", arms=())))
 
 
