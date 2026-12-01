@@ -2708,11 +2708,14 @@ def _drawn_scale(entity: str, vocab: _SwapVocabulary | None) -> float | None:
 
 
 def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | None:
-    """How far below the entity's origin its feet stand, in scene px: the rig's
-    root bone (the ground contact, cutan's rig contract) below its origin (an's
-    :func:`~an.stage.rig.rig_origin`, the point its placement refers to), at the
-    rig's build factor and the figure's drawn scale. ``None`` with no descriptor
-    rig or no built node (cutan#203: a ``trip`` pitches about a toe on the floor).
+    """How far below the entity's origin its feet stand, in scene px, where the
+    rig says it (cutan#203: a ``trip`` pitches about a toe on the floor): a
+    factory-made character, whose legs hang :data:`~cutan.characters.schema.
+    LEG_LENGTH` from hips that high above the root bone, stands on its root. That
+    is the root below the rig's origin (an's :func:`~an.stage.rig.rig_origin`,
+    the point its placement refers to), at the build factor and the drawn scale.
+    ``None`` for any other rig: where its feet are depends on its leg drawings,
+    which the expansion does not see (gale's legs hang below its root).
     """
     if vocab is None:
         return None
@@ -2721,14 +2724,20 @@ def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | 
     if desc is None or scale is None:
         return None
     from an.stage.rig import bone_positions, rig_origin
+    from cutan.characters.factory import FACTORY_PROVIDER
+    from cutan.characters.schema import LEG_LENGTH
 
-    bones = getattr(desc, "bones", None) or []
-    roots = [b.name for b in bones if getattr(b, "parent", None) is None]
-    positions = bone_positions(desc)
-    if len(roots) != 1 or roots[0] not in positions:
+    source = getattr(desc, "source", None)
+    if getattr(source, "provider", None) != FACTORY_PROVIDER:
         return None
+    positions = bone_positions(desc)
+    if "root" not in positions or not all(
+        leg in positions and abs(positions["root"][1] - positions[leg][1] - LEG_LENGTH) < 1e-6
+        for leg in ("leg_l", "leg_r")
+    ):
+        return None  # re-rigged since: its legs no longer end at the root
     k = float(vocab.entity_scale.get(entity, 1.0))
-    return (positions[roots[0]][1] - rig_origin(desc)[1]) * k * scale
+    return (positions["root"][1] - rig_origin(desc)[1]) * k * scale
 
 
 def preset_context_of(vocab: _SwapVocabulary | None, *, policy: Any = None):
@@ -2779,7 +2788,9 @@ def _with_view_and_posed_parts(
     else the descriptor's, else the default chain; a requested gait the rig
     cannot honour is a recorded substitution in ``resolutions``), its ``scale``
     from the figure's built root (its stage scale, cutan#13: never the pose at
-    the play's start, which a ``pop_in`` holds at 0), and read a part the
+    the play's start, which a ``pop_in`` holds at 0), a ``trip``'s ``ground``
+    where the rig says where its feet are (:func:`_ground_below_origin`,
+    cutan#203; a warning where it does not), and read a part the
     view POSES at its posed value — a side view splays the legs (an#203), so a
     walk swings them about the splay, not about the front-view rest, and ends
     where the view's pose takes them back.
@@ -2843,6 +2854,17 @@ def _with_view_and_posed_parts(
         if ground is not None:
             args = {**args, GROUND_ARG: ground}
             action = action.model_copy(update={"args": args})
+        else:
+            import warnings
+
+            warnings.warn(
+                f"play of {action.animation!r} on {entity!r}: where its feet are below "
+                "its origin is not known from its rig (only a factory-made "
+                "character's legs end at its root bone), so it pivots at the "
+                f"origin's height; pass `{GROUND_ARG}` (scene px below `stage.at`) "
+                "to keep its toe on the floor",
+                stacklevel=2,
+            )
     posed: dict[tuple[str, str], _StepCurve] = {}
     if posed_view is not None and entity in vocab.descriptors:
         posed = _swap_pose_layer(

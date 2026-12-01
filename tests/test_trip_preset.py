@@ -71,10 +71,25 @@ def test_the_toe_stays_on_its_point_of_the_floor(recover, toward, d):
         assert y == pytest.approx(400.0, abs=1e-9)
 
 
-def test_a_rotation_alone_would_have_sunk_it():
-    # the regression the preset exists for: turning about the origin moves the toe
-    r = 0.45
-    assert 20.0 * math.sin(r) > 8.0  # px the toe would sink at the default pitch
+def test_the_toe_stays_put_on_a_tilted_rest_with_a_floor_below_the_origin():
+    # the offset (toe, ground) turns with the rest rotation (review of #230)
+    rest = {"x": 10.0, "y": 20.0, "rotation": 0.2}
+    action = trip("stu", recover=False, toe=20.0, ground=90.0, rest=rest)
+    ch = _channels(action)
+    xs, ys, rs = (_keyframes(ch[("stu", p)]) for p in ("x", "y", "rotation"))
+    toes = []
+    for (_, x), (_, y), (_, r) in zip(xs, ys, rs):
+        toes.append((x + 20.0 * math.cos(r) - 90.0 * math.sin(r), y + 20.0 * math.sin(r) + 90.0 * math.cos(r)))
+    for x, y in toes:
+        assert (x, y) == pytest.approx(toes[0], abs=1e-9)
+
+
+def test_the_play_lasts_exactly_its_segments():
+    # the 1 ms landing comes out of the last segment, so a sequence after it starts on time
+    from an.ir.compose import duration_of
+
+    assert duration_of(trip("stu")) == pytest.approx(0.22 + 0.08 + 0.3)
+    assert duration_of(trip("stu", recover=False)) == pytest.approx(0.5 + 0.16)
 
 
 def test_a_recovery_pitches_forward_then_ends_exactly_at_rest():
@@ -143,6 +158,8 @@ def test_the_default_toe_scales_with_the_figure():
         ({"pitch_s": 0}, "pitch_s"),
         ({"hold_s": -1}, "hold_s"),
         ({"bounce": -0.1}, "bounce"),
+        ({"bounce": 1.0}, "bounce"),
+        ({"toe": -5.0}, "toe"),
     ],
 )
 def test_bad_arguments_are_refused(kw, match):
@@ -242,3 +259,31 @@ def test_without_the_filled_floor_the_toe_would_be_up_at_the_origin(paul_project
     filled, _ = _worst(_feet(paul_project, [PlayAction(target="paul", animation="trip", args={}, start=0.0)]))
     unfilled, _ = _worst(_feet(paul_project, [PlayAction(target="paul", animation="trip", args={"ground": 0.0}, start=0.0)]))
     assert unfilled > 30.0 > 6.0 > filled
+
+
+def _gale(tmp_path):
+    from an.stores.characters import CharactersStore
+
+    shutil.copytree(FIXTURES / "gale", tmp_path / "gale")
+    return CharactersStore(tmp_path)
+
+
+def test_a_rig_whose_feet_are_not_at_its_root_says_so(tmp_path):
+    # gale's legs hang below its root bone: the expansion cannot know its feet
+    from an.adapters.cutout.compile import compile_shot
+    from an.ir.schema import AssetRef, Shot
+    from cutan.characters.registration import play
+
+    store = _gale(tmp_path)
+
+    def compile_(args):
+        shot = Shot(id="s", duration=1.0, actions=[play("gale", "trip", args=args)],
+                    entities=[AssetRef(kind="character", id="gale", store="characters", ref="gale")])  # fmt: skip
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            compile_shot(shot, {"characters": store})
+        return [str(w.message) for w in caught if "trip" in str(w.message)]
+
+    (said,) = compile_({})
+    assert "pass `ground`" in said and "'gale'" in said
+    assert compile_({"ground": 185.0}) == []  # given, nothing to say

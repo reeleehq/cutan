@@ -1076,6 +1076,10 @@ def _chain(target: PathStr, prop: str, values: list[float], durations: list[Seco
     """Linear tweens through ``values`` (each naming its ``from``), landed with a
     :data:`WALK_LANDING_S` constant tween instead of a settling ``set``, as a
     walk's channels are: it lands the value exactly and lets later motion carry on."""
+    # the landing comes out of the last segment, as a walk's does: the chain lasts
+    # exactly sum(durations), so what a `sequence` puts after it starts on time
+    durations = list(durations)
+    durations[-1] = max(durations[-1] - WALK_LANDING_S, WALK_LANDING_S)
     moves = [
         tween(target, prop, to=b, duration=d, from_=a, easing="linear")
         for a, b, d in zip(values, values[1:], durations)
@@ -1105,7 +1109,7 @@ def trip(
     fall_s: Seconds = DFLT_TRIP_FALL_S,
     bounce: float = DFLT_TRIP_BOUNCE,
     toe: float | None = None,
-    ground: float = 0.0,
+    ground: float | None = None,
     arm_lift: float = DFLT_TRIP_ARM_LIFT,
     arms: tuple[str, str] | None = None,
     parts: Mapping[str, Rest] | None = None,
@@ -1125,11 +1129,14 @@ def trip(
     sampled at :data:`TRIP_SAMPLES` keyframes along the turn, so the toe stays on
     its point of the floor: ``toe`` px ahead of the origin toward the fall
     (default :data:`DFLT_TRIP_TOE` × the drawn ``scale``; a length passed is
-    scene px as given) and ``ground`` px below it. A rig is placed by its origin
-    (an's ``rig_origin``: by default the centre of its bones' extent), not by its
-    feet; played by name on a character, the compiler fills ``ground`` from its
-    rig (the root bone is the ground contact, cutan's rig contract); ``0`` takes
-    the origin as the floor.
+    scene px as given) and ``ground`` px below it (both turned with the rest
+    ``rotation``). A rig is placed by its origin (an's ``rig_origin``: by default
+    the centre of its bones' extent), not by its feet; played by name on a
+    factory-made character, whose legs end at its root bone, the compiler fills
+    ``ground`` from its rig. On another rig it cannot know where the feet are
+    and says so (pass ``ground``); ``None`` here takes the origin as the floor.
+    "Forward" is the fall's side on screen: in a front view the toe is simply
+    the foot on that side.
 
     - ``recover=True``: it pitches ``pitch`` radians in ``pitch_s`` (fast, then
       slowing as it catches itself), hangs ``hold_s``, and comes back upright in
@@ -1158,12 +1165,18 @@ def trip(
         raise ValueError(f"hold_s must not be negative, got {hold_s!r}")
     if not 0 < pitch < math.pi / 2:
         raise ValueError(f"pitch must be between 0 and pi/2 radians, got {pitch!r}")
-    if bounce < 0:
-        raise ValueError(f"bounce must not be negative, got {bounce!r}")
+    if not 0 <= bounce <= math.pi / 4:
+        raise ValueError(f"bounce must be between 0 and pi/4 radians, got {bounce!r}")
+    if toe is not None and toe < 0:
+        raise ValueError(f"toe must not be negative (it is a distance), got {toe!r}")
     d = _trip_direction(toward, rest)
     toe_px = float(toe) if toe is not None else DFLT_TRIP_TOE * float(scale or 1.0)
     x0, y0, r0 = _rest(rest, "x"), _rest(rest, "y"), _rest(rest, "rotation")
-    px, py = x0 + d * toe_px, y0 + float(ground)  # the toe, on the floor
+    # the toe, on the floor: (d * toe, ground) in the figure's upright frame,
+    # turned with its rest rotation
+    gx, gy = d * toe_px, float(ground or 0.0)
+    cr, sr = math.cos(r0), math.sin(r0)
+    px, py = x0 + gx * cr - gy * sr, y0 + gx * sr + gy * cr
 
     # (angle from upright, seconds) waypoints of the body's turn, then sampled
     if recover:
