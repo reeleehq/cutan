@@ -1072,7 +1072,9 @@ def _trip_direction(toward: str | None, rest: Rest | None) -> float:
     return 1.0 if toward == "right" else -1.0
 
 
-def _chain(target: PathStr, prop: str, values: list[float], durations: list[Seconds]) -> Action:
+def _chain(
+    target: PathStr, prop: str, values: list[float], durations: list[Seconds]
+) -> Action:
     """Linear tweens through ``values`` (each naming its ``from``), landed with a
     :data:`WALK_LANDING_S` constant tween instead of a settling ``set``, as a
     walk's channels are: it lands the value exactly and lets later motion carry on."""
@@ -1227,7 +1229,11 @@ def trip(
         for arm in pair:
             a0 = _rest((parts or {}).get(arm), "rotation")
             if recover:  # out with the pitch, held, back with the recovery
-                segments = [(a0 + reach, pitch_s), (a0 + reach, hold_s), (a0, recover_s)]
+                segments = [
+                    (a0 + reach, pitch_s),
+                    (a0 + reach, hold_s),
+                    (a0, recover_s),
+                ]
             else:  # out as it falls, then flat along the floor beyond the head
                 segments = [
                     (a0 + reach, fall_s / 2),

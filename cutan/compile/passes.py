@@ -2752,7 +2752,9 @@ def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | 
         )
 
     positions = bone_positions(desc)
-    if "root" not in positions or not all(factory_leg(leg) for leg in ("leg_l", "leg_r")):
+    if "root" not in positions or not all(
+        factory_leg(leg) for leg in ("leg_l", "leg_r")
+    ):
         return None
     k = float(vocab.entity_scale.get(entity, 1.0))
     return (positions["root"][1] - rig_origin(desc)[1]) * k * scale
