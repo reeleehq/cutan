@@ -43,7 +43,7 @@ from an.motion import (
     slide_out,
     squash_stretch,
 )
-from cutan.motion import PRESETS, nod, point, speech_pulse, turn, waddle, walk
+from cutan.motion import PRESETS, nod, point, speech_pulse, trip, turn, waddle, walk
 from an.stores.characters import CharactersStore
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "characters"
@@ -108,6 +108,8 @@ PROCEDURAL_CALLS = {
     "walk": lambda: walk("charlie", legs=(), arms=("left_arm", "right_arm")),
     # The speech aspect's requirement-free last link (an#248): the head pulses.
     "speech_pulse": lambda: speech_pulse("charlie", beats=(0.0, 0.3)),
+    # cutan#203: the placeholder's arms by name, as the walk's
+    "trip": lambda: trip("charlie", arms=("left_arm", "right_arm")),
     # an#314: a plane move works on any entity, a rig's included.
     "crawl": lambda: crawl("charlie", distance=300.0, duration=2.0),
 }

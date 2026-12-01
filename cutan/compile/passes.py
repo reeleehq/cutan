@@ -50,6 +50,7 @@ from cutan.characters.play import (
     GAIT_ARG,
     PARTS_ARG,
     SCALE_ARG,
+    GROUND_ARG,
     STEP_HZ_ARG,
     VIEW_ARG,
     facing_at,
@@ -2706,6 +2707,57 @@ def _drawn_scale(entity: str, vocab: _SwapVocabulary | None) -> float | None:
     return abs(float(transform.scale_y))
 
 
+def _ground_below_origin(entity: str, vocab: _SwapVocabulary | None) -> float | None:
+    """How far below the entity's origin its feet stand, in scene px, where the
+    rig says it (cutan#203: a ``trip`` pitches about a toe on the floor).
+
+    Legs the factory drew (both leg slots' art stamped with the factory's
+    provenance, hung from the root) hang from the hip exactly to the ground at
+    every build (``BodyBuild``: the leg's art is its build's ``leg_length`` tall,
+    its bone that far above the root), so the feet stand on the root bone. That
+    is the root below the rig's origin (an's :func:`~an.stage.rig.rig_origin`,
+    the point its placement refers to), at the build factor and the drawn scale.
+    The head does not matter (a DiceBear head keeps its own provenance).
+    ``None`` for any other rig: where its feet are depends on its leg drawings,
+    which the expansion does not see (gale's legs hang below its root).
+    """
+    if vocab is None:
+        return None
+    desc = vocab.descriptors.get(entity)
+    scale = _drawn_scale(entity, vocab)
+    if desc is None or scale is None:
+        return None
+    from an.stage.rig import bone_positions, rig_origin
+    from cutan.characters.factory import BUILDS, FACTORY_PROVIDER
+
+    # a leg hangs from its hip, that high above the root: one of the factory's
+    # builds' (a bone moved since would hang the stamped art elsewhere)
+    hip_heights = {float(b.leg_length) for b in BUILDS.values()}
+    bones = {b.name: b for b in getattr(desc, "bones", None) or []}
+    skin = (getattr(desc, "skins", None) or {}).get("default")
+    slots = getattr(skin, "slots", None) or {}
+
+    def factory_leg(leg: str) -> bool:
+        bone = bones.get(leg)
+        attachments = (slots.get(leg) or {}).values()
+        return (
+            bone is not None
+            and bone.parent == "root"
+            and any(abs(-float(bone.y) - h) < 1e-6 for h in hip_heights)
+            and bool(attachments)
+            and all(
+                getattr(a.source, "provider", None) == FACTORY_PROVIDER
+                for a in attachments
+            )
+        )
+
+    positions = bone_positions(desc)
+    if "root" not in positions or not all(factory_leg(leg) for leg in ("leg_l", "leg_r")):
+        return None
+    k = float(vocab.entity_scale.get(entity, 1.0))
+    return (positions["root"][1] - rig_origin(desc)[1]) * k * scale
+
+
 def preset_context_of(vocab: _SwapVocabulary | None, *, policy: Any = None):
     """``(entity_id, play) -> PresetContext`` for the extent resolver
     (:func:`cutan.characters.play.play_extent_for`): exactly the ``gait`` and
@@ -2754,7 +2806,9 @@ def _with_view_and_posed_parts(
     else the descriptor's, else the default chain; a requested gait the rig
     cannot honour is a recorded substitution in ``resolutions``), its ``scale``
     from the figure's built root (its stage scale, cutan#13: never the pose at
-    the play's start, which a ``pop_in`` holds at 0), and read a part the
+    the play's start, which a ``pop_in`` holds at 0), a ``trip``'s ``ground``
+    where the rig says where its feet are (:func:`_ground_below_origin`,
+    cutan#203; a warning where it does not), and read a part the
     view POSES at its posed value — a side view splays the legs (an#203), so a
     walk swings them about the splay, not about the front-view rest, and ends
     where the view's pose takes them back.
@@ -2813,6 +2867,22 @@ def _with_view_and_posed_parts(
         if scale is not None:
             args = {**args, SCALE_ARG: scale}
             action = action.model_copy(update={"args": args})
+    if preset_takes(action.animation, GROUND_ARG) and GROUND_ARG not in args:
+        ground = _ground_below_origin(entity, vocab)
+        if ground is not None:
+            args = {**args, GROUND_ARG: ground}
+            action = action.model_copy(update={"args": args})
+        else:
+            import warnings
+
+            warnings.warn(
+                f"play of {action.animation!r} on {entity!r}: where its feet are below "
+                "its origin is not known from its rig (only a factory-made "
+                "character's legs end at its root bone), so it pivots at the "
+                f"origin's height; pass `{GROUND_ARG}` (scene px below `stage.at`) "
+                "to keep its toe on the floor",
+                stacklevel=2,
+            )
     posed: dict[tuple[str, str], _StepCurve] = {}
     if posed_view is not None and entity in vocab.descriptors:
         posed = _swap_pose_layer(

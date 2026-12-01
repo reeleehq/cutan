@@ -18,7 +18,7 @@ core's presets and this module's, by name. Importing this module is what puts
 the genre's presets into it.
 
 >>> sorted(RIG_PRESETS), set(RIG_PRESETS) <= set(PRESETS)
-(['nod', 'point', 'speech_pulse', 'turn', 'waddle', 'walk'], True)
+(['nod', 'point', 'speech_pulse', 'trip', 'turn', 'waddle', 'walk'], True)
 >>> [(f.action.target, round(f.action.to_value, 2)) for f in _tweens(nod("charlie", count=1))]
 [('charlie/head', 0.18), ('charlie/head', 0.0)]
 """
@@ -1020,9 +1020,231 @@ def speech_pulse(
     return sequence(*moves)
 
 
+# -----------------------------------------------------------------------------
+# trip (cutan#203)
+# -----------------------------------------------------------------------------
+
+#: Radians a tripped body pitches forward before it catches itself (``recover``).
+DFLT_TRIP_PITCH: float = 0.45
+#: Seconds the pitch takes: the caught foot stops, the body carries on, slowing
+#: as it catches itself (an ease-out).
+DFLT_TRIP_PITCH_S: Seconds = 0.22
+#: Seconds it hangs at its most forward point before it comes back.
+DFLT_TRIP_HOLD_S: Seconds = 0.08
+#: Seconds it takes to come back upright.
+DFLT_TRIP_RECOVER_S: Seconds = 0.3
+#: Seconds from the trip to the floor when it does not recover: the body turns a
+#: quarter turn about its toe accelerating, as a toppling body does (an ease-in).
+DFLT_TRIP_FALL_S: Seconds = 0.5
+#: Radians the body rebounds off the floor before it lies still (0: dead).
+DFLT_TRIP_BOUNCE: float = 0.06
+#: Seconds the rebound takes, up and down.
+DFLT_TRIP_BOUNCE_S: Seconds = 0.16
+#: How far ahead of the entity's origin the planted foot's toe is, toward the fall:
+#: with ``ground``, the point the body pitches about (scene px at drawn scale 1,
+#: like a walk's lengths).
+DFLT_TRIP_TOE: float = 28.0
+#: Radians the arms swing forward as the body pitches (in a fall, by mid-fall).
+DFLT_TRIP_ARM_LIFT: float = 1.1
+#: Radians (from their rest, forward) the arms end at when the body lands on its
+#: face: nearly overhead, flat along the floor beyond the head, not poking into it.
+TRIP_LANDED_ARM: float = math.pi - 0.2
+#: Keyframes per turn about the toe: each is a linear segment of ``x``, ``y`` and
+#: ``rotation``, so the toe drifts off its point by at most the chord's sagitta
+#: (``toe * (1 - cos(step / 2))``, under 0.05 px at the defaults).
+TRIP_SAMPLES: int = 8
+
+_TRIP_EASE: dict[str, Callable[[float], float]] = {
+    "out": lambda u: 1.0 - (1.0 - u) ** 2,
+    "in": lambda u: u * u,
+    "in_out": lambda u: u * u * (3.0 - 2.0 * u),
+}
+
+
+def _trip_direction(toward: str | None, rest: Rest | None) -> float:
+    """+1 for a fall toward screen right, -1 toward the left: ``toward``, else the
+    way the figure faces (the sign of its rest ``scale_x``: art drawn facing right,
+    mirrored to face left, as a walk reads it, cutan#20)."""
+    if toward is None:
+        return 1.0 if _rest(rest, "scale_x") >= 0 else -1.0
+    if toward not in ("left", "right"):
+        raise ValueError(f"toward must be 'left' or 'right', got {toward!r}")
+    return 1.0 if toward == "right" else -1.0
+
+
+def _chain(target: PathStr, prop: str, values: list[float], durations: list[Seconds]) -> Action:
+    """Linear tweens through ``values`` (each naming its ``from``), landed with a
+    :data:`WALK_LANDING_S` constant tween instead of a settling ``set``, as a
+    walk's channels are: it lands the value exactly and lets later motion carry on."""
+    # the landing comes out of the last segment, as a walk's does: the chain lasts
+    # exactly sum(durations), so what a `sequence` puts after it starts on time
+    durations = list(durations)
+    durations[-1] = max(durations[-1] - WALK_LANDING_S, WALK_LANDING_S)
+    moves = [
+        tween(target, prop, to=b, duration=d, from_=a, easing="linear")
+        for a, b, d in zip(values, values[1:], durations)
+    ]
+    moves.append(
+        tween(
+            target,
+            prop,
+            to=values[-1],
+            duration=WALK_LANDING_S,
+            from_=values[-1],
+            easing="linear",
+        )
+    )
+    return sequence(*moves)
+
+
+def trip(
+    target: PathStr,
+    *,
+    recover: bool = True,
+    toward: str | None = None,
+    pitch: float = DFLT_TRIP_PITCH,
+    pitch_s: Seconds = DFLT_TRIP_PITCH_S,
+    hold_s: Seconds = DFLT_TRIP_HOLD_S,
+    recover_s: Seconds = DFLT_TRIP_RECOVER_S,
+    fall_s: Seconds = DFLT_TRIP_FALL_S,
+    bounce: float = DFLT_TRIP_BOUNCE,
+    toe: float | None = None,
+    ground: float | None = None,
+    arm_lift: float = DFLT_TRIP_ARM_LIFT,
+    arms: tuple[str, str] | None = None,
+    parts: Mapping[str, Rest] | None = None,
+    rest: Rest | None = None,
+    scale: float | None = None,
+) -> Action:
+    """A trip (cutan#203): the foot is caught, and the body pitches forward about
+    the planted foot's toe, arms reaching out; it catches itself and comes back
+    upright (``recover``, the default) or falls on its face.
+
+    The play's START is the instant the foot is caught: a cue, or the ``topple``
+    of what it tripped on, is timed by the same start.
+
+    **About the toe, not the origin.** A ``tween`` of the entity's ``rotation``
+    turns it about its origin, which sinks the toe into the floor (the support
+    check warns). Here the entity's ``rotation``, ``x`` and ``y`` move together,
+    sampled at :data:`TRIP_SAMPLES` keyframes along the turn, so the toe stays on
+    its point of the floor: ``toe`` px ahead of the origin toward the fall
+    (default :data:`DFLT_TRIP_TOE` × the drawn ``scale``; a length passed is
+    scene px as given) and ``ground`` px below it (both turned with the rest
+    ``rotation``). A rig is placed by its origin (an's ``rig_origin``: by default
+    the centre of its bones' extent), not by its feet; played by name on a
+    factory-made character, whose legs end at its root bone, the compiler fills
+    ``ground`` from its rig. On another rig it cannot know where the feet are
+    and says so (pass ``ground``); ``None`` here takes the origin as the floor.
+    "Forward" is the fall's side on screen: in a front view the toe is simply
+    the foot on that side.
+
+    - ``recover=True``: it pitches ``pitch`` radians in ``pitch_s`` (fast, then
+      slowing as it catches itself), hangs ``hold_s``, and comes back upright in
+      ``recover_s``; the arms swing forward ``arm_lift`` and back.
+    - ``recover=False``: it falls a quarter turn about the toe in ``fall_s``,
+      accelerating, rebounds ``bounce`` radians off the floor and lies face down
+      (the front of a figure facing its fall is toward the floor); the arms reach
+      out as it falls and land flat along the floor beyond the head
+      (:data:`TRIP_LANDED_ARM`).
+
+    ``toward`` (``'left'``/``'right'``): the side it falls to on screen; default the
+    way it faces (the sign of its rest ``scale_x``). ``arms``: the two arm nodes
+    (``()``: none), else the rig's (:data:`WALK_ARM_NAMES`, found in ``parts``).
+
+    >>> t = trip("stu", toe=20.0)
+    >>> ends = {(f.action.target, f.action.property): round(f.action.to_value, 3) for f in _tweens(t)}
+    >>> ends[("stu", "rotation")], ends[("stu", "x")], ends[("stu", "y")]  # upright again
+    (0.0, 0.0, 0.0)
+    >>> fall = {f.action.property: f.action.to_value for f in _tweens(trip("stu", recover=False, toe=20.0))
+    ...         if f.action.target == "stu"}
+    >>> round(fall["rotation"], 4), round(fall["x"], 3), round(fall["y"], 3)  # face down, toe in place
+    (1.5708, 20.0, -20.0)
+    """
+    _positive(pitch_s=pitch_s, recover_s=recover_s, fall_s=fall_s)
+    if hold_s < 0:
+        raise ValueError(f"hold_s must not be negative, got {hold_s!r}")
+    if not 0 < pitch < math.pi / 2:
+        raise ValueError(f"pitch must be between 0 and pi/2 radians, got {pitch!r}")
+    if not 0 <= bounce <= math.pi / 4:
+        raise ValueError(f"bounce must be between 0 and pi/4 radians, got {bounce!r}")
+    if toe is not None and toe < 0:
+        raise ValueError(f"toe must not be negative (it is a distance), got {toe!r}")
+    d = _trip_direction(toward, rest)
+    toe_px = float(toe) if toe is not None else DFLT_TRIP_TOE * float(scale or 1.0)
+    x0, y0, r0 = _rest(rest, "x"), _rest(rest, "y"), _rest(rest, "rotation")
+    # the toe, on the floor: (d * toe, ground) in the figure's upright frame,
+    # turned with its rest rotation
+    gx, gy = d * toe_px, float(ground or 0.0)
+    cr, sr = math.cos(r0), math.sin(r0)
+    px, py = x0 + gx * cr - gy * sr, y0 + gx * sr + gy * cr
+
+    # (angle from upright, seconds) waypoints of the body's turn, then sampled
+    if recover:
+        legs = [
+            (0.0, pitch, pitch_s, "out"),
+            (pitch, pitch, hold_s, None),
+            (pitch, 0.0, recover_s, "in_out"),
+        ]
+    else:
+        quarter = math.pi / 2
+        legs = [(0.0, quarter, fall_s, "in")]
+        if bounce > 0:
+            legs += [
+                (quarter, quarter - bounce, DFLT_TRIP_BOUNCE_S / 2, "out"),
+                (quarter - bounce, quarter, DFLT_TRIP_BOUNCE_S / 2, "in"),
+            ]
+    angles, durations = [0.0], []
+    for a0, a1, seconds, ease in legs:
+        if seconds <= 0:
+            continue
+        if ease is None or a0 == a1:
+            angles.append(a1)
+            durations.append(seconds)
+            continue
+        e = _TRIP_EASE[ease]
+        for i in range(1, TRIP_SAMPLES + 1):
+            angles.append(a0 + (a1 - a0) * e(i / TRIP_SAMPLES))
+            durations.append(seconds / TRIP_SAMPLES)
+    thetas = [d * a for a in angles]  # signed: + turns clockwise on screen (y down)
+
+    def at(theta: float) -> tuple[float, float]:
+        # the origin turned by theta about the toe (px, py)
+        ox, oy = x0 - px, y0 - py
+        c, s = math.cos(theta), math.sin(theta)
+        return px + ox * c - oy * s, py + ox * s + oy * c
+
+    poses = [at(t) for t in thetas]
+    moves = [
+        _chain(target, "rotation", [r0 + t for t in thetas], durations),
+        _chain(target, "x", [p[0] for p in poses], durations),
+        _chain(target, "y", [p[1] for p in poses], durations),
+    ]
+    pair = _limb_pair(arms, WALK_ARM_NAMES, parts)
+    if pair and arm_lift:
+        # Forward in the figure's own frame: the fall's side, mirrored with it.
+        local = d * (1.0 if _rest(rest, "scale_x") >= 0 else -1.0)
+        reach = -local * arm_lift
+        for arm in pair:
+            a0 = _rest((parts or {}).get(arm), "rotation")
+            if recover:  # out with the pitch, held, back with the recovery
+                segments = [(a0 + reach, pitch_s), (a0 + reach, hold_s), (a0, recover_s)]
+            else:  # out as it falls, then flat along the floor beyond the head
+                segments = [
+                    (a0 + reach, fall_s / 2),
+                    (a0 - local * TRIP_LANDED_ARM, fall_s / 2),
+                ]
+            values, spans = [a0], []
+            for value, seconds in segments:
+                if seconds > 0:
+                    values.append(value)
+                    spans.append(seconds)
+            moves.append(_chain(f"{target}/{arm}", "rotation", values, spans))
+    return parallel(*moves)
+
+
 #: The genre's presets, by name.
 RIG_PRESETS: dict[str, Callable[..., Action]] = {
-    f.__name__: f for f in (nod, point, waddle, turn, walk, speech_pulse)
+    f.__name__: f for f in (nod, point, waddle, turn, walk, speech_pulse, trip)
 }
 #: Each genre preset's vocabulary version (ADR 0003 decision 2): bump one in the
 #: SAME change that makes it expand differently for the same args, so every shot
@@ -1071,6 +1293,7 @@ __all__ = [
     "nod",
     "point",
     "speech_pulse",
+    "trip",
     "turn",
     "waddle",
     "walk",
