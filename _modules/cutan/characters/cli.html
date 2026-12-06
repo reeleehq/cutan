@@ -520,11 +520,11 @@
 </span><span id="line-318">
 </span><span id="line-319">    <span class="n">char_dir</span> <span class="o">=</span> <span class="n">_resolve_target</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">name</span>
 </span><span id="line-320">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">char_dir</span> <span class="o">/</span> <span class="s2">"character.json"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-</span><span id="line-321">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"no character at </span><span class="si">{</span><span class="n">char_dir</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-321">        <span class="k">return</span> <span class="n">failed</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no character at </span><span class="si">{</span><span class="n">char_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span id="line-322">    <span class="k">try</span><span class="p">:</span>
 </span><span id="line-323">        <span class="n">done</span> <span class="o">=</span> <span class="n">_set_part</span><span class="p">(</span><span class="n">char_dir</span><span class="p">,</span> <span class="n">attachment</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
 </span><span id="line-324">    <span class="k">except</span> <span class="p">(</span><span class="n">SetPartError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span id="line-325">        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+</span><span id="line-325">        <span class="k">return</span> <span class="n">failed</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
 </span><span id="line-326">    <span class="n">note</span> <span class="o">=</span> <span class="p">(</span>
 </span><span id="line-327">        <span class="sa">f</span><span class="s2">"; still the factory's drawings, derived from it: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">done</span><span class="o">.</span><span class="n">derived</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 </span><span id="line-328">        <span class="k">if</span> <span class="n">done</span><span class="o">.</span><span class="n">derived</span>
@@ -555,7 +555,7 @@
 </span><span id="line-350">
 </span><span id="line-351">    <span class="n">char_dir</span> <span class="o">=</span> <span class="n">_resolve_target</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">name</span>
 </span><span id="line-352">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">char_dir</span> <span class="o">/</span> <span class="s2">"character.json"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-</span><span id="line-353">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"no character at </span><span class="si">{</span><span class="n">char_dir</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-353">        <span class="k">return</span> <span class="n">failed</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no character at </span><span class="si">{</span><span class="n">char_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span id="line-354">    <span class="k">try</span><span class="p">:</span>
 </span><span id="line-355">        <span class="n">loaded</span> <span class="o">=</span> <span class="n">load_recipe</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">recipe</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)))</span>
 </span><span id="line-356">        <span class="n">report</span> <span class="o">=</span> <span class="n">sheet_to_package</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="n">char_dir</span><span class="o">=</span><span class="n">char_dir</span><span class="p">,</span> <span class="o">**</span><span class="n">loaded</span><span class="o">.</span><span class="n">_asdict</span><span class="p">())</span>
@@ -1192,7 +1192,7 @@
 </footer>
     </div>
     
-    <script src="../../../_static/documentation_options.js?v=3a8547cf"></script>
+    <script src="../../../_static/documentation_options.js?v=f10cd702"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -312,7 +312,7 @@
 </span><span id="line-124"><span class="p">)</span>
 </span><span id="line-125"><span class="kn">from</span><span class="w"> </span><span class="nn">an.stage.rig</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E402  (the public rig builder, an#338)</span>
 </span><span id="line-126">    <span class="n">RigError</span><span class="p">,</span>
-</span><span id="line-127">    <span class="n">_asset_file</span><span class="p">,</span>
+</span><span id="line-127">    <span class="n">asset_file</span><span class="p">,</span>
 </span><span id="line-128">    <span class="n">build_rig_subtree</span><span class="p">,</span>
 </span><span id="line-129">    <span class="n">part_probe</span><span class="p">,</span>
 </span><span id="line-130">    <span class="n">raster_digest</span><span class="p">,</span>
@@ -456,7 +456,7 @@
 </span><span id="line-268">        <span class="p">)</span>
 </span><span id="line-269">        <span class="k">if</span> <span class="ow">not</span> <span class="n">swaps</span><span class="p">:</span>
 </span><span id="line-270">            <span class="k">continue</span>
-</span><span id="line-271">        <span class="n">path</span> <span class="o">=</span> <span class="n">_asset_file</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">ref</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">rel_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-271">        <span class="n">path</span> <span class="o">=</span> <span class="n">asset_file</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">ref</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">rel_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span id="line-272">        <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
 </span><span id="line-273">            <span class="c1"># A missing part is `_record_missing_parts`' business; one leaving the</span>
 </span><span id="line-274">            <span class="c1"># character's folder is never read (cutan#107, `an character validate`).</span>
@@ -2943,283 +2943,285 @@
 </span><span id="line-2752">        <span class="p">)</span>
 </span><span id="line-2753">
 </span><span id="line-2754">    <span class="n">positions</span> <span class="o">=</span> <span class="n">bone_positions</span><span class="p">(</span><span class="n">desc</span><span class="p">)</span>
-</span><span id="line-2755">    <span class="k">if</span> <span class="s2">"root"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">positions</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">factory_leg</span><span class="p">(</span><span class="n">leg</span><span class="p">)</span> <span class="k">for</span> <span class="n">leg</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"leg_l"</span><span class="p">,</span> <span class="s2">"leg_r"</span><span class="p">)):</span>
-</span><span id="line-2756">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-2757">    <span class="n">k</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">vocab</span><span class="o">.</span><span class="n">entity_scale</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
-</span><span id="line-2758">    <span class="k">return</span> <span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="s2">"root"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">rig_origin</span><span class="p">(</span><span class="n">desc</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">k</span> <span class="o">*</span> <span class="n">scale</span>
-</span><span id="line-2759">
-</span><span id="line-2760">
+</span><span id="line-2755">    <span class="k">if</span> <span class="s2">"root"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">positions</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span>
+</span><span id="line-2756">        <span class="n">factory_leg</span><span class="p">(</span><span class="n">leg</span><span class="p">)</span> <span class="k">for</span> <span class="n">leg</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"leg_l"</span><span class="p">,</span> <span class="s2">"leg_r"</span><span class="p">)</span>
+</span><span id="line-2757">    <span class="p">):</span>
+</span><span id="line-2758">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-2759">    <span class="n">k</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">vocab</span><span class="o">.</span><span class="n">entity_scale</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+</span><span id="line-2760">    <span class="k">return</span> <span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="s2">"root"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">rig_origin</span><span class="p">(</span><span class="n">desc</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">k</span> <span class="o">*</span> <span class="n">scale</span>
+</span><span id="line-2761">
+</span><span id="line-2762">
 <div class="viewcode-block" id="preset_context_of">
 <a class="viewcode-back" href="../../../_autosummary/cutan.compile.passes.html#cutan.compile.passes.preset_context_of">[docs]</a>
-</span><span id="line-2761"><span class="k">def</span><span class="w"> </span><span class="nf">preset_context_of</span><span class="p">(</span><span class="n">vocab</span><span class="p">:</span> <span class="n">_SwapVocabulary</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">policy</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-</span><span id="line-2762"><span class="w">    </span><span class="sd">"""``(entity_id, play) -&gt; PresetContext`` for the extent resolver</span>
-</span><span id="line-2763"><span class="sd">    (:func:`cutan.characters.play.play_extent_for`): exactly the ``gait`` and</span>
-</span><span id="line-2764"><span class="sd">    ``scale`` :func:`_with_view_and_posed_parts` will fill in before the</span>
-</span><span id="line-2765"><span class="sd">    expansion, read off the same vocabulary under the same ``policy``, so a</span>
-</span><span id="line-2766"><span class="sd">    ``sequence`` waits for what the walk runs (cutan#12)."""</span>
-</span><span id="line-2767">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.methods</span><span class="w"> </span><span class="kn">import</span> <span class="n">walk_preset_context</span>
-</span><span id="line-2768">
-</span><span id="line-2769">    <span class="k">def</span><span class="w"> </span><span class="nf">context</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2770">        <span class="c1"># Keyed on the play's TARGET, as the expansion is: a walk played on a</span>
-</span><span id="line-2771">        <span class="c1"># part walks that part (its scale, its limbs).</span>
-</span><span id="line-2772">        <span class="n">target</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">target</span>
-</span><span id="line-2773">        <span class="k">if</span> <span class="n">vocab</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">GAIT_ARG</span><span class="p">):</span>
-</span><span id="line-2774">            <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-2775">        <span class="n">scale</span> <span class="o">=</span> <span class="n">_drawn_scale</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
-</span><span id="line-2776">        <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2777">            <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-2778">        <span class="n">on_registry</span> <span class="o">=</span> <span class="n">_on_registry</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
-</span><span id="line-2779">        <span class="k">return</span> <span class="n">walk_preset_context</span><span class="p">(</span>
-</span><span id="line-2780">            <span class="n">target</span><span class="p">,</span>
-</span><span id="line-2781">            <span class="nb">dict</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">args</span> <span class="ow">or</span> <span class="p">{}),</span>
-</span><span id="line-2782">            <span class="n">descriptor</span><span class="o">=</span><span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target</span><span class="p">),</span>
-</span><span id="line-2783">            <span class="n">profile</span><span class="o">=</span><span class="n">_character_profile</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span> <span class="k">if</span> <span class="n">on_registry</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-2784">            <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">,</span>
-</span><span id="line-2785">            <span class="n">parts</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">on_registry</span> <span class="k">else</span> <span class="n">_built_parts</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">target</span><span class="p">),</span>
-</span><span id="line-2786">            <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">,</span>
-</span><span id="line-2787">        <span class="p">)</span>
-</span><span id="line-2788">
-</span><span id="line-2789">    <span class="k">return</span> <span class="n">context</span></div>
-
+</span><span id="line-2763"><span class="k">def</span><span class="w"> </span><span class="nf">preset_context_of</span><span class="p">(</span><span class="n">vocab</span><span class="p">:</span> <span class="n">_SwapVocabulary</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">policy</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</span><span id="line-2764"><span class="w">    </span><span class="sd">"""``(entity_id, play) -&gt; PresetContext`` for the extent resolver</span>
+</span><span id="line-2765"><span class="sd">    (:func:`cutan.characters.play.play_extent_for`): exactly the ``gait`` and</span>
+</span><span id="line-2766"><span class="sd">    ``scale`` :func:`_with_view_and_posed_parts` will fill in before the</span>
+</span><span id="line-2767"><span class="sd">    expansion, read off the same vocabulary under the same ``policy``, so a</span>
+</span><span id="line-2768"><span class="sd">    ``sequence`` waits for what the walk runs (cutan#12)."""</span>
+</span><span id="line-2769">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.methods</span><span class="w"> </span><span class="kn">import</span> <span class="n">walk_preset_context</span>
+</span><span id="line-2770">
+</span><span id="line-2771">    <span class="k">def</span><span class="w"> </span><span class="nf">context</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2772">        <span class="c1"># Keyed on the play's TARGET, as the expansion is: a walk played on a</span>
+</span><span id="line-2773">        <span class="c1"># part walks that part (its scale, its limbs).</span>
+</span><span id="line-2774">        <span class="n">target</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">target</span>
+</span><span id="line-2775">        <span class="k">if</span> <span class="n">vocab</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">GAIT_ARG</span><span class="p">):</span>
+</span><span id="line-2776">            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-2777">        <span class="n">scale</span> <span class="o">=</span> <span class="n">_drawn_scale</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
+</span><span id="line-2778">        <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2779">            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-2780">        <span class="n">on_registry</span> <span class="o">=</span> <span class="n">_on_registry</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
+</span><span id="line-2781">        <span class="k">return</span> <span class="n">walk_preset_context</span><span class="p">(</span>
+</span><span id="line-2782">            <span class="n">target</span><span class="p">,</span>
+</span><span id="line-2783">            <span class="nb">dict</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">args</span> <span class="ow">or</span> <span class="p">{}),</span>
+</span><span id="line-2784">            <span class="n">descriptor</span><span class="o">=</span><span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target</span><span class="p">),</span>
+</span><span id="line-2785">            <span class="n">profile</span><span class="o">=</span><span class="n">_character_profile</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span> <span class="k">if</span> <span class="n">on_registry</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-2786">            <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">,</span>
+</span><span id="line-2787">            <span class="n">parts</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">on_registry</span> <span class="k">else</span> <span class="n">_built_parts</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">target</span><span class="p">),</span>
+</span><span id="line-2788">            <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">,</span>
+</span><span id="line-2789">        <span class="p">)</span>
 </span><span id="line-2790">
-</span><span id="line-2791">
-</span><span id="line-2792"><span class="k">def</span><span class="w"> </span><span class="nf">_with_view_and_posed_parts</span><span class="p">(</span>
-</span><span id="line-2793">    <span class="n">action</span><span class="p">:</span> <span class="n">PlayAction</span><span class="p">,</span>
-</span><span id="line-2794">    <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-</span><span id="line-2795">    <span class="n">rest_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
-</span><span id="line-2796">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-2797">    <span class="n">history</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">FlatAction</span><span class="p">]]],</span>
-</span><span id="line-2798">    <span class="n">vocab</span><span class="p">:</span> <span class="n">_SwapVocabulary</span><span class="p">,</span>
-</span><span id="line-2799">    <span class="n">resolutions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">AssetResolutionJSON</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-2800">    <span class="n">policy</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-2801"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">PlayAction</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]:</span>
-</span><span id="line-2802"><span class="w">    </span><span class="sd">"""For a preset that moves an entity's parts (``walk``, an#214): fill its</span>
-</span><span id="line-2803"><span class="sd">    ``view`` from the timeline when the author did not (else from the</span>
-</span><span id="line-2804"><span class="sd">    descriptor's ``rest_view``, an#220), its ``gait`` from the locomotion</span>
-</span><span id="line-2805"><span class="sd">    method the capability registry resolves (an#248: the author's ``gait``,</span>
-</span><span id="line-2806"><span class="sd">    else the descriptor's, else the default chain; a requested gait the rig</span>
-</span><span id="line-2807"><span class="sd">    cannot honour is a recorded substitution in ``resolutions``), its ``scale``</span>
-</span><span id="line-2808"><span class="sd">    from the figure's built root (its stage scale, cutan#13: never the pose at</span>
-</span><span id="line-2809"><span class="sd">    the play's start, which a ``pop_in`` holds at 0), a ``trip``'s ``ground``</span>
-</span><span id="line-2810"><span class="sd">    where the rig says where its feet are (:func:`_ground_below_origin`,</span>
-</span><span id="line-2811"><span class="sd">    cutan#203; a warning where it does not), and read a part the</span>
-</span><span id="line-2812"><span class="sd">    view POSES at its posed value — a side view splays the legs (an#203), so a</span>
-</span><span id="line-2813"><span class="sd">    walk swings them about the splay, not about the front-view rest, and ends</span>
-</span><span id="line-2814"><span class="sd">    where the view's pose takes them back.</span>
-</span><span id="line-2815">
-</span><span id="line-2816"><span class="sd">    The view is the last ``view`` swap set on the entity at or before ``t``</span>
-</span><span id="line-2817"><span class="sd">    (:func:`cutan.characters.play.facing_at`); none leaves ``view`` unset (the</span>
-</span><span id="line-2818"><span class="sd">    preset's default). A part the author has animated keeps its timeline pose.</span>
-</span><span id="line-2819"><span class="sd">    """</span>
-</span><span id="line-2820">    <span class="kn">from</span><span class="w"> </span><span class="nn">an.stage.timeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">SWAP_WRITE_GROUP</span><span class="p">,</span> <span class="n">write_group</span>
-</span><span id="line-2821">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.motion</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_TURN_SET</span>
-</span><span id="line-2822">
-</span><span id="line-2823">    <span class="n">entity</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">target</span>
-</span><span id="line-2824">    <span class="n">args</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">args</span> <span class="ow">or</span> <span class="p">{})</span>
-</span><span id="line-2825">    <span class="n">view_set</span> <span class="o">=</span> <span class="n">DFLT_TURN_SET</span>
-</span><span id="line-2826">    <span class="n">events</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-2827">        <span class="n">f</span>
-</span><span id="line-2828">        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span>
-</span><span id="line-2829">            <span class="n">history</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">entity</span><span class="p">,</span> <span class="n">SWAP_WRITE_GROUP</span><span class="p">),</span> <span class="p">[]),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="line-2830">        <span class="p">)</span>
-</span><span id="line-2831">    <span class="p">]</span>
-</span><span id="line-2832">    <span class="n">view</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">VIEW_ARG</span><span class="p">)</span>
-</span><span id="line-2833">    <span class="n">desc</span> <span class="o">=</span> <span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity</span><span class="p">)</span>
-</span><span id="line-2834">    <span class="n">posed_view</span> <span class="o">=</span> <span class="n">view</span>
-</span><span id="line-2835">    <span class="c1"># The view the TIMELINE has in force (a turn before the play, else the view</span>
-</span><span id="line-2836">    <span class="c1"># the art is drawn in): what a `profile` needs showing (cutan#17). The</span>
-</span><span id="line-2837">    <span class="c1"># walk's own `view` arg poses the legs without swapping the art, so it</span>
-</span><span id="line-2838">    <span class="c1"># does not count there.</span>
-</span><span id="line-2839">    <span class="n">in_force</span> <span class="o">=</span> <span class="n">facing_at</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">entity</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">view_set</span><span class="o">=</span><span class="n">view_set</span><span class="p">)</span><span class="o">.</span><span class="n">view</span>
-</span><span id="line-2840">    <span class="k">if</span> <span class="n">in_force</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">desc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2841">        <span class="n">in_force</span> <span class="o">=</span> <span class="n">desc</span><span class="o">.</span><span class="n">rest_view</span>
-</span><span id="line-2842">    <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">VIEW_ARG</span><span class="p">):</span>
-</span><span id="line-2843">        <span class="n">view</span> <span class="o">=</span> <span class="n">posed_view</span> <span class="o">=</span> <span class="n">facing_at</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">entity</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">view_set</span><span class="o">=</span><span class="n">view_set</span><span class="p">)</span><span class="o">.</span><span class="n">view</span>
-</span><span id="line-2844">        <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">desc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2845">            <span class="c1"># No turn before it: the view the art is DRAWN in (an#220) — a</span>
-</span><span id="line-2846">            <span class="c1"># character carved in profile walks as a profile, on its unposed</span>
-</span><span id="line-2847">            <span class="c1"># rest (no swap has posed it).</span>
-</span><span id="line-2848">            <span class="n">view</span> <span class="o">=</span> <span class="n">desc</span><span class="o">.</span><span class="n">rest_view</span>
-</span><span id="line-2849">        <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2850">            <span class="n">args</span><span class="p">[</span><span class="n">VIEW_ARG</span><span class="p">]</span> <span class="o">=</span> <span class="n">view</span>
-</span><span id="line-2851">            <span class="n">action</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">})</span>
-</span><span id="line-2852">    <span class="k">if</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">GAIT_ARG</span><span class="p">):</span>
-</span><span id="line-2853">        <span class="n">resolved</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-2854">            <span class="n">_locomotion_args</span><span class="p">(</span>
-</span><span id="line-2855">                <span class="n">entity</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">desc</span><span class="p">,</span> <span class="n">vocab</span><span class="p">,</span> <span class="n">resolutions</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="n">in_force</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span>
-</span><span id="line-2856">            <span class="p">)</span>
-</span><span id="line-2857">            <span class="k">if</span> <span class="n">_on_registry</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
-</span><span id="line-2858">            <span class="k">else</span> <span class="n">_off_registry_walk_args</span><span class="p">(</span>
-</span><span id="line-2859">                <span class="n">entity</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">resolutions</span><span class="p">,</span> <span class="n">parts</span><span class="o">=</span><span class="n">_built_parts</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">entity</span><span class="p">)</span>
-</span><span id="line-2860">            <span class="p">)</span>
-</span><span id="line-2861">        <span class="p">)</span>
-</span><span id="line-2862">        <span class="k">if</span> <span class="n">resolved</span> <span class="o">!=</span> <span class="n">args</span><span class="p">:</span>
-</span><span id="line-2863">            <span class="n">args</span> <span class="o">=</span> <span class="n">resolved</span>
-</span><span id="line-2864">            <span class="n">action</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">})</span>
-</span><span id="line-2865">    <span class="k">if</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">SCALE_ARG</span><span class="p">)</span> <span class="ow">and</span> <span class="n">SCALE_ARG</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span>
-</span><span id="line-2866">        <span class="n">scale</span> <span class="o">=</span> <span class="n">_drawn_scale</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
-</span><span id="line-2867">        <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2868">            <span class="n">args</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">args</span><span class="p">,</span> <span class="n">SCALE_ARG</span><span class="p">:</span> <span class="n">scale</span><span class="p">}</span>
-</span><span id="line-2869">            <span class="n">action</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">})</span>
-</span><span id="line-2870">    <span class="k">if</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">GROUND_ARG</span><span class="p">)</span> <span class="ow">and</span> <span class="n">GROUND_ARG</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span>
-</span><span id="line-2871">        <span class="n">ground</span> <span class="o">=</span> <span class="n">_ground_below_origin</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
-</span><span id="line-2872">        <span class="k">if</span> <span class="n">ground</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2873">            <span class="n">args</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">args</span><span class="p">,</span> <span class="n">GROUND_ARG</span><span class="p">:</span> <span class="n">ground</span><span class="p">}</span>
-</span><span id="line-2874">            <span class="n">action</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">})</span>
-</span><span id="line-2875">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-2876">            <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-</span><span id="line-2877">
-</span><span id="line-2878">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-</span><span id="line-2879">                <span class="sa">f</span><span class="s2">"play of </span><span class="si">{</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="si">!r}</span><span class="s2"> on </span><span class="si">{</span><span class="n">entity</span><span class="si">!r}</span><span class="s2">: where its feet are below "</span>
-</span><span id="line-2880">                <span class="s2">"its origin is not known from its rig (only a factory-made "</span>
-</span><span id="line-2881">                <span class="s2">"character's legs end at its root bone), so it pivots at the "</span>
-</span><span id="line-2882">                <span class="sa">f</span><span class="s2">"origin's height; pass `</span><span class="si">{</span><span class="n">GROUND_ARG</span><span class="si">}</span><span class="s2">` (scene px below `stage.at`) "</span>
-</span><span id="line-2883">                <span class="s2">"to keep its toe on the floor"</span><span class="p">,</span>
-</span><span id="line-2884">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-</span><span id="line-2885">            <span class="p">)</span>
-</span><span id="line-2886">    <span class="n">posed</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">_StepCurve</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="line-2887">    <span class="k">if</span> <span class="n">posed_view</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="p">:</span>
-</span><span id="line-2888">        <span class="n">posed</span> <span class="o">=</span> <span class="n">_swap_pose_layer</span><span class="p">(</span>
-</span><span id="line-2889">            <span class="p">[</span><span class="n">_EntitySwap</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">view_set</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">posed_view</span><span class="p">))],</span> <span class="n">vocab</span>
-</span><span id="line-2890">        <span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="p">{})</span>
-</span><span id="line-2891">    <span class="k">if</span> <span class="ow">not</span> <span class="n">posed</span><span class="p">:</span>
-</span><span id="line-2892">        <span class="k">return</span> <span class="n">action</span><span class="p">,</span> <span class="n">rest_of</span>
-</span><span id="line-2893">
-</span><span id="line-2894">    <span class="k">def</span><span class="w"> </span><span class="nf">posed_rest_of</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2895">        <span class="n">pose</span> <span class="o">=</span> <span class="n">rest_of</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="line-2896">        <span class="k">if</span> <span class="n">pose</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-2897">            <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-2898">        <span class="k">return</span> <span class="p">{</span>
-</span><span id="line-2899">            <span class="n">prop</span><span class="p">:</span> <span class="p">(</span>
-</span><span id="line-2900">                <span class="n">posed</span><span class="p">[(</span><span class="n">path</span><span class="p">,</span> <span class="n">prop</span><span class="p">)][</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
-</span><span id="line-2901">                <span class="k">if</span> <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">prop</span><span class="p">)</span> <span class="ow">in</span> <span class="n">posed</span> <span class="ow">and</span> <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">write_group</span><span class="p">(</span><span class="n">prop</span><span class="p">))</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">history</span>
-</span><span id="line-2902">                <span class="k">else</span> <span class="n">value</span>
-</span><span id="line-2903">            <span class="p">)</span>
-</span><span id="line-2904">            <span class="k">for</span> <span class="n">prop</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">pose</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span id="line-2905">        <span class="p">}</span>
-</span><span id="line-2906">
-</span><span id="line-2907">    <span class="k">return</span> <span class="n">action</span><span class="p">,</span> <span class="n">posed_rest_of</span>
+</span><span id="line-2791">    <span class="k">return</span> <span class="n">context</span></div>
+
+</span><span id="line-2792">
+</span><span id="line-2793">
+</span><span id="line-2794"><span class="k">def</span><span class="w"> </span><span class="nf">_with_view_and_posed_parts</span><span class="p">(</span>
+</span><span id="line-2795">    <span class="n">action</span><span class="p">:</span> <span class="n">PlayAction</span><span class="p">,</span>
+</span><span id="line-2796">    <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="line-2797">    <span class="n">rest_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
+</span><span id="line-2798">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-2799">    <span class="n">history</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">FlatAction</span><span class="p">]]],</span>
+</span><span id="line-2800">    <span class="n">vocab</span><span class="p">:</span> <span class="n">_SwapVocabulary</span><span class="p">,</span>
+</span><span id="line-2801">    <span class="n">resolutions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">AssetResolutionJSON</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-2802">    <span class="n">policy</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-2803"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">PlayAction</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]:</span>
+</span><span id="line-2804"><span class="w">    </span><span class="sd">"""For a preset that moves an entity's parts (``walk``, an#214): fill its</span>
+</span><span id="line-2805"><span class="sd">    ``view`` from the timeline when the author did not (else from the</span>
+</span><span id="line-2806"><span class="sd">    descriptor's ``rest_view``, an#220), its ``gait`` from the locomotion</span>
+</span><span id="line-2807"><span class="sd">    method the capability registry resolves (an#248: the author's ``gait``,</span>
+</span><span id="line-2808"><span class="sd">    else the descriptor's, else the default chain; a requested gait the rig</span>
+</span><span id="line-2809"><span class="sd">    cannot honour is a recorded substitution in ``resolutions``), its ``scale``</span>
+</span><span id="line-2810"><span class="sd">    from the figure's built root (its stage scale, cutan#13: never the pose at</span>
+</span><span id="line-2811"><span class="sd">    the play's start, which a ``pop_in`` holds at 0), a ``trip``'s ``ground``</span>
+</span><span id="line-2812"><span class="sd">    where the rig says where its feet are (:func:`_ground_below_origin`,</span>
+</span><span id="line-2813"><span class="sd">    cutan#203; a warning where it does not), and read a part the</span>
+</span><span id="line-2814"><span class="sd">    view POSES at its posed value — a side view splays the legs (an#203), so a</span>
+</span><span id="line-2815"><span class="sd">    walk swings them about the splay, not about the front-view rest, and ends</span>
+</span><span id="line-2816"><span class="sd">    where the view's pose takes them back.</span>
+</span><span id="line-2817">
+</span><span id="line-2818"><span class="sd">    The view is the last ``view`` swap set on the entity at or before ``t``</span>
+</span><span id="line-2819"><span class="sd">    (:func:`cutan.characters.play.facing_at`); none leaves ``view`` unset (the</span>
+</span><span id="line-2820"><span class="sd">    preset's default). A part the author has animated keeps its timeline pose.</span>
+</span><span id="line-2821"><span class="sd">    """</span>
+</span><span id="line-2822">    <span class="kn">from</span><span class="w"> </span><span class="nn">an.stage.timeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">SWAP_WRITE_GROUP</span><span class="p">,</span> <span class="n">write_group</span>
+</span><span id="line-2823">    <span class="kn">from</span><span class="w"> </span><span class="nn">cutan.motion</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_TURN_SET</span>
+</span><span id="line-2824">
+</span><span id="line-2825">    <span class="n">entity</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">target</span>
+</span><span id="line-2826">    <span class="n">args</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">args</span> <span class="ow">or</span> <span class="p">{})</span>
+</span><span id="line-2827">    <span class="n">view_set</span> <span class="o">=</span> <span class="n">DFLT_TURN_SET</span>
+</span><span id="line-2828">    <span class="n">events</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-2829">        <span class="n">f</span>
+</span><span id="line-2830">        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span>
+</span><span id="line-2831">            <span class="n">history</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">entity</span><span class="p">,</span> <span class="n">SWAP_WRITE_GROUP</span><span class="p">),</span> <span class="p">[]),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="line-2832">        <span class="p">)</span>
+</span><span id="line-2833">    <span class="p">]</span>
+</span><span id="line-2834">    <span class="n">view</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">VIEW_ARG</span><span class="p">)</span>
+</span><span id="line-2835">    <span class="n">desc</span> <span class="o">=</span> <span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity</span><span class="p">)</span>
+</span><span id="line-2836">    <span class="n">posed_view</span> <span class="o">=</span> <span class="n">view</span>
+</span><span id="line-2837">    <span class="c1"># The view the TIMELINE has in force (a turn before the play, else the view</span>
+</span><span id="line-2838">    <span class="c1"># the art is drawn in): what a `profile` needs showing (cutan#17). The</span>
+</span><span id="line-2839">    <span class="c1"># walk's own `view` arg poses the legs without swapping the art, so it</span>
+</span><span id="line-2840">    <span class="c1"># does not count there.</span>
+</span><span id="line-2841">    <span class="n">in_force</span> <span class="o">=</span> <span class="n">facing_at</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">entity</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">view_set</span><span class="o">=</span><span class="n">view_set</span><span class="p">)</span><span class="o">.</span><span class="n">view</span>
+</span><span id="line-2842">    <span class="k">if</span> <span class="n">in_force</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">desc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2843">        <span class="n">in_force</span> <span class="o">=</span> <span class="n">desc</span><span class="o">.</span><span class="n">rest_view</span>
+</span><span id="line-2844">    <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">VIEW_ARG</span><span class="p">):</span>
+</span><span id="line-2845">        <span class="n">view</span> <span class="o">=</span> <span class="n">posed_view</span> <span class="o">=</span> <span class="n">facing_at</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">entity</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">view_set</span><span class="o">=</span><span class="n">view_set</span><span class="p">)</span><span class="o">.</span><span class="n">view</span>
+</span><span id="line-2846">        <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">desc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2847">            <span class="c1"># No turn before it: the view the art is DRAWN in (an#220) — a</span>
+</span><span id="line-2848">            <span class="c1"># character carved in profile walks as a profile, on its unposed</span>
+</span><span id="line-2849">            <span class="c1"># rest (no swap has posed it).</span>
+</span><span id="line-2850">            <span class="n">view</span> <span class="o">=</span> <span class="n">desc</span><span class="o">.</span><span class="n">rest_view</span>
+</span><span id="line-2851">        <span class="k">if</span> <span class="n">view</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2852">            <span class="n">args</span><span class="p">[</span><span class="n">VIEW_ARG</span><span class="p">]</span> <span class="o">=</span> <span class="n">view</span>
+</span><span id="line-2853">            <span class="n">action</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">})</span>
+</span><span id="line-2854">    <span class="k">if</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">GAIT_ARG</span><span class="p">):</span>
+</span><span id="line-2855">        <span class="n">resolved</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-2856">            <span class="n">_locomotion_args</span><span class="p">(</span>
+</span><span id="line-2857">                <span class="n">entity</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">desc</span><span class="p">,</span> <span class="n">vocab</span><span class="p">,</span> <span class="n">resolutions</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="n">in_force</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span>
+</span><span id="line-2858">            <span class="p">)</span>
+</span><span id="line-2859">            <span class="k">if</span> <span class="n">_on_registry</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
+</span><span id="line-2860">            <span class="k">else</span> <span class="n">_off_registry_walk_args</span><span class="p">(</span>
+</span><span id="line-2861">                <span class="n">entity</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">resolutions</span><span class="p">,</span> <span class="n">parts</span><span class="o">=</span><span class="n">_built_parts</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">entity</span><span class="p">)</span>
+</span><span id="line-2862">            <span class="p">)</span>
+</span><span id="line-2863">        <span class="p">)</span>
+</span><span id="line-2864">        <span class="k">if</span> <span class="n">resolved</span> <span class="o">!=</span> <span class="n">args</span><span class="p">:</span>
+</span><span id="line-2865">            <span class="n">args</span> <span class="o">=</span> <span class="n">resolved</span>
+</span><span id="line-2866">            <span class="n">action</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">})</span>
+</span><span id="line-2867">    <span class="k">if</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">SCALE_ARG</span><span class="p">)</span> <span class="ow">and</span> <span class="n">SCALE_ARG</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span>
+</span><span id="line-2868">        <span class="n">scale</span> <span class="o">=</span> <span class="n">_drawn_scale</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
+</span><span id="line-2869">        <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2870">            <span class="n">args</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">args</span><span class="p">,</span> <span class="n">SCALE_ARG</span><span class="p">:</span> <span class="n">scale</span><span class="p">}</span>
+</span><span id="line-2871">            <span class="n">action</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">})</span>
+</span><span id="line-2872">    <span class="k">if</span> <span class="n">preset_takes</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">GROUND_ARG</span><span class="p">)</span> <span class="ow">and</span> <span class="n">GROUND_ARG</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span>
+</span><span id="line-2873">        <span class="n">ground</span> <span class="o">=</span> <span class="n">_ground_below_origin</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">vocab</span><span class="p">)</span>
+</span><span id="line-2874">        <span class="k">if</span> <span class="n">ground</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2875">            <span class="n">args</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">args</span><span class="p">,</span> <span class="n">GROUND_ARG</span><span class="p">:</span> <span class="n">ground</span><span class="p">}</span>
+</span><span id="line-2876">            <span class="n">action</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">})</span>
+</span><span id="line-2877">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-2878">            <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+</span><span id="line-2879">
+</span><span id="line-2880">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span id="line-2881">                <span class="sa">f</span><span class="s2">"play of </span><span class="si">{</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="si">!r}</span><span class="s2"> on </span><span class="si">{</span><span class="n">entity</span><span class="si">!r}</span><span class="s2">: where its feet are below "</span>
+</span><span id="line-2882">                <span class="s2">"its origin is not known from its rig (only a factory-made "</span>
+</span><span id="line-2883">                <span class="s2">"character's legs end at its root bone), so it pivots at the "</span>
+</span><span id="line-2884">                <span class="sa">f</span><span class="s2">"origin's height; pass `</span><span class="si">{</span><span class="n">GROUND_ARG</span><span class="si">}</span><span class="s2">` (scene px below `stage.at`) "</span>
+</span><span id="line-2885">                <span class="s2">"to keep its toe on the floor"</span><span class="p">,</span>
+</span><span id="line-2886">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span id="line-2887">            <span class="p">)</span>
+</span><span id="line-2888">    <span class="n">posed</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">_StepCurve</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="line-2889">    <span class="k">if</span> <span class="n">posed_view</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="p">:</span>
+</span><span id="line-2890">        <span class="n">posed</span> <span class="o">=</span> <span class="n">_swap_pose_layer</span><span class="p">(</span>
+</span><span id="line-2891">            <span class="p">[</span><span class="n">_EntitySwap</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">view_set</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">posed_view</span><span class="p">))],</span> <span class="n">vocab</span>
+</span><span id="line-2892">        <span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="p">{})</span>
+</span><span id="line-2893">    <span class="k">if</span> <span class="ow">not</span> <span class="n">posed</span><span class="p">:</span>
+</span><span id="line-2894">        <span class="k">return</span> <span class="n">action</span><span class="p">,</span> <span class="n">rest_of</span>
+</span><span id="line-2895">
+</span><span id="line-2896">    <span class="k">def</span><span class="w"> </span><span class="nf">posed_rest_of</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2897">        <span class="n">pose</span> <span class="o">=</span> <span class="n">rest_of</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="line-2898">        <span class="k">if</span> <span class="n">pose</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-2899">            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-2900">        <span class="k">return</span> <span class="p">{</span>
+</span><span id="line-2901">            <span class="n">prop</span><span class="p">:</span> <span class="p">(</span>
+</span><span id="line-2902">                <span class="n">posed</span><span class="p">[(</span><span class="n">path</span><span class="p">,</span> <span class="n">prop</span><span class="p">)][</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+</span><span id="line-2903">                <span class="k">if</span> <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">prop</span><span class="p">)</span> <span class="ow">in</span> <span class="n">posed</span> <span class="ow">and</span> <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">write_group</span><span class="p">(</span><span class="n">prop</span><span class="p">))</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">history</span>
+</span><span id="line-2904">                <span class="k">else</span> <span class="n">value</span>
+</span><span id="line-2905">            <span class="p">)</span>
+</span><span id="line-2906">            <span class="k">for</span> <span class="n">prop</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">pose</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span id="line-2907">        <span class="p">}</span>
 </span><span id="line-2908">
-</span><span id="line-2909">
-</span><span id="line-2910"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_play</span><span class="p">(</span>
-</span><span id="line-2911">    <span class="n">action</span><span class="p">:</span> <span class="n">PlayAction</span><span class="p">,</span>
-</span><span id="line-2912">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-2913">    <span class="n">anim_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-2914">    <span class="n">vocab</span><span class="p">:</span> <span class="n">_SwapVocabulary</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-2915">    <span class="n">fps</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-</span><span id="line-2916">    <span class="n">view</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-2917"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AnimationClipJSON</span><span class="p">:</span>
-</span><span id="line-2918"><span class="w">    </span><span class="sd">"""A ``play`` becomes a clip built from the descriptor animation's tracks</span>
-</span><span id="line-2919"><span class="sd">    (an#7). Resolution — which node, which set, which key, and every way it</span>
-</span><span id="line-2920"><span class="sd">    can fail — is :func:`cutan.characters.play.resolve_play`, shared with</span>
-</span><span id="line-2921"><span class="sd">    ``an validate`` so the two cannot disagree; this function only converts</span>
-</span><span id="line-2922"><span class="sd">    the resolved tracks into channel values.</span>
-</span><span id="line-2923">
-</span><span id="line-2924"><span class="sd">    Two conversions a naive copy gets wrong (the research reasoned them out,</span>
-</span><span id="line-2925"><span class="sd">    `tests/test_play.py` pins them):</span>
-</span><span id="line-2926">
-</span><span id="line-2927"><span class="sd">    - **Units and reference.** A ``bone:&lt;b&gt;.&lt;prop&gt;`` track is a DEVIATION in</span>
-</span><span id="line-2928"><span class="sd">      view-box units (rotation in degrees) around the bone's rest; a channel</span>
-</span><span id="line-2929"><span class="sd">      carries ABSOLUTE scene values (radians). So every value is</span>
-</span><span id="line-2930"><span class="sd">      ``rest + deviation * k`` (positions scale by the rig's view_box → pixel</span>
-</span><span id="line-2931"><span class="sd">      factor; rotation by pi/180), read off the built node's transform — a</span>
-</span><span id="line-2932"><span class="sd">      naive copy would put the torso at y≈±2 instead of bobbing around its</span>
-</span><span id="line-2933"><span class="sd">      rest, and `rotation_deg` is not a runtime property at all.</span>
-</span><span id="line-2934"><span class="sd">    - **Attachment swaps.** A ``slot:&lt;s&gt;.attachment`` track names</span>
-</span><span id="line-2935"><span class="sd">      ATTACHMENTS; a swap channel carries set KEYS. The whole track resolves</span>
-</span><span id="line-2936"><span class="sd">      to ONE set (never split per frame across two channels) and rides the</span>
-</span><span id="line-2937"><span class="sd">      same runtime swap path an authored ``set`` does.</span>
-</span><span id="line-2938">
-</span><span id="line-2939"><span class="sd">    Sine tracks are sampled at the frame rate with linear easing, always</span>
-</span><span id="line-2940"><span class="sd">    closing the cycle at the clip end; step and linear tracks map 1:1.</span>
-</span><span id="line-2941"><span class="sd">    ``loop`` is the action's override or, when the action says nothing, the</span>
-</span><span id="line-2942"><span class="sd">    animation's own.</span>
-</span><span id="line-2943">
-</span><span id="line-2944"><span class="sd">    ``view`` is the view the entity is in when the play starts (an#220): a</span>
-</span><span id="line-2945"><span class="sd">    swap track rides the set's per-view variant (``eyelid@side``) when the</span>
-</span><span id="line-2946"><span class="sd">    node carries it and it has every key the track uses — a blink played in</span>
-</span><span id="line-2947"><span class="sd">    profile closes the profile's eye, not the front one.</span>
-</span><span id="line-2948"><span class="sd">    """</span>
-</span><span id="line-2949">    <span class="n">entity_id</span> <span class="o">=</span> <span class="n">_track_root_of</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">target</span><span class="p">)</span>
-</span><span id="line-2950">    <span class="k">if</span> <span class="n">vocab</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">entity_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="p">:</span>
-</span><span id="line-2951">        <span class="k">raise</span> <span class="n">CutoutCompileError</span><span class="p">(</span>
-</span><span id="line-2952">            <span class="sa">f</span><span class="s2">"play of </span><span class="si">{</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="si">!r}</span><span class="s2"> on </span><span class="si">{</span><span class="n">entity_id</span><span class="si">!r}</span><span class="s2">: named animations "</span>
-</span><span id="line-2953">            <span class="s2">"live in a character descriptor's `animations`, and this entity "</span>
-</span><span id="line-2954">            <span class="s2">"has no descriptor (a procedural rig has none). Use tween / set."</span>
-</span><span id="line-2955">        <span class="p">)</span>
-</span><span id="line-2956">    <span class="n">desc</span> <span class="o">=</span> <span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="p">[</span><span class="n">entity_id</span><span class="p">]</span>
-</span><span id="line-2957">    <span class="k">try</span><span class="p">:</span>
-</span><span id="line-2958">        <span class="n">resolved</span> <span class="o">=</span> <span class="n">resolve_play</span><span class="p">(</span>
-</span><span id="line-2959">            <span class="n">desc</span><span class="p">,</span> <span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">art_exists</span><span class="o">=</span><span class="n">vocab</span><span class="o">.</span><span class="n">art_exists</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity_id</span><span class="p">)</span>
-</span><span id="line-2960">        <span class="p">)</span>
-</span><span id="line-2961">    <span class="k">except</span> <span class="n">PlayResolutionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span id="line-2962">        <span class="k">raise</span> <span class="n">CutoutCompileError</span><span class="p">(</span>
-</span><span id="line-2963">            <span class="sa">f</span><span class="s2">"play of </span><span class="si">{</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="si">!r}</span><span class="s2"> on </span><span class="si">{</span><span class="n">entity_id</span><span class="si">!r}</span><span class="s2">: "</span> <span class="o">+</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">problems</span><span class="p">)</span>
-</span><span id="line-2964">        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-</span><span id="line-2965">    <span class="n">anim</span> <span class="o">=</span> <span class="n">resolved</span><span class="o">.</span><span class="n">animation</span>
-</span><span id="line-2966">    <span class="n">k</span> <span class="o">=</span> <span class="n">vocab</span><span class="o">.</span><span class="n">entity_scale</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity_id</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-</span><span id="line-2967">    <span class="n">duration</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.001</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">anim</span><span class="o">.</span><span class="n">duration</span><span class="p">))</span>
-</span><span id="line-2968">    <span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ChannelJSON</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-2969">    <span class="k">for</span> <span class="n">rt</span> <span class="ow">in</span> <span class="n">resolved</span><span class="o">.</span><span class="n">tracks</span><span class="p">:</span>
-</span><span id="line-2970">        <span class="n">path</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-2971">            <span class="n">entity_id</span>
-</span><span id="line-2972">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">BoneTrack</span><span class="p">)</span> <span class="ow">and</span> <span class="n">rt</span><span class="o">.</span><span class="n">slot</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="line-2973">            <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entity_id</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">slot_node_path</span><span class="p">(</span><span class="n">desc</span><span class="p">,</span><span class="w"> </span><span class="n">rt</span><span class="o">.</span><span class="n">slot</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-2974">        <span class="p">)</span>
-</span><span id="line-2975">        <span class="k">if</span> <span class="n">path</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">vocab</span><span class="o">.</span><span class="n">paths</span><span class="p">:</span>
-</span><span id="line-2976">            <span class="c1"># Resolution mirrors the rig builder, so this is a bug in one of</span>
-</span><span id="line-2977">            <span class="c1"># the two rather than an authoring error — say which node.</span>
-</span><span id="line-2978">            <span class="k">raise</span> <span class="n">CutoutCompileError</span><span class="p">(</span>
-</span><span id="line-2979">                <span class="sa">f</span><span class="s2">"play of </span><span class="si">{</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="si">!r}</span><span class="s2">: track </span><span class="si">{</span><span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">target</span><span class="si">!r}</span><span class="s2"> "</span>
-</span><span id="line-2980">                <span class="sa">f</span><span class="s2">"resolved to node </span><span class="si">{</span><span class="n">path</span><span class="si">!r}</span><span class="s2">, which the built scene does not "</span>
-</span><span id="line-2981">                <span class="sa">f</span><span class="s2">"carry (built: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">vocab</span><span class="o">.</span><span class="n">paths</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">entity_id</span><span class="p">))</span><span class="si">}</span><span class="s2">)."</span>
-</span><span id="line-2982">            <span class="p">)</span>
-</span><span id="line-2983">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">BoneTrack</span><span class="p">):</span>
-</span><span id="line-2984">            <span class="n">rest_value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">vocab</span><span class="o">.</span><span class="n">node_transforms</span><span class="p">[</span><span class="n">path</span><span class="p">],</span> <span class="n">rt</span><span class="o">.</span><span class="n">property</span><span class="p">))</span>
-</span><span id="line-2985">            <span class="n">scale</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">unit</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="k">if</span> <span class="n">rt</span><span class="o">.</span><span class="n">rig_scaled</span> <span class="k">else</span> <span class="mf">1.0</span><span class="p">)</span>
-</span><span id="line-2986">            <span class="k">if</span> <span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"sine"</span><span class="p">:</span>
-</span><span id="line-2987">                <span class="n">kfs</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-2988">                    <span class="n">KeyframeJSON</span><span class="p">(</span>
-</span><span id="line-2989">                        <span class="n">time</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">rest_value</span> <span class="o">+</span> <span class="n">dev</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="n">easing</span><span class="o">=</span><span class="s2">"linear"</span>
-</span><span id="line-2990">                    <span class="p">)</span>
-</span><span id="line-2991">                    <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">dev</span> <span class="ow">in</span> <span class="n">sampled_deviations</span><span class="p">(</span><span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">fps</span><span class="p">)</span>
-</span><span id="line-2992">                <span class="p">]</span>
-</span><span id="line-2993">            <span class="k">else</span><span class="p">:</span>
-</span><span id="line-2994">                <span class="n">easing</span> <span class="o">=</span> <span class="s2">"step"</span> <span class="k">if</span> <span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"step"</span> <span class="k">else</span> <span class="s2">"linear"</span>
-</span><span id="line-2995">                <span class="n">kfs</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-2996">                    <span class="n">KeyframeJSON</span><span class="p">(</span>
-</span><span id="line-2997">                        <span class="n">time</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">ft</span><span class="p">),</span>
-</span><span id="line-2998">                        <span class="n">value</span><span class="o">=</span><span class="n">rest_value</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">fv</span><span class="p">)</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span>
-</span><span id="line-2999">                        <span class="n">easing</span><span class="o">=</span><span class="n">easing</span><span class="p">,</span>
-</span><span id="line-3000">                    <span class="p">)</span>
-</span><span id="line-3001">                    <span class="k">for</span> <span class="n">ft</span><span class="p">,</span> <span class="n">fv</span> <span class="ow">in</span> <span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">frames</span>
-</span><span id="line-3002">                <span class="p">]</span>
-</span><span id="line-3003">            <span class="n">channels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span id="line-3004">                <span class="n">ChannelJSON</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="nb">property</span><span class="o">=</span><span class="n">rt</span><span class="o">.</span><span class="n">property</span><span class="p">,</span> <span class="n">keyframes</span><span class="o">=</span><span class="n">kfs</span><span class="p">)</span>
-</span><span id="line-3005">            <span class="p">)</span>
-</span><span id="line-3006">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-3007">            <span class="n">set_name</span> <span class="o">=</span> <span class="n">_face_set_for</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">entity_id</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">rt</span><span class="o">.</span><span class="n">set_name</span><span class="p">,</span> <span class="n">view</span><span class="p">)</span>
-</span><span id="line-3008">            <span class="k">if</span> <span class="ow">not</span> <span class="p">{</span><span class="n">key</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">rt</span><span class="o">.</span><span class="n">frames</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span>
-</span><span id="line-3009">                <span class="n">vocab</span><span class="o">.</span><span class="n">node_sets</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">set_name</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span id="line-3010">            <span class="p">):</span>
-</span><span id="line-3011">                <span class="n">set_name</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">set_name</span>  <span class="c1"># the variant lacks a key: the base set</span>
-</span><span id="line-3012">            <span class="n">channels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span id="line-3013">                <span class="n">ChannelJSON</span><span class="p">(</span>
-</span><span id="line-3014">                    <span class="n">target</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
-</span><span id="line-3015">                    <span class="nb">property</span><span class="o">=</span><span class="n">set_name</span><span class="p">,</span>
-</span><span id="line-3016">                    <span class="n">keyframes</span><span class="o">=</span><span class="p">[</span>
-</span><span id="line-3017">                        <span class="n">KeyframeJSON</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">easing</span><span class="o">=</span><span class="s2">"step"</span><span class="p">)</span>
-</span><span id="line-3018">                        <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">rt</span><span class="o">.</span><span class="n">frames</span>
-</span><span id="line-3019">                    <span class="p">],</span>
-</span><span id="line-3020">                <span class="p">)</span>
-</span><span id="line-3021">            <span class="p">)</span>
-</span><span id="line-3022">    <span class="n">loop</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">loop</span> <span class="k">if</span> <span class="n">action</span><span class="o">.</span><span class="n">loop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">bool</span><span class="p">(</span><span class="n">anim</span><span class="o">.</span><span class="n">loop</span><span class="p">)</span>
-</span><span id="line-3023">    <span class="k">return</span> <span class="n">AnimationClipJSON</span><span class="p">(</span>
-</span><span id="line-3024">        <span class="n">name</span><span class="o">=</span><span class="n">anim_id</span><span class="p">,</span>
-</span><span id="line-3025">        <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
-</span><span id="line-3026">        <span class="n">loop_mode</span><span class="o">=</span><span class="s2">"loop"</span> <span class="k">if</span> <span class="n">loop</span> <span class="k">else</span> <span class="s2">"once"</span><span class="p">,</span>
-</span><span id="line-3027">        <span class="n">channels</span><span class="o">=</span><span class="n">channels</span><span class="p">,</span>
-</span><span id="line-3028">    <span class="p">)</span>
+</span><span id="line-2909">    <span class="k">return</span> <span class="n">action</span><span class="p">,</span> <span class="n">posed_rest_of</span>
+</span><span id="line-2910">
+</span><span id="line-2911">
+</span><span id="line-2912"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_play</span><span class="p">(</span>
+</span><span id="line-2913">    <span class="n">action</span><span class="p">:</span> <span class="n">PlayAction</span><span class="p">,</span>
+</span><span id="line-2914">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-2915">    <span class="n">anim_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-2916">    <span class="n">vocab</span><span class="p">:</span> <span class="n">_SwapVocabulary</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-2917">    <span class="n">fps</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span id="line-2918">    <span class="n">view</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-2919"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AnimationClipJSON</span><span class="p">:</span>
+</span><span id="line-2920"><span class="w">    </span><span class="sd">"""A ``play`` becomes a clip built from the descriptor animation's tracks</span>
+</span><span id="line-2921"><span class="sd">    (an#7). Resolution — which node, which set, which key, and every way it</span>
+</span><span id="line-2922"><span class="sd">    can fail — is :func:`cutan.characters.play.resolve_play`, shared with</span>
+</span><span id="line-2923"><span class="sd">    ``an validate`` so the two cannot disagree; this function only converts</span>
+</span><span id="line-2924"><span class="sd">    the resolved tracks into channel values.</span>
+</span><span id="line-2925">
+</span><span id="line-2926"><span class="sd">    Two conversions a naive copy gets wrong (the research reasoned them out,</span>
+</span><span id="line-2927"><span class="sd">    `tests/test_play.py` pins them):</span>
+</span><span id="line-2928">
+</span><span id="line-2929"><span class="sd">    - **Units and reference.** A ``bone:&lt;b&gt;.&lt;prop&gt;`` track is a DEVIATION in</span>
+</span><span id="line-2930"><span class="sd">      view-box units (rotation in degrees) around the bone's rest; a channel</span>
+</span><span id="line-2931"><span class="sd">      carries ABSOLUTE scene values (radians). So every value is</span>
+</span><span id="line-2932"><span class="sd">      ``rest + deviation * k`` (positions scale by the rig's view_box → pixel</span>
+</span><span id="line-2933"><span class="sd">      factor; rotation by pi/180), read off the built node's transform — a</span>
+</span><span id="line-2934"><span class="sd">      naive copy would put the torso at y≈±2 instead of bobbing around its</span>
+</span><span id="line-2935"><span class="sd">      rest, and `rotation_deg` is not a runtime property at all.</span>
+</span><span id="line-2936"><span class="sd">    - **Attachment swaps.** A ``slot:&lt;s&gt;.attachment`` track names</span>
+</span><span id="line-2937"><span class="sd">      ATTACHMENTS; a swap channel carries set KEYS. The whole track resolves</span>
+</span><span id="line-2938"><span class="sd">      to ONE set (never split per frame across two channels) and rides the</span>
+</span><span id="line-2939"><span class="sd">      same runtime swap path an authored ``set`` does.</span>
+</span><span id="line-2940">
+</span><span id="line-2941"><span class="sd">    Sine tracks are sampled at the frame rate with linear easing, always</span>
+</span><span id="line-2942"><span class="sd">    closing the cycle at the clip end; step and linear tracks map 1:1.</span>
+</span><span id="line-2943"><span class="sd">    ``loop`` is the action's override or, when the action says nothing, the</span>
+</span><span id="line-2944"><span class="sd">    animation's own.</span>
+</span><span id="line-2945">
+</span><span id="line-2946"><span class="sd">    ``view`` is the view the entity is in when the play starts (an#220): a</span>
+</span><span id="line-2947"><span class="sd">    swap track rides the set's per-view variant (``eyelid@side``) when the</span>
+</span><span id="line-2948"><span class="sd">    node carries it and it has every key the track uses — a blink played in</span>
+</span><span id="line-2949"><span class="sd">    profile closes the profile's eye, not the front one.</span>
+</span><span id="line-2950"><span class="sd">    """</span>
+</span><span id="line-2951">    <span class="n">entity_id</span> <span class="o">=</span> <span class="n">_track_root_of</span><span class="p">(</span><span class="n">action</span><span class="o">.</span><span class="n">target</span><span class="p">)</span>
+</span><span id="line-2952">    <span class="k">if</span> <span class="n">vocab</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">entity_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="p">:</span>
+</span><span id="line-2953">        <span class="k">raise</span> <span class="n">CutoutCompileError</span><span class="p">(</span>
+</span><span id="line-2954">            <span class="sa">f</span><span class="s2">"play of </span><span class="si">{</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="si">!r}</span><span class="s2"> on </span><span class="si">{</span><span class="n">entity_id</span><span class="si">!r}</span><span class="s2">: named animations "</span>
+</span><span id="line-2955">            <span class="s2">"live in a character descriptor's `animations`, and this entity "</span>
+</span><span id="line-2956">            <span class="s2">"has no descriptor (a procedural rig has none). Use tween / set."</span>
+</span><span id="line-2957">        <span class="p">)</span>
+</span><span id="line-2958">    <span class="n">desc</span> <span class="o">=</span> <span class="n">vocab</span><span class="o">.</span><span class="n">descriptors</span><span class="p">[</span><span class="n">entity_id</span><span class="p">]</span>
+</span><span id="line-2959">    <span class="k">try</span><span class="p">:</span>
+</span><span id="line-2960">        <span class="n">resolved</span> <span class="o">=</span> <span class="n">resolve_play</span><span class="p">(</span>
+</span><span id="line-2961">            <span class="n">desc</span><span class="p">,</span> <span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="p">,</span> <span class="n">art_exists</span><span class="o">=</span><span class="n">vocab</span><span class="o">.</span><span class="n">art_exists</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity_id</span><span class="p">)</span>
+</span><span id="line-2962">        <span class="p">)</span>
+</span><span id="line-2963">    <span class="k">except</span> <span class="n">PlayResolutionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span id="line-2964">        <span class="k">raise</span> <span class="n">CutoutCompileError</span><span class="p">(</span>
+</span><span id="line-2965">            <span class="sa">f</span><span class="s2">"play of </span><span class="si">{</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="si">!r}</span><span class="s2"> on </span><span class="si">{</span><span class="n">entity_id</span><span class="si">!r}</span><span class="s2">: "</span> <span class="o">+</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">problems</span><span class="p">)</span>
+</span><span id="line-2966">        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+</span><span id="line-2967">    <span class="n">anim</span> <span class="o">=</span> <span class="n">resolved</span><span class="o">.</span><span class="n">animation</span>
+</span><span id="line-2968">    <span class="n">k</span> <span class="o">=</span> <span class="n">vocab</span><span class="o">.</span><span class="n">entity_scale</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entity_id</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+</span><span id="line-2969">    <span class="n">duration</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.001</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">anim</span><span class="o">.</span><span class="n">duration</span><span class="p">))</span>
+</span><span id="line-2970">    <span class="n">channels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ChannelJSON</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-2971">    <span class="k">for</span> <span class="n">rt</span> <span class="ow">in</span> <span class="n">resolved</span><span class="o">.</span><span class="n">tracks</span><span class="p">:</span>
+</span><span id="line-2972">        <span class="n">path</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-2973">            <span class="n">entity_id</span>
+</span><span id="line-2974">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">BoneTrack</span><span class="p">)</span> <span class="ow">and</span> <span class="n">rt</span><span class="o">.</span><span class="n">slot</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-2975">            <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entity_id</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">slot_node_path</span><span class="p">(</span><span class="n">desc</span><span class="p">,</span><span class="w"> </span><span class="n">rt</span><span class="o">.</span><span class="n">slot</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-2976">        <span class="p">)</span>
+</span><span id="line-2977">        <span class="k">if</span> <span class="n">path</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">vocab</span><span class="o">.</span><span class="n">paths</span><span class="p">:</span>
+</span><span id="line-2978">            <span class="c1"># Resolution mirrors the rig builder, so this is a bug in one of</span>
+</span><span id="line-2979">            <span class="c1"># the two rather than an authoring error — say which node.</span>
+</span><span id="line-2980">            <span class="k">raise</span> <span class="n">CutoutCompileError</span><span class="p">(</span>
+</span><span id="line-2981">                <span class="sa">f</span><span class="s2">"play of </span><span class="si">{</span><span class="n">action</span><span class="o">.</span><span class="n">animation</span><span class="si">!r}</span><span class="s2">: track </span><span class="si">{</span><span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">target</span><span class="si">!r}</span><span class="s2"> "</span>
+</span><span id="line-2982">                <span class="sa">f</span><span class="s2">"resolved to node </span><span class="si">{</span><span class="n">path</span><span class="si">!r}</span><span class="s2">, which the built scene does not "</span>
+</span><span id="line-2983">                <span class="sa">f</span><span class="s2">"carry (built: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">vocab</span><span class="o">.</span><span class="n">paths</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">entity_id</span><span class="p">))</span><span class="si">}</span><span class="s2">)."</span>
+</span><span id="line-2984">            <span class="p">)</span>
+</span><span id="line-2985">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">BoneTrack</span><span class="p">):</span>
+</span><span id="line-2986">            <span class="n">rest_value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">vocab</span><span class="o">.</span><span class="n">node_transforms</span><span class="p">[</span><span class="n">path</span><span class="p">],</span> <span class="n">rt</span><span class="o">.</span><span class="n">property</span><span class="p">))</span>
+</span><span id="line-2987">            <span class="n">scale</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">unit</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="k">if</span> <span class="n">rt</span><span class="o">.</span><span class="n">rig_scaled</span> <span class="k">else</span> <span class="mf">1.0</span><span class="p">)</span>
+</span><span id="line-2988">            <span class="k">if</span> <span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"sine"</span><span class="p">:</span>
+</span><span id="line-2989">                <span class="n">kfs</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-2990">                    <span class="n">KeyframeJSON</span><span class="p">(</span>
+</span><span id="line-2991">                        <span class="n">time</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">rest_value</span> <span class="o">+</span> <span class="n">dev</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="n">easing</span><span class="o">=</span><span class="s2">"linear"</span>
+</span><span id="line-2992">                    <span class="p">)</span>
+</span><span id="line-2993">                    <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">dev</span> <span class="ow">in</span> <span class="n">sampled_deviations</span><span class="p">(</span><span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">fps</span><span class="p">)</span>
+</span><span id="line-2994">                <span class="p">]</span>
+</span><span id="line-2995">            <span class="k">else</span><span class="p">:</span>
+</span><span id="line-2996">                <span class="n">easing</span> <span class="o">=</span> <span class="s2">"step"</span> <span class="k">if</span> <span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"step"</span> <span class="k">else</span> <span class="s2">"linear"</span>
+</span><span id="line-2997">                <span class="n">kfs</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-2998">                    <span class="n">KeyframeJSON</span><span class="p">(</span>
+</span><span id="line-2999">                        <span class="n">time</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">ft</span><span class="p">),</span>
+</span><span id="line-3000">                        <span class="n">value</span><span class="o">=</span><span class="n">rest_value</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">fv</span><span class="p">)</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span>
+</span><span id="line-3001">                        <span class="n">easing</span><span class="o">=</span><span class="n">easing</span><span class="p">,</span>
+</span><span id="line-3002">                    <span class="p">)</span>
+</span><span id="line-3003">                    <span class="k">for</span> <span class="n">ft</span><span class="p">,</span> <span class="n">fv</span> <span class="ow">in</span> <span class="n">rt</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">frames</span>
+</span><span id="line-3004">                <span class="p">]</span>
+</span><span id="line-3005">            <span class="n">channels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="line-3006">                <span class="n">ChannelJSON</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="nb">property</span><span class="o">=</span><span class="n">rt</span><span class="o">.</span><span class="n">property</span><span class="p">,</span> <span class="n">keyframes</span><span class="o">=</span><span class="n">kfs</span><span class="p">)</span>
+</span><span id="line-3007">            <span class="p">)</span>
+</span><span id="line-3008">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-3009">            <span class="n">set_name</span> <span class="o">=</span> <span class="n">_face_set_for</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">entity_id</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">rt</span><span class="o">.</span><span class="n">set_name</span><span class="p">,</span> <span class="n">view</span><span class="p">)</span>
+</span><span id="line-3010">            <span class="k">if</span> <span class="ow">not</span> <span class="p">{</span><span class="n">key</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">rt</span><span class="o">.</span><span class="n">frames</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span>
+</span><span id="line-3011">                <span class="n">vocab</span><span class="o">.</span><span class="n">node_sets</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">set_name</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span id="line-3012">            <span class="p">):</span>
+</span><span id="line-3013">                <span class="n">set_name</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">set_name</span>  <span class="c1"># the variant lacks a key: the base set</span>
+</span><span id="line-3014">            <span class="n">channels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="line-3015">                <span class="n">ChannelJSON</span><span class="p">(</span>
+</span><span id="line-3016">                    <span class="n">target</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
+</span><span id="line-3017">                    <span class="nb">property</span><span class="o">=</span><span class="n">set_name</span><span class="p">,</span>
+</span><span id="line-3018">                    <span class="n">keyframes</span><span class="o">=</span><span class="p">[</span>
+</span><span id="line-3019">                        <span class="n">KeyframeJSON</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">easing</span><span class="o">=</span><span class="s2">"step"</span><span class="p">)</span>
+</span><span id="line-3020">                        <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">rt</span><span class="o">.</span><span class="n">frames</span>
+</span><span id="line-3021">                    <span class="p">],</span>
+</span><span id="line-3022">                <span class="p">)</span>
+</span><span id="line-3023">            <span class="p">)</span>
+</span><span id="line-3024">    <span class="n">loop</span> <span class="o">=</span> <span class="n">action</span><span class="o">.</span><span class="n">loop</span> <span class="k">if</span> <span class="n">action</span><span class="o">.</span><span class="n">loop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">bool</span><span class="p">(</span><span class="n">anim</span><span class="o">.</span><span class="n">loop</span><span class="p">)</span>
+</span><span id="line-3025">    <span class="k">return</span> <span class="n">AnimationClipJSON</span><span class="p">(</span>
+</span><span id="line-3026">        <span class="n">name</span><span class="o">=</span><span class="n">anim_id</span><span class="p">,</span>
+</span><span id="line-3027">        <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
+</span><span id="line-3028">        <span class="n">loop_mode</span><span class="o">=</span><span class="s2">"loop"</span> <span class="k">if</span> <span class="n">loop</span> <span class="k">else</span> <span class="s2">"once"</span><span class="p">,</span>
+</span><span id="line-3029">        <span class="n">channels</span><span class="o">=</span><span class="n">channels</span><span class="p">,</span>
+</span><span id="line-3030">    <span class="p">)</span>
 </span></code></pre></div>
     </div></div>
           </main>
@@ -3233,7 +3235,7 @@
 </footer>
     </div>
     
-    <script src="../../../_static/documentation_options.js?v=3a8547cf"></script>
+    <script src="../../../_static/documentation_options.js?v=f10cd702"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>

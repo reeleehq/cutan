@@ -22,7 +22,7 @@ the genre’s presets into it.
 ```pycon
 >>> sorted(RIG_PRESETS), set(RIG_PRESETS) <= set(PRESETS)
 (['nod', 'point', 'speech_pulse', 'trip', 'turn', 'waddle', 'walk'], True)
->>> [(f.action.target, round(f.action.to_value, 2)) for f in _tweens(nod("charlie", count=1))]
+>>> [(f.action.target, round(f.action.to_value, 2)) for f in tweens_of(nod("charlie", count=1))]
 [('charlie/head', 0.18), ('charlie/head', 0.0)]
 ```
 
@@ -132,7 +132,7 @@ layout put them.
 >>> from an.ir.schema import AssetRef
 >>> two = Shot(id="s", entities=[
 ...     AssetRef(kind="character", id=n, store="characters", ref=n) for n in ("a", "b")])
->>> [f.action.to_value for f in _tweens(face_toward(two, "b", "a"))]
+>>> [f.action.to_value for f in tweens_of(face_toward(two, "b", "a"))]
 [0.0, -1.0]
 ```
 
@@ -167,7 +167,7 @@ In a front-facing 2D cut-out a nod reads as a small head rotation about
 its pivot; `rest` is the HEAD’s rest, not the entity’s.
 
 ```pycon
->>> [(f.action.target, round(f.action.to_value, 2)) for f in _tweens(nod("charlie", count=1))]
+>>> [(f.action.target, round(f.action.to_value, 2)) for f in tweens_of(nod("charlie", count=1))]
 [('charlie/head', 0.18), ('charlie/head', 0.0)]
 ```
 
@@ -183,7 +183,7 @@ rig, `"maya/arm_r"` on a descriptor rig (and there, since that arm hangs
 on the viewer’s left, pass a positive `angle` to point outward).
 
 ```pycon
->>> [(f.start, f.action.to_value) for f in _tweens(point("charlie/right_arm", hold=0.5))]
+>>> [(f.start, f.action.to_value) for f in tweens_of(point("charlie/right_arm", hold=0.5))]
 [(0.0, -1.3), (0.75, 0.0)]
 ```
 
@@ -206,7 +206,7 @@ tween rather than a settling `set`, so played once per syllable (as the
 speech aspect does) each pulse rides whatever the head is doing.
 
 ```pycon
->>> [(round(f.start, 2), f.action.to_value) for f in _tweens(speech_pulse("al", beats=(0.0, 0.3)))]
+>>> [(round(f.start, 2), f.action.to_value) for f in tweens_of(speech_pulse("al", beats=(0.0, 0.3)))]
 [(0.0, 1.06), (0.06, 1.0), (0.3, 1.06), (0.36, 1.0), (0.46, 1.0)]
 ```
 
@@ -252,10 +252,10 @@ way it faces (the sign of its rest `scale_x`). `arms`: the two arm nodes
 
 ```pycon
 >>> t = trip("stu", toe=20.0)
->>> ends = {(f.action.target, f.action.property): round(f.action.to_value, 3) for f in _tweens(t)}
+>>> ends = {(f.action.target, f.action.property): round(f.action.to_value, 3) for f in tweens_of(t)}
 >>> ends[("stu", "rotation")], ends[("stu", "x")], ends[("stu", "y")]  # upright again
 (0.0, 0.0, 0.0)
->>> fall = {f.action.property: f.action.to_value for f in _tweens(trip("stu", recover=False, toe=20.0))
+>>> fall = {f.action.property: f.action.to_value for f in tweens_of(trip("stu", recover=False, toe=20.0))
 ...         if f.action.target == "stu"}
 >>> round(fall["rotation"], 4), round(fall["x"], 3), round(fall["y"], 3)  # face down, toe in place
 (1.5708, 20.0, -20.0)
@@ -327,7 +327,7 @@ carries the body sideways over the whole walk — the one `x` move here,
 so it is the one that needs `rest` in a multi-character shot.
 
 ```pycon
->>> w = _tweens(waddle("charlie", steps=2, travel=100))
+>>> w = tweens_of(waddle("charlie", steps=2, travel=100))
 >>> sorted({f.action.property for f in w})
 ['rotation', 'x', 'y']
 >>> max(f.end for f in w)
@@ -422,21 +422,21 @@ then `walk`.
 
 ```pycon
 >>> w = walk("bob", distance=160, steps=2, step_s=0.5)
->>> sorted({(f.action.target, f.action.property) for f in _tweens(w)})
+>>> sorted({(f.action.target, f.action.property) for f in tweens_of(w)})
 [('bob', 'x'), ('bob', 'y'), ('bob/arm_l', 'rotation'), ('bob/arm_r', 'rotation'), ('bob/leg_l', 'y'), ('bob/leg_r', 'y')]
->>> round(max(f.end for f in flatten(w)), 6), {f.action.to_value for f in _tweens(w) if f.action.property == "x"}
+>>> round(max(f.end for f in flatten(w)), 6), {f.action.to_value for f in tweens_of(w) if f.action.property == "x"}
 (1.0, {160.0})
->>> sorted({f.action.property for f in _tweens(walk("bob", distance=80, view="side"))
+>>> sorted({f.action.property for f in tweens_of(walk("bob", distance=80, view="side"))
 ...         if f.action.target == "bob/leg_l"})
 ['rotation']
->>> sorted({(f.action.target, f.action.property) for f in _tweens(walk("blob", steps=2, legs=(), arms=()))})
+>>> sorted({(f.action.target, f.action.property) for f in tweens_of(walk("blob", steps=2, legs=(), arms=()))})
 [('blob', 'y')]
->>> sorted({(f.action.target, f.action.property) for f in _tweens(walk("al", steps=2, gait="hem"))
+>>> sorted({(f.action.target, f.action.property) for f in tweens_of(walk("al", steps=2, gait="hem"))
 ...         if f.action.target in ("al", "al/leg_l")})
 [('al', 'rotation'), ('al', 'y'), ('al/leg_l', 'rotation')]
->>> [round(f.action.to_value, 1) for f in _tweens(walk("k", steps=2, gait="hop", legs=(), arms=()))]
+>>> [round(f.action.to_value, 1) for f in tweens_of(walk("k", steps=2, gait="hop", legs=(), arms=()))]
 [-18.0, 0.0, -18.0, 0.0, 0.0]
->>> {f.action.to_value for f in _tweens(walk("k", distance=160, rest={"scale_y": 2.0}, legs=()))
+>>> {f.action.to_value for f in tweens_of(walk("k", distance=160, rest={"scale_y": 2.0}, legs=()))
 ...  if f.action.property == "x"}
 {160.0}
 >>> round(duration_of(walk("k", distance=160, scale=2.0, legs=())), 6), round(duration_of(walk("k", distance=160, legs=())), 6)
