@@ -130,10 +130,16 @@ def look_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
                     p.entity,
                     f"{p.entity!r} looks at {target.entity!r} (`looks_at`), who "
                     f"stands to its {toward}, but faces {p.direction}: a negative "
-                    "`scale_x` turns it, or `at` puts the two the other way round.",
+                    "`scale_x` (flip its sign) turns it, or `at` puts the two the other way round.",
                 )
             )
     return out
+
+
+def _declared_look(entity: Any) -> Optional[str]:
+    """The entity id ``overrides.looks_at`` names; anything but a string is no declaration."""
+    value = (getattr(entity, "overrides", None) or {}).get(LOOKS_AT_KEY)
+    return value if isinstance(value, str) and value else None
 
 
 def cut_findings(
@@ -188,7 +194,7 @@ def _presence(
         else None,
         x=float(at[0]) if at else None,
         speaks=entity.id == speaker,
-        looks_at=(getattr(entity, "overrides", None) or {}).get(LOOKS_AT_KEY),
+        looks_at=_declared_look(entity),
     )
 
 
@@ -268,7 +274,7 @@ def check_eyeline(
                 if f.entity in at_start:  # wrong all through the line
                     ctx.report.add("warning", f"timeline/{i}/dialogue/{k}", f.message)
     for i in range(len(shots)):
-        if not any((e.overrides or {}).get(LOOKS_AT_KEY) for e in chars[i]):
+        if not any(_declared_look(e) for e in chars[i]):
             continue
         duration = float(shots[i].duration)
         at_start = {f.entity for f in look_findings(present_at(i, 0.0, ""))}

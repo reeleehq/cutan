@@ -184,3 +184,9 @@ def test_a_look_that_turns_toward_its_target_during_the_shot_is_not_warned(proje
         "ned", "carl",
     )
     assert _eyeline(project, turning, marks=("`looks_at`",)) == []
+
+
+@pytest.mark.parametrize("junk", [["carl"], {"id": "carl"}, 3, ""])
+def test_a_looks_at_that_is_not_an_entity_id_is_no_declaration_and_never_crashes(project, junk):
+    shot = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", junk)
+    assert _eyeline(project, shot, marks=("`looks_at`",)) == []
