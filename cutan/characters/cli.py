@@ -318,11 +318,11 @@ def set_part(name: str, attachment: str, file: str, out_dir: str = "") -> str:
 
     char_dir = _resolve_target(out_dir) / name
     if not (char_dir / "character.json").is_file():
-        return f"no character at {char_dir}"
+        return failed(f"no character at {char_dir}")
     try:
         done = _set_part(char_dir, attachment, file)
     except (SetPartError, OSError, ValueError) as e:
-        return str(e)
+        return failed(str(e))
     note = (
         f"; still the factory's drawings, derived from it: {', '.join(done.derived)}"
         if done.derived
@@ -350,7 +350,7 @@ def from_sheet(name: str, sheet: str, recipe: str, out_dir: str = "") -> str:
 
     char_dir = _resolve_target(out_dir) / name
     if not (char_dir / "character.json").is_file():
-        return f"no character at {char_dir}"
+        return failed(f"no character at {char_dir}")
     try:
         loaded = load_recipe(json.loads(Path(recipe).read_text(encoding="utf-8")))
         report = sheet_to_package(sheet, char_dir=char_dir, **loaded._asdict())
