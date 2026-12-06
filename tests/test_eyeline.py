@@ -13,7 +13,7 @@ from an.ir.schema import AssetRef, Dialogue, Meta, SceneIR, SetAction, Shot
 from an.ir.validate import validate_semantic
 from an.project import init, load
 from cutan.characters.factory import new_character
-from cutan.verify.eyeline import Presence, cut_findings, shot_findings
+from cutan.verify.eyeline import Presence, cut_findings, look_findings, shot_findings
 
 
 @pytest.fixture(scope="module")
@@ -43,10 +43,10 @@ def _shot(shot_id, *entities, actions=(), speaker=None, duration=2.0, profile=Tr
     return Shot(id=shot_id, renderer="cutout", duration=duration, entities=refs, actions=acts, dialogue=dialogue)
 
 
-def _eyeline(root, *shots):
+def _eyeline(root, *shots, marks=("180-degree", "who stands to its")):
     scene = SceneIR(meta=Meta(title="t", duration=sum(s.duration for s in shots)), timeline=list(shots))
     report = validate_semantic(scene, available_characters=load(root).mall["characters"])
-    ours = ("180-degree", "who stands to its")
+    ours = marks
     return [
         f.description
         for f in report.findings
@@ -130,3 +130,63 @@ def test_two_shots_in_different_places_are_not_a_shot_and_its_reverse(project):
     assert _eyeline(project, a, b) == []
     same = _shot("b", ("carl", None), speaker="carl", env="bus_stop")
     assert len(_eyeline(project, a, same)) == 1
+
+
+# --- a declared look (catalogue C5, an#519 rank 12) --------------------------------
+
+
+def _looking(shot, who, at):
+    """``shot`` with ``who`` declaring ``overrides.looks_at: at``."""
+    refs = [
+        e.model_copy(update={"overrides": {"looks_at": at}}) if e.id == who else e
+        for e in shot.entities
+    ]
+    return shot.model_copy(update={"entities": refs})
+
+
+def test_a_character_facing_the_side_its_target_is_on_is_fine_and_facing_away_is_not():
+    target = Presence("ben", "left", 1.0)
+    assert look_findings([Presence("ana", "right", -1.0, looks_at="ben"), target]) == []
+    (f,) = look_findings([Presence("ana", "left", -1.0, looks_at="ben"), target])
+    assert f.entity == "ana" and "`looks_at`" in f.message and "stands to its right" in f.message
+    (g,) = look_findings([Presence("ben", "right", 1.0, looks_at="ana"), Presence("ana", None, -1.0)])
+    assert g.entity == "ben" and "stands to its left" in g.message  # whoever speaks, either side
+
+
+@pytest.mark.parametrize(
+    "present",
+    [
+        [Presence("ana", "left", -1.0)],  # declares nothing
+        [Presence("ana", "left", -1.0, looks_at="ben")],  # the target is not in the shot
+        [Presence("ana", "left", None, looks_at="ben"), Presence("ben", None, 1.0)],  # not placed
+        [Presence("ana", None, -1.0, looks_at="ben"), Presence("ben", None, 1.0)],  # a back view
+        [Presence("ana", "left", 1.0, looks_at="ben"), Presence("ben", None, 1.0)],  # same x
+    ],
+)
+def test_what_a_look_cannot_judge_is_not_judged(present):
+    assert look_findings(present) == []
+
+
+def test_validate_warns_when_a_character_faces_away_from_what_it_looks_at(project):
+    away = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", "carl")  # nobody speaks
+    (msg,) = _eyeline(project, away, marks=("`looks_at`",))
+    assert "'ned' looks at 'carl'" in msg and "right" in msg
+    toward = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0, True)), "ned", "carl")
+    assert _eyeline(project, toward, marks=("`looks_at`",)) == []
+    undeclared = _shot("s", ("ned", -1.0, True), ("carl", 1.0))
+    assert _eyeline(project, undeclared, marks=("`looks_at`",)) == []
+
+
+def test_a_look_that_turns_toward_its_target_during_the_shot_is_not_warned(project):
+    turning = _looking(
+        _shot("s", ("ned", -1.0, True), ("carl", 1.0),
+              actions=[SetAction(target="ned", property="scale_x", value=1.0, at=0.5)]),
+        "ned", "carl",
+    )
+    assert _eyeline(project, turning, marks=("`looks_at`",)) == []
+
+
+@pytest.mark.parametrize("junk", [["carl"], {"id": "carl"}, 3, ""])
+def test_a_looks_at_that_is_not_an_entity_id_is_no_declaration_and_never_crashes(project, junk):
+    shot = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", junk)
+    assert _eyeline(project, shot, marks=("`looks_at`",)) == []

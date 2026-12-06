@@ -1,12 +1,17 @@
 """The eyeline lint: do two characters in an exchange look at each other?
 
-Two rules, both advisory (a warning is the author's to override on purpose), both
+Three rules, all advisory (a warning is the author's to override on purpose), all
 about the SIGN a character faces (``scale_x``), the only facing a flat timeline
 carries (:func:`cutan.characters.play.facing_at`):
 
 * **Within a shot** (:func:`shot_findings`): a character speaking to the one other
   character on screen should face their side of the frame. ``at: [x, y]`` places
   them; a speaker left of the listener who faces left looks away.
+* **A declared look** (:func:`look_findings`, catalogue C5): a character that says
+  ``overrides: {looks_at: <entity>}`` should face the side of the frame the target
+  is on, whoever speaks. ``looks_at`` is the constraint's declaration; the check
+  compares the facing with the target's ``at``. The pupils' offset and a look at
+  something off screen (matched by the target's side in the NEXT shot) are not judged.
 * **Across a cut** (:func:`cut_findings`): a shot/reverse-shot pair keeps the line
   (the 180-degree rule). ``A`` speaks alone in one shot, ``B`` answers alone in the
   next; ``A`` should face one way and ``B`` the other. Both facing the same way
@@ -30,6 +35,8 @@ faces wrongly at both: a turn toward the listener during the line is the author'
 ['ana']
 >>> cut_findings([a], [Presence("ben", "right", 0.0, True)])[0].entity
 'ben'
+>>> [f.entity for f in look_findings([Presence("ana", "left", -1.0, looks_at="ben"), b])]
+['ana']
 """
 
 from __future__ import annotations
@@ -43,6 +50,8 @@ from cutan.characters.schema import DIRECTIONAL_VIEWS
 from cutan.characters.play import art_facing, entity_faces, facing_at
 from cutan.characters.schema import DFLT_VIEW, CharacterDescriptor
 
+#: The ``overrides`` key that declares who a character looks at (catalogue C5).
+LOOKS_AT_KEY: str = "looks_at"
 #: What a character faces when nothing set it: the rig's rest (``scale_x`` > 0; the
 #: factory draws its profile facing the viewer's right).
 REST_DIRECTION: str = "right"
@@ -64,6 +73,8 @@ class Presence:
     direction: Optional[str] = None
     x: Optional[float] = None
     speaks: bool = False
+    #: Who it declares it looks at (``overrides.looks_at``), if anyone.
+    looks_at: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -98,6 +109,37 @@ def shot_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
             "it, or `at` puts the two the other way round.",
         )
     ]
+
+
+def look_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
+    """A character facing away from the entity it declares it looks at.
+
+    Judged only when the target is in the shot, both are placed at different ``x``
+    and the looker's direction is known (a front or back view shows none).
+    """
+    by_id = {p.entity: p for p in present}
+    out = []
+    for p in present:
+        target = by_id.get(p.looks_at) if p.looks_at else None
+        if target is None or None in (p.x, target.x, p.direction) or p.x == target.x:
+            continue
+        toward = "right" if target.x > p.x else "left"
+        if p.direction != toward:
+            out.append(
+                EyelineFinding(
+                    p.entity,
+                    f"{p.entity!r} looks at {target.entity!r} (`looks_at`), who "
+                    f"stands to its {toward}, but faces {p.direction}: a negative "
+                    "`scale_x` (flip its sign) turns it, or `at` puts the two the other way round.",
+                )
+            )
+    return out
+
+
+def _declared_look(entity: Any) -> Optional[str]:
+    """The entity id ``overrides.looks_at`` names; anything but a string is no declaration."""
+    value = (getattr(entity, "overrides", None) or {}).get(LOOKS_AT_KEY)
+    return value if isinstance(value, str) and value else None
 
 
 def cut_findings(
@@ -152,6 +194,7 @@ def _presence(
         else None,
         x=float(at[0]) if at else None,
         speaks=entity.id == speaker,
+        looks_at=_declared_look(entity),
     )
 
 
@@ -174,8 +217,9 @@ def check_eyeline(
     share_a_place: Callable[[Any, Any], bool] = _share_a_place,
 ) -> None:
     """The cut-out genre's eyeline warnings: a speaker facing away from the one
-    character it speaks to, and a shot/reverse-shot pair whose speakers face the
-    same way. Needs the characters store, like the other turn checks (without it
+    character it speaks to, a character facing away from the entity its
+    ``overrides.looks_at`` names, and a shot/reverse-shot pair whose speakers face
+    the same way. Needs the characters store, like the other turn checks (without it
     the check did not run). Keyword-only parameters are the seams a host
     registers its own check with (``functools.partial``): the views that show a
     direction, what a character faces at rest, and what makes two shots one place.
@@ -229,6 +273,14 @@ def check_eyeline(
             for f in shot_findings(present_at(i, end, line.speaker)):
                 if f.entity in at_start:  # wrong all through the line
                     ctx.report.add("warning", f"timeline/{i}/dialogue/{k}", f.message)
+    for i in range(len(shots)):
+        if not any(_declared_look(e) for e in chars[i]):
+            continue
+        duration = float(shots[i].duration)
+        at_start = {f.entity for f in look_findings(present_at(i, 0.0, ""))}
+        for f in look_findings(present_at(i, duration, "")):
+            if f.entity in at_start:  # wrong all through the shot
+                ctx.report.add("warning", f"timeline/{i}/entities", f.message)
     for i in range(1, len(shots)):
         if not (lines[i - 1] and lines[i]) or not share_a_place(shots[i - 1], shots[i]):
             continue
@@ -246,7 +298,9 @@ __all__ = [
     "check_eyeline",
     "REST_DIRECTION",
     "EyelineFinding",
+    "LOOKS_AT_KEY",
     "Presence",
     "cut_findings",
+    "look_findings",
     "shot_findings",
 ]
