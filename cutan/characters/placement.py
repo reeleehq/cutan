@@ -23,6 +23,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any
 
 from cutan.characters.descriptor_io import read_raw, save_raw, validate_raw
@@ -229,13 +230,21 @@ def rest_anchor(char_dir: str | Path, attachment: str) -> RestAnchor:
     return _rest_anchor(raw, validate_raw(raw), attachment)
 
 
+def _offset(att: Mapping[str, Any]) -> tuple[float, float]:
+    """An attachment's stored ``(x, y)`` offset (absent is 0)."""
+    return float(att.get("x") or 0.0), float(att.get("y") or 0.0)
+
+
 def place_attachment(
     char_dir: str | Path, attachment: str, *, world: tuple[float, float]
 ) -> RestAnchor:
     """Set ``attachment``'s ``x``/``y`` so its anchor is drawn at ``world`` (view_box
     units from the rig's origin, as :func:`rest_anchor` gives it); return where it
-    now is. The attachments of the same slot and skin drawn by the same file move
-    with it (one picture, one place); other slots, skins and files are left alone.
+    now is. The attachments of the same slot and skin that are the same part move
+    with it (one picture, one place): those drawn by the same file, and the other
+    view keys (``three_quarter``, ``side``, ``back``) that sat at the same offset
+    it did, so a part does not jump on a view change (cutan#145). Other slots,
+    skins and keys are left alone.
 
     >>> import tempfile
     >>> from cutan.characters import new_character
@@ -255,9 +264,15 @@ def place_attachment(
     gap = (world[0] - now.world[0], world[1] - now.world[1])
     dx, dy = _apply((d / det, -b / det, -c / det, a / det), gap)
     atts = raw["skins"][now.skin]["slots"][now.slot]
-    path = atts[now.name].get("path")
+    placed = atts[now.name]
+    path = placed.get("path")
+    at_old = _offset(placed)
     for key, att in atts.items():
-        if key == now.name or (path and att.get("path") == path):
+        if (
+            key == now.name
+            or (path and att.get("path") == path)
+            or _offset(att) == at_old
+        ):
             att["x"] = float(att.get("x") or 0.0) + dx
             att["y"] = float(att.get("y") or 0.0) + dy
     desc = save_raw(char_dir, raw)
