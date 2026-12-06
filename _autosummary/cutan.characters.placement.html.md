@@ -67,8 +67,11 @@ more than one, carries it.
 
 Set `attachment`’s `x`/`y` so its anchor is drawn at `world` (view_box
 units from the rig’s origin, as [`rest_anchor()`](#cutan.characters.placement.rest_anchor) gives it); return where it
-now is. The attachments of the same slot and skin drawn by the same file move
-with it (one picture, one place); other slots, skins and files are left alone.
+now is. The attachments of the same slot and skin that are the same part move
+with it (one picture, one place): those drawn by the same file, and the other
+view keys (`three_quarter`, `side`, `back`) that sat at the same offset
+it did, so a part does not jump on a view change (cutan#145). Other slots,
+skins and keys are left alone.
 
 ```pycon
 >>> import tempfile
