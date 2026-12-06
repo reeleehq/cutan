@@ -2,13 +2,18 @@
 
 The eyeline lint: do two characters in an exchange look at each other?
 
-Two rules, both advisory (a warning is the author’s to override on purpose), both
+Three rules, all advisory (a warning is the author’s to override on purpose), all
 about the SIGN a character faces (`scale_x`), the only facing a flat timeline
 carries ([`cutan.characters.play.facing_at()`](cutan.characters.play.html.md#cutan.characters.play.facing_at)):
 
 * **Within a shot** ([`shot_findings()`](#cutan.verify.eyeline.shot_findings)): a character speaking to the one other
   character on screen should face their side of the frame. `at: [x, y]` places
   them; a speaker left of the listener who faces left looks away.
+* **A declared look** ([`look_findings()`](#cutan.verify.eyeline.look_findings), catalogue C5): a character that says
+  `overrides: {looks_at: <entity>}` should face the side of the frame the target
+  is on, whoever speaks. `looks_at` is the constraint’s declaration; the check
+  compares the facing with the target’s `at`. The pupils’ offset and a look at
+  something off screen (matched by the target’s side in the NEXT shot) are not judged.
 * **Across a cut** ([`cut_findings()`](#cutan.verify.eyeline.cut_findings)): a shot/reverse-shot pair keeps the line
   (the 180-degree rule). `A` speaks alone in one shot, `B` answers alone in the
   next; `A` should face one way and `B` the other. Both facing the same way
@@ -33,25 +38,29 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 ['ana']
 >>> cut_findings([a], [Presence("ben", "right", 0.0, True)])[0].entity
 'ben'
+>>> [f.entity for f in look_findings([Presence("ana", "left", -1.0, looks_at="ben"), b])]
+['ana']
 ```
 
 ### Module Attributes
 
-| [`REST_DIRECTION`](#cutan.verify.eyeline.REST_DIRECTION)   | the rig's rest (`scale_x` > 0; the factory draws its profile facing the viewer's right).   |
-|-------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [`LOOKS_AT_KEY`](#cutan.verify.eyeline.LOOKS_AT_KEY)   | The `overrides` key that declares who a character looks at (catalogue C5).               |
+|-----------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [`REST_DIRECTION`](#cutan.verify.eyeline.REST_DIRECTION) | the rig's rest (`scale_x` > 0; the factory draws its profile facing the viewer's right). |
 
 ### Functions
 
-| [`check_eyeline`](#cutan.verify.eyeline.check_eyeline)(ctx, \*[, directional_views, ...])   | The cut-out genre's eyeline warnings: a speaker facing away from the one character it speaks to, and a shot/reverse-shot pair whose speakers face the same way.   |
-|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`cut_findings`](#cutan.verify.eyeline.cut_findings)(before, after)                        | A shot/reverse-shot pair whose speakers face the same way (the line is jumped).                                                                                   |
-| [`shot_findings`](#cutan.verify.eyeline.shot_findings)(present)                             | A speaker facing away from the one other character in the shot.                                                                                                   |
+| [`check_eyeline`](#cutan.verify.eyeline.check_eyeline)(ctx, \*[, directional_views, ...])   | The cut-out genre's eyeline warnings: a speaker facing away from the one character it speaks to, a character facing away from the entity its `overrides.looks_at` names, and a shot/reverse-shot pair whose speakers face the same way.   |
+|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`cut_findings`](#cutan.verify.eyeline.cut_findings)(before, after)                        | A shot/reverse-shot pair whose speakers face the same way (the line is jumped).                                                                                                                                                           |
+| [`look_findings`](#cutan.verify.eyeline.look_findings)(present)                             | A character facing away from the entity it declares it looks at.                                                                                                                                                                          |
+| [`shot_findings`](#cutan.verify.eyeline.shot_findings)(present)                             | A speaker facing away from the one other character in the shot.                                                                                                                                                                           |
 
 ### Classes
 
-| [`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)(entity, message)          | One thing to warn about: which entity, and what is wrong with its facing.   |
-|-------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| [`Presence`](#cutan.verify.eyeline.Presence)(entity[, direction, x, speaks]) | A character on screen at one instant of a shot.                             |
+| [`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)(entity, message)               | One thing to warn about: which entity, and what is wrong with its facing.   |
+|------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`Presence`](#cutan.verify.eyeline.Presence)(entity[, direction, x, speaks, ...]) | A character on screen at one instant of a shot.                             |
 
 ### *class* cutan.verify.eyeline.EyelineFinding(entity, message)
 
@@ -59,7 +68,11 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One thing to warn about: which entity, and what is wrong with its facing.
 
-### *class* cutan.verify.eyeline.Presence(entity, direction=None, x=None, speaks=False)
+### cutan.verify.eyeline.LOOKS_AT_KEY *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'looks_at'*
+
+The `overrides` key that declares who a character looks at (catalogue C5).
+
+### *class* cutan.verify.eyeline.Presence(entity, direction=None, x=None, speaks=False, looks_at=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -69,6 +82,10 @@ A character on screen at one instant of a shot.
 view that shows no direction); `x` its horizontal screen position, or
 `None` when the shot does not place it; `speaks` whether it is the shot’s
 speaker in the exchange.
+
+#### looks_at *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= None*
+
+Who it declares it looks at (`overrides.looks_at`), if anyone.
 
 ### cutan.verify.eyeline.REST_DIRECTION *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'right'*
 
@@ -81,8 +98,9 @@ factory draws its profile facing the viewer’s right).
 ### cutan.verify.eyeline.check_eyeline(ctx, \*, directional_views=frozenset({'side', 'three_quarter'}), rest_direction='right', share_a_place=<function \_share_a_place>)
 
 The cut-out genre’s eyeline warnings: a speaker facing away from the one
-character it speaks to, and a shot/reverse-shot pair whose speakers face the
-same way. Needs the characters store, like the other turn checks (without it
+character it speaks to, a character facing away from the entity its
+`overrides.looks_at` names, and a shot/reverse-shot pair whose speakers face
+the same way. Needs the characters store, like the other turn checks (without it
 the check did not run). Keyword-only parameters are the seams a host
 registers its own check with (`functools.partial`): the views that show a
 direction, what a character faces at rest, and what makes two shots one place.
@@ -96,6 +114,16 @@ A shot/reverse-shot pair whose speakers face the same way (the line is jumped).
 
 Judged only for a true pair: each shot holds exactly one character, and they
 differ. The finding is on the second shot’s character, the one to turn.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]
+
+### cutan.verify.eyeline.look_findings(present)
+
+A character facing away from the entity it declares it looks at.
+
+Judged only when the target is in the shot, both are placed at different `x`
+and the looker’s direction is known (a front or back view shows none).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]

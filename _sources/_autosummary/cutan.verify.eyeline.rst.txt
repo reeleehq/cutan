@@ -8,6 +8,7 @@ cutan.verify.eyeline
 
    .. autosummary::
    
+      LOOKS_AT_KEY
       REST_DIRECTION
    
    .. rubric:: Functions
@@ -16,6 +17,7 @@ cutan.verify.eyeline
    
       check_eyeline
       cut_findings
+      look_findings
       shot_findings
    
    .. rubric:: Classes
