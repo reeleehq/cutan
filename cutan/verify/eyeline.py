@@ -12,6 +12,9 @@ carries (:func:`cutan.characters.play.facing_at`):
   is on, whoever speaks. ``looks_at`` is the constraint's declaration; the check
   compares the facing with the target's ``at``. The pupils' offset and a look at
   something off screen (matched by the target's side in the NEXT shot) are not judged.
+  A ``looks_at`` naming no entity of ANY shot of the scene is reported as a likely
+  typo (:func:`unknown_look_findings`, an#882): off screen is fine, off the scene
+  is not a place.
 * **Across a cut** (:func:`cut_findings`): a shot/reverse-shot pair keeps the line
   (the 180-degree rule). ``A`` speaks alone in one shot, ``B`` answers alone in the
   next; ``A`` should face one way and ``B`` the other. Both facing the same way
@@ -41,8 +44,9 @@ faces wrongly at both: a turn toward the listener during the line is the author'
 
 from __future__ import annotations
 
+import difflib
 from dataclasses import dataclass
-from typing import Any, Callable, Optional, Sequence
+from typing import Any, Callable, Collection, Optional, Sequence
 
 from an.ir.validate import rig_document
 from cutan.characters.checks import _turns_of
@@ -133,6 +137,35 @@ def look_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
                     "`scale_x` (flip its sign) turns it, or `at` puts the two the other way round.",
                 )
             )
+    return out
+
+
+def unknown_look_findings(
+    declared: Sequence[tuple[str, str]], known: Collection[str]
+) -> list[EyelineFinding]:
+    """A ``looks_at`` that names no entity anywhere in the scene (an#882): a mistyped
+    id, since a look at something off screen still names an entity some shot shows.
+    ``declared`` is ``(looker, target)`` pairs; ``known`` every entity id of the scene.
+    The nearest known id, if one is close, is offered.
+
+    >>> [f.entity for f in unknown_look_findings([("ana", "bne")], {"ana", "ben"})]
+    ['ana']
+    >>> unknown_look_findings([("ana", "ben")], {"ana", "ben"})
+    []
+    """
+    out = []
+    for looker, target in declared:
+        if target in known:
+            continue
+        near = difflib.get_close_matches(target, sorted(known), n=1)
+        hint = f" (did you mean {near[0]!r}?)" if near else ""
+        out.append(
+            EyelineFinding(
+                looker,
+                f"{looker!r} looks at {target!r} (`looks_at`), but no entity of the "
+                f"scene has that id{hint}: the look is not judged.",
+            )
+        )
     return out
 
 
@@ -281,6 +314,11 @@ def check_eyeline(
         for f in look_findings(present_at(i, duration, "")):
             if f.entity in at_start:  # wrong all through the shot
                 ctx.report.add("warning", f"timeline/{i}/entities", f.message)
+    known = {e.id for shot in shots for e in shot.entities}
+    for i in range(len(shots)):
+        declared = [(e.id, _declared_look(e)) for e in chars[i] if _declared_look(e)]
+        for f in unknown_look_findings(declared, known):
+            ctx.report.add("warning", f"timeline/{i}/entities", f.message)
     for i in range(1, len(shots)):
         if not (lines[i - 1] and lines[i]) or not share_a_place(shots[i - 1], shots[i]):
             continue
@@ -303,4 +341,5 @@ __all__ = [
     "cut_findings",
     "look_findings",
     "shot_findings",
+    "unknown_look_findings",
 ]

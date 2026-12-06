@@ -190,3 +190,26 @@ def test_a_look_that_turns_toward_its_target_during_the_shot_is_not_warned(proje
 def test_a_looks_at_that_is_not_an_entity_id_is_no_declaration_and_never_crashes(project, junk):
     shot = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", junk)
     assert _eyeline(project, shot, marks=("`looks_at`",)) == []
+
+
+# --- a mistyped looks_at (an#882) -------------------------------------------------
+
+
+def test_a_look_at_an_id_no_entity_has_is_reported_with_the_nearest_id():
+    from cutan.verify.eyeline import unknown_look_findings
+
+    (f,) = unknown_look_findings([("ned", "carll")], {"ned", "carl"})
+    assert f.entity == "ned" and "'carll'" in f.message and "did you mean 'carl'" in f.message
+    (g,) = unknown_look_findings([("ned", "zzz")], {"ned", "carl"})
+    assert "did you mean" not in g.message
+    assert unknown_look_findings([("ned", "carl")], {"ned", "carl"}) == []
+
+
+def test_validate_reports_a_mistyped_looks_at_but_not_a_look_off_screen(project):
+    typo = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carll")
+    (msg,) = _eyeline(project, typo, marks=("`looks_at`",))
+    assert "no entity of the scene has that id" in msg and "'carl'" in msg
+    # carl is not in ned's shot, but the next shot shows him: a look off screen
+    off = _looking(_shot("a", ("ned", -1.0)), "ned", "carl")
+    nxt = _shot("b", ("carl", 1.0))
+    assert _eyeline(project, off, nxt, marks=("`looks_at`",)) == []
