@@ -37,7 +37,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Optional, Sequence
 
-from cutan.characters.checks import _rig_document, _turns_of
+from an.ir.validate import rig_document
+from cutan.characters.checks import _turns_of
 from cutan.characters.schema import DIRECTIONAL_VIEWS
 from cutan.characters.play import art_facing, entity_faces, facing_at
 from cutan.characters.schema import DFLT_VIEW, CharacterDescriptor
@@ -189,7 +190,7 @@ def check_eyeline(
     lines = [list(dialogue_layout(shot)) for shot in shots]
 
     def rest_view_of(entity: Any) -> str:
-        doc = _rig_document(entity, ctx.stores)
+        doc = rig_document(entity, ctx.stores)
         try:
             return (
                 CharacterDescriptor.model_validate(doc).rest_view if doc else DFLT_VIEW
@@ -198,7 +199,7 @@ def check_eyeline(
             return DFLT_VIEW
 
     def faces_of(entity: Any) -> Any:
-        doc = _rig_document(entity, ctx.stores)
+        doc = rig_document(entity, ctx.stores)
         try:
             desc = CharacterDescriptor.model_validate(doc) if doc else None
             return entity_faces(entity, desc)  # overrides.faces wins (cutan#227)

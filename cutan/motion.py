@@ -19,7 +19,7 @@ the genre's presets into it.
 
 >>> sorted(RIG_PRESETS), set(RIG_PRESETS) <= set(PRESETS)
 (['nod', 'point', 'speech_pulse', 'trip', 'turn', 'waddle', 'walk'], True)
->>> [(f.action.target, round(f.action.to_value, 2)) for f in _tweens(nod("charlie", count=1))]
+>>> [(f.action.target, round(f.action.to_value, 2)) for f in tweens_of(nod("charlie", count=1))]
 [('charlie/head', 0.18), ('charlie/head', 0.0)]
 """
 
@@ -41,13 +41,13 @@ from an.motion import (
     PRESET_VERSIONS as CORE_PRESET_VERSIONS,
     PRESETS as CORE_PRESETS,
     Rest,
-    _alternating,
-    _positive,
-    _rest,
-    _settled,
-    _side_sign,
-    _through,
-    _tweens,
+    alternating,
+    require_positive,
+    rest_value,
+    settled,
+    side_sign,
+    through,
+    tweens_of,
     stage_poses,
 )
 
@@ -213,22 +213,22 @@ def nod(
     In a front-facing 2D cut-out a nod reads as a small head rotation about
     its pivot; ``rest`` is the HEAD's rest, not the entity's.
 
-    >>> [(f.action.target, round(f.action.to_value, 2)) for f in _tweens(nod("charlie", count=1))]
+    >>> [(f.action.target, round(f.action.to_value, 2)) for f in tweens_of(nod("charlie", count=1))]
     [('charlie/head', 0.18), ('charlie/head', 0.0)]
     """
     if count < 1:
         raise ValueError(f"nod needs a count of at least 1, got {count}")
-    _positive(duration=duration)
+    require_positive(duration=duration)
     path = f"{target}/{part}" if part else target
-    r0 = _rest(rest, "rotation")
+    r0 = rest_value(rest, "rotation")
     values = [r0] + [r0 + angle, r0] * count
     n = len(values) - 1
-    return _through(
+    return through(
         path,
         "rotation",
         values,
         durations=[duration / n] * n,
-        easings=_alternating(n, DFLT_OUT_EASING, DFLT_IN_EASING),
+        easings=alternating(n, DFLT_OUT_EASING, DFLT_IN_EASING),
     )
 
 
@@ -247,14 +247,14 @@ def point(
     rig, ``"maya/arm_r"`` on a descriptor rig (and there, since that arm hangs
     on the viewer's left, pass a positive ``angle`` to point outward).
 
-    >>> [(f.start, f.action.to_value) for f in _tweens(point("charlie/right_arm", hold=0.5))]
+    >>> [(f.start, f.action.to_value) for f in tweens_of(point("charlie/right_arm", hold=0.5))]
     [(0.0, -1.3), (0.75, 0.0)]
     """
-    _positive(raise_duration=raise_duration)
+    require_positive(raise_duration=raise_duration)
     if hold < 0:
         raise ValueError(f"hold must not be negative, got {hold!r}")
-    r0 = _rest(rest, "rotation")
-    return _settled(
+    r0 = rest_value(rest, "rotation")
+    return settled(
         target,
         "rotation",
         r0,
@@ -295,7 +295,7 @@ def waddle(
     carries the body sideways over the whole walk — the one ``x`` move here,
     so it is the one that needs ``rest`` in a multi-character shot.
 
-    >>> w = _tweens(waddle("charlie", steps=2, travel=100))
+    >>> w = tweens_of(waddle("charlie", steps=2, travel=100))
     >>> sorted({f.action.property for f in w})
     ['rotation', 'x', 'y']
     >>> max(f.end for f in w)
@@ -303,8 +303,8 @@ def waddle(
     """
     if steps < 1:
         raise ValueError(f"waddle needs at least one step, got {steps}")
-    _positive(step_duration=step_duration)
-    r0, y0 = _rest(rest, "rotation"), _rest(rest, "y")
+    require_positive(step_duration=step_duration)
+    r0, y0 = rest_value(rest, "rotation"), rest_value(rest, "y")
     half = step_duration / 2
     rock = [r0]
     bob = [y0]
@@ -312,15 +312,15 @@ def waddle(
         rock += [r0 + (angle if i % 2 == 0 else -angle), r0]
         bob += [y0 - lift, y0]
     n = 2 * steps
-    easings = _alternating(n, DFLT_OUT_EASING, DFLT_IN_EASING)
+    easings = alternating(n, DFLT_OUT_EASING, DFLT_IN_EASING)
     moves = [
-        _through(target, "rotation", rock, durations=[half] * n, easings=easings),
-        _through(target, "y", bob, durations=[half] * n, easings=easings),
+        through(target, "rotation", rock, durations=[half] * n, easings=easings),
+        through(target, "y", bob, durations=[half] * n, easings=easings),
     ]
     if travel:
-        x0 = _rest(rest, "x")
+        x0 = rest_value(rest, "x")
         moves.append(
-            _settled(
+            settled(
                 target,
                 "x",
                 x0 + travel,
@@ -502,21 +502,21 @@ def walk(
     then ``walk``.
 
     >>> w = walk("bob", distance=160, steps=2, step_s=0.5)
-    >>> sorted({(f.action.target, f.action.property) for f in _tweens(w)})
+    >>> sorted({(f.action.target, f.action.property) for f in tweens_of(w)})
     [('bob', 'x'), ('bob', 'y'), ('bob/arm_l', 'rotation'), ('bob/arm_r', 'rotation'), ('bob/leg_l', 'y'), ('bob/leg_r', 'y')]
-    >>> round(max(f.end for f in flatten(w)), 6), {f.action.to_value for f in _tweens(w) if f.action.property == "x"}
+    >>> round(max(f.end for f in flatten(w)), 6), {f.action.to_value for f in tweens_of(w) if f.action.property == "x"}
     (1.0, {160.0})
-    >>> sorted({f.action.property for f in _tweens(walk("bob", distance=80, view="side"))
+    >>> sorted({f.action.property for f in tweens_of(walk("bob", distance=80, view="side"))
     ...         if f.action.target == "bob/leg_l"})
     ['rotation']
-    >>> sorted({(f.action.target, f.action.property) for f in _tweens(walk("blob", steps=2, legs=(), arms=()))})
+    >>> sorted({(f.action.target, f.action.property) for f in tweens_of(walk("blob", steps=2, legs=(), arms=()))})
     [('blob', 'y')]
-    >>> sorted({(f.action.target, f.action.property) for f in _tweens(walk("al", steps=2, gait="hem"))
+    >>> sorted({(f.action.target, f.action.property) for f in tweens_of(walk("al", steps=2, gait="hem"))
     ...         if f.action.target in ("al", "al/leg_l")})
     [('al', 'rotation'), ('al', 'y'), ('al/leg_l', 'rotation')]
-    >>> [round(f.action.to_value, 1) for f in _tweens(walk("k", steps=2, gait="hop", legs=(), arms=()))]
+    >>> [round(f.action.to_value, 1) for f in tweens_of(walk("k", steps=2, gait="hop", legs=(), arms=()))]
     [-18.0, 0.0, -18.0, 0.0, 0.0]
-    >>> {f.action.to_value for f in _tweens(walk("k", distance=160, rest={"scale_y": 2.0}, legs=()))
+    >>> {f.action.to_value for f in tweens_of(walk("k", distance=160, rest={"scale_y": 2.0}, legs=()))
     ...  if f.action.property == "x"}
     {160.0}
     >>> round(duration_of(walk("k", distance=160, scale=2.0, legs=())), 6), round(duration_of(walk("k", distance=160, legs=())), 6)
@@ -527,7 +527,7 @@ def walk(
     if to_x is not None and distance is not None:
         raise ValueError("give to_x (absolute) or distance (relative), not both")
     if direction is not None:
-        sign = _side_sign(direction)
+        sign = side_sign(direction)
         if distance is None:
             raise ValueError("direction goes with distance (to_x is already a place)")
         distance = sign * abs(distance)
@@ -541,7 +541,7 @@ def walk(
         leg_pair = None  # this gait moves no leg
     given_scale = scale is not None
     if scale is None:
-        scale = abs(_rest(rest, "scale_y"))
+        scale = abs(rest_value(rest, "scale_y"))
     if not (math.isfinite(scale) and scale > 0):
         raise ValueError(
             f"the figure's drawn scale is {scale!r}"
@@ -549,7 +549,7 @@ def walk(
             + ": a walk needs a finite, positive scale (its stage scale)"
         )
     if step_length is not None:
-        _positive(step_length=step_length)
+        require_positive(step_length=step_length)
     p = gait_params(
         gait,
         scale=abs(scale),
@@ -565,7 +565,7 @@ def walk(
         lean=lean,
     )
     step_s = p["step_s"]
-    _positive(step_s=step_s)
+    require_positive(step_s=step_s)
     if step_s <= 4 * WALK_LANDING_S:
         raise ValueError(
             f"step_s must be longer than {4 * WALK_LANDING_S}s, got {step_s!r}"
@@ -578,11 +578,11 @@ def walk(
         )
     if steps < 1:
         raise ValueError(f"walk needs at least one step, got {steps}")
-    x0, y0 = _rest(rest, "x"), _rest(rest, "y")
+    x0, y0 = rest_value(rest, "x"), rest_value(rest, "y")
     x1 = to_x if to_x is not None else x0 + (distance or 0.0)
     half = step_s / 2
     n = 2 * steps
-    up_down = _alternating(n, DFLT_OUT_EASING, DFLT_IN_EASING)
+    up_down = alternating(n, DFLT_OUT_EASING, DFLT_IN_EASING)
     moves: list[Action] = []
 
     def limb(name: str) -> str:
@@ -663,7 +663,7 @@ def walk(
                 "y",
                 values,
                 [half / 2] * 4,
-                _alternating(4, DFLT_OUT_EASING, DFLT_IN_EASING),
+                alternating(4, DFLT_OUT_EASING, DFLT_IN_EASING),
             )
         values = [y0]
         for _ in range(steps):
@@ -717,15 +717,15 @@ def walk(
         # viewer's left on every rig — lifts on the even steps. The body's
         # rotation is applied AFTER its mirror, the legs move WITH it, so a
         # figure facing left (rest `scale_x` < 0) leans the other way (cutan#20).
-        r0 = _rest(rest, "rotation")
-        facing = -1.0 if _rest(rest, "scale_x") < 0 else 1.0
+        r0 = rest_value(rest, "rotation")
+        facing = -1.0 if rest_value(rest, "scale_x") < 0 else 1.0
         rock_values = [r0] + [
             v for i in range(steps) for v in (r0 + facing * amount * (-1) ** i, r0)
         ]
         return unsettled(target, "rotation", rock_values, [half] * n, up_down)
 
     def body_lean(amount: float) -> Action:
-        r0 = _rest(rest, "rotation")
+        r0 = rest_value(rest, "rotation")
         tilt = r0 + (amount if x1 > x0 else -amount)
         ramp = min(step_s, steps * step_s / 4)
         hold = steps * step_s - 2 * ramp
@@ -758,10 +758,10 @@ def walk(
                 amount = p["hem_tilt"] if hem else p["stride"]
                 if amount:
                     moves.append(
-                        swing(limb(name), _rest(pose, "rotation"), amount, phase)
+                        swing(limb(name), rest_value(pose, "rotation"), amount, phase)
                     )
             elif p["lift"]:
-                moves.append(step_lift(limb(name), _rest(pose, "y"), p["lift"], phase))
+                moves.append(step_lift(limb(name), rest_value(pose, "y"), p["lift"], phase))
     # The body's sway.
     if (hem or gait in ("rock", "waddle")) and p["rock"]:
         moves.append(body_rock(p["rock"]))
@@ -773,7 +773,7 @@ def walk(
             moves.append(
                 swing(
                     limb(name),
-                    _rest(part_rest(name), "rotation"),
+                    rest_value(part_rest(name), "rotation"),
                     p["arm_swing"],
                     phase,
                 )
@@ -853,14 +853,14 @@ def turn(
     ...  for f in flatten(turn("stu", to="side", direction="left", faces="left"))]
     [(0.0, 'scale_x', 0.0), (0.15, 'view', 'side'), (0.15, 'scale_x', 1.0), (0.3, 'scale_x', 1.0)]
     """
-    _positive(duration=duration)
+    require_positive(duration=duration)
     if not isinstance(to, str) or not to:
         raise ValueError(
             f"to must name a view (a key of the {view_set!r} set), got {to!r}"
         )
     from cutan.characters.play import art_facing
 
-    rest_sx = _rest(rest, "scale_x")
+    rest_sx = rest_value(rest, "scale_x")
     s0 = abs(rest_sx)
     art_before = art_facing(faces, {view_set: from_view} if from_view else None)
     art_after = art_facing(faces, {view_set: to})
@@ -896,7 +896,7 @@ def turn(
         ),
         parallel(
             set_(target, view_set, to),
-            _settled(
+            settled(
                 target,
                 "scale_x",
                 after,
@@ -932,7 +932,7 @@ def face_toward(
     >>> from an.ir.schema import AssetRef  # doctest: +SKIP
     >>> two = Shot(id="s", entities=[  # doctest: +SKIP
     ...     AssetRef(kind="character", id=n, store="characters", ref=n) for n in ("a", "b")])
-    >>> [f.action.to_value for f in _tweens(face_toward(two, "b", "a"))]  # doctest: +SKIP
+    >>> [f.action.to_value for f in tweens_of(face_toward(two, "b", "a"))]  # doctest: +SKIP
     [0.0, -1.0]
     """
     poses = stage_poses(shot, mall=mall)
@@ -974,14 +974,14 @@ def speech_pulse(
     tween rather than a settling ``set``, so played once per syllable (as the
     speech aspect does) each pulse rides whatever the head is doing.
 
-    >>> [(round(f.start, 2), f.action.to_value) for f in _tweens(speech_pulse("al", beats=(0.0, 0.3)))]
+    >>> [(round(f.start, 2), f.action.to_value) for f in tweens_of(speech_pulse("al", beats=(0.0, 0.3)))]
     [(0.0, 1.06), (0.06, 1.0), (0.3, 1.06), (0.36, 1.0), (0.46, 1.0)]
     """
-    _positive(attack=attack, release=release)
+    require_positive(attack=attack, release=release)
     if not beats:
         raise ValueError("speech_pulse needs at least one beat")
     path = f"{target}/{part}" if part else target
-    s0 = _rest(rest, "scale_y")
+    s0 = rest_value(rest, "scale_y")
     peak = s0 * (1.0 + strength)
     moves: list[Action] = []
     t = 0.0
@@ -1066,7 +1066,7 @@ def _trip_direction(toward: str | None, rest: Rest | None) -> float:
     way the figure faces (the sign of its rest ``scale_x``: art drawn facing right,
     mirrored to face left, as a walk reads it, cutan#20)."""
     if toward is None:
-        return 1.0 if _rest(rest, "scale_x") >= 0 else -1.0
+        return 1.0 if rest_value(rest, "scale_x") >= 0 else -1.0
     if toward not in ("left", "right"):
         raise ValueError(f"toward must be 'left' or 'right', got {toward!r}")
     return 1.0 if toward == "right" else -1.0
@@ -1154,15 +1154,15 @@ def trip(
     (``()``: none), else the rig's (:data:`WALK_ARM_NAMES`, found in ``parts``).
 
     >>> t = trip("stu", toe=20.0)
-    >>> ends = {(f.action.target, f.action.property): round(f.action.to_value, 3) for f in _tweens(t)}
+    >>> ends = {(f.action.target, f.action.property): round(f.action.to_value, 3) for f in tweens_of(t)}
     >>> ends[("stu", "rotation")], ends[("stu", "x")], ends[("stu", "y")]  # upright again
     (0.0, 0.0, 0.0)
-    >>> fall = {f.action.property: f.action.to_value for f in _tweens(trip("stu", recover=False, toe=20.0))
+    >>> fall = {f.action.property: f.action.to_value for f in tweens_of(trip("stu", recover=False, toe=20.0))
     ...         if f.action.target == "stu"}
     >>> round(fall["rotation"], 4), round(fall["x"], 3), round(fall["y"], 3)  # face down, toe in place
     (1.5708, 20.0, -20.0)
     """
-    _positive(pitch_s=pitch_s, recover_s=recover_s, fall_s=fall_s)
+    require_positive(pitch_s=pitch_s, recover_s=recover_s, fall_s=fall_s)
     if hold_s < 0:
         raise ValueError(f"hold_s must not be negative, got {hold_s!r}")
     if not 0 < pitch < math.pi / 2:
@@ -1173,7 +1173,7 @@ def trip(
         raise ValueError(f"toe must not be negative (it is a distance), got {toe!r}")
     d = _trip_direction(toward, rest)
     toe_px = float(toe) if toe is not None else DFLT_TRIP_TOE * float(scale or 1.0)
-    x0, y0, r0 = _rest(rest, "x"), _rest(rest, "y"), _rest(rest, "rotation")
+    x0, y0, r0 = rest_value(rest, "x"), rest_value(rest, "y"), rest_value(rest, "rotation")
     # the toe, on the floor: (d * toe, ground) in the figure's upright frame,
     # turned with its rest rotation
     gx, gy = d * toe_px, float(ground or 0.0)
@@ -1224,10 +1224,10 @@ def trip(
     pair = _limb_pair(arms, WALK_ARM_NAMES, parts)
     if pair and arm_lift:
         # Forward in the figure's own frame: the fall's side, mirrored with it.
-        local = d * (1.0 if _rest(rest, "scale_x") >= 0 else -1.0)
+        local = d * (1.0 if rest_value(rest, "scale_x") >= 0 else -1.0)
         reach = -local * arm_lift
         for arm in pair:
-            a0 = _rest((parts or {}).get(arm), "rotation")
+            a0 = rest_value((parts or {}).get(arm), "rotation")
             if recover:  # out with the pitch, held, back with the recovery
                 segments = [
                     (a0 + reach, pitch_s),
