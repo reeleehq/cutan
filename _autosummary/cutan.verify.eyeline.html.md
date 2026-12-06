@@ -14,6 +14,9 @@ carries ([`cutan.characters.play.facing_at()`](cutan.characters.play.html.md#cut
   is on, whoever speaks. `looks_at` is the constraint’s declaration; the check
   compares the facing with the target’s `at`. The pupils’ offset and a look at
   something off screen (matched by the target’s side in the NEXT shot) are not judged.
+  A `looks_at` naming no entity of ANY shot of the scene is reported as a likely
+  typo ([`unknown_look_findings()`](#cutan.verify.eyeline.unknown_look_findings), an#882): off screen is fine, off the scene
+  is not a place.
 * **Across a cut** ([`cut_findings()`](#cutan.verify.eyeline.cut_findings)): a shot/reverse-shot pair keeps the line
   (the 180-degree rule). `A` speaks alone in one shot, `B` answers alone in the
   next; `A` should face one way and `B` the other. Both facing the same way
@@ -55,6 +58,7 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 | [`cut_findings`](#cutan.verify.eyeline.cut_findings)(before, after)                        | A shot/reverse-shot pair whose speakers face the same way (the line is jumped).                                                                                                                                                           |
 | [`look_findings`](#cutan.verify.eyeline.look_findings)(present)                             | A character facing away from the entity it declares it looks at.                                                                                                                                                                          |
 | [`shot_findings`](#cutan.verify.eyeline.shot_findings)(present)                             | A speaker facing away from the one other character in the shot.                                                                                                                                                                           |
+| [`unknown_look_findings`](#cutan.verify.eyeline.unknown_look_findings)(declared, known)             | A `looks_at` that names no entity anywhere in the scene (an#882): a mistyped id, since a look at something off screen still names an entity some shot shows.                                                                              |
 
 ### Classes
 
@@ -134,6 +138,23 @@ A speaker facing away from the one other character in the shot.
 
 Judged only with exactly one other character, both placed, at different `x`
 and a known direction: with more people the addressee is not knowable here.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]
+
+### cutan.verify.eyeline.unknown_look_findings(declared, known)
+
+A `looks_at` that names no entity anywhere in the scene (an#882): a mistyped
+id, since a look at something off screen still names an entity some shot shows.
+`declared` is `(looker, target)` pairs; `known` every entity id of the scene.
+The nearest known id, if one is close, is offered.
+
+```pycon
+>>> [f.entity for f in unknown_look_findings([("ana", "bne")], {"ana", "ben"})]
+['ana']
+>>> unknown_look_findings([("ana", "ben")], {"ana", "ben"})
+[]
+```
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]

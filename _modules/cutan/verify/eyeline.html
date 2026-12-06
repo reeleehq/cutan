@@ -200,316 +200,358 @@
 </span><span id="line-12"><span class="sd">  is on, whoever speaks. ``looks_at`` is the constraint's declaration; the check</span>
 </span><span id="line-13"><span class="sd">  compares the facing with the target's ``at``. The pupils' offset and a look at</span>
 </span><span id="line-14"><span class="sd">  something off screen (matched by the target's side in the NEXT shot) are not judged.</span>
-</span><span id="line-15"><span class="sd">* **Across a cut** (:func:`cut_findings`): a shot/reverse-shot pair keeps the line</span>
-</span><span id="line-16"><span class="sd">  (the 180-degree rule). ``A`` speaks alone in one shot, ``B`` answers alone in the</span>
-</span><span id="line-17"><span class="sd">  next; ``A`` should face one way and ``B`` the other. Both facing the same way</span>
-</span><span id="line-18"><span class="sd">  makes the cut jump the line, and the pair read as one looking past the other.</span>
-</span><span id="line-19">
-</span><span id="line-20"><span class="sd">The rules are pure functions over small records (:class:`Presence`), so they are</span>
-</span><span id="line-21"><span class="sd">tested without a store or a scene; :func:`check_eyeline` is the adapter from a</span>
-</span><span id="line-22"><span class="sd">scene's resolved timelines, and ``cutout.eyeline`` registers it on the genre.</span>
-</span><span id="line-23">
-</span><span id="line-24"><span class="sd">Only a view that SHOWS a direction is judged (:data:`DIRECTIONAL_VIEWS`: the profile</span>
-</span><span id="line-25"><span class="sd">and the three-quarter). A ``front`` character looks at the camera, and mirroring it</span>
-</span><span id="line-26"><span class="sd">is invisible as an eyeline (gaze, not facing, directs it); a ``back`` one looks away</span>
-</span><span id="line-27"><span class="sd">from it. Lines are judged at their start AND end, and warned only when the speaker</span>
-</span><span id="line-28"><span class="sd">faces wrongly at both: a turn toward the listener during the line is the author's fix.</span>
-</span><span id="line-29">
-</span><span id="line-30"><span class="sd">&gt;&gt;&gt; a = Presence("ana", direction="right", x=-1.0, speaks=True)</span>
-</span><span id="line-31"><span class="sd">&gt;&gt;&gt; b = Presence("ben", direction="left", x=1.0)</span>
-</span><span id="line-32"><span class="sd">&gt;&gt;&gt; shot_findings([a, b])</span>
-</span><span id="line-33"><span class="sd">[]</span>
-</span><span id="line-34"><span class="sd">&gt;&gt;&gt; [f.entity for f in shot_findings([Presence("ana", "left", -1.0, True), b])]</span>
-</span><span id="line-35"><span class="sd">['ana']</span>
-</span><span id="line-36"><span class="sd">&gt;&gt;&gt; cut_findings([a], [Presence("ben", "right", 0.0, True)])[0].entity</span>
-</span><span id="line-37"><span class="sd">'ben'</span>
-</span><span id="line-38"><span class="sd">&gt;&gt;&gt; [f.entity for f in look_findings([Presence("ana", "left", -1.0, looks_at="ben"), b])]</span>
-</span><span id="line-39"><span class="sd">['ana']</span>
-</span><span id="line-40"><span class="sd">"""</span>
-</span><span id="line-41">
-</span><span id="line-42"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-</span><span id="line-43">
-</span><span id="line-44"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-</span><span id="line-45"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
+</span><span id="line-15"><span class="sd">  A ``looks_at`` naming no entity of ANY shot of the scene is reported as a likely</span>
+</span><span id="line-16"><span class="sd">  typo (:func:`unknown_look_findings`, an#882): off screen is fine, off the scene</span>
+</span><span id="line-17"><span class="sd">  is not a place.</span>
+</span><span id="line-18"><span class="sd">* **Across a cut** (:func:`cut_findings`): a shot/reverse-shot pair keeps the line</span>
+</span><span id="line-19"><span class="sd">  (the 180-degree rule). ``A`` speaks alone in one shot, ``B`` answers alone in the</span>
+</span><span id="line-20"><span class="sd">  next; ``A`` should face one way and ``B`` the other. Both facing the same way</span>
+</span><span id="line-21"><span class="sd">  makes the cut jump the line, and the pair read as one looking past the other.</span>
+</span><span id="line-22">
+</span><span id="line-23"><span class="sd">The rules are pure functions over small records (:class:`Presence`), so they are</span>
+</span><span id="line-24"><span class="sd">tested without a store or a scene; :func:`check_eyeline` is the adapter from a</span>
+</span><span id="line-25"><span class="sd">scene's resolved timelines, and ``cutout.eyeline`` registers it on the genre.</span>
+</span><span id="line-26">
+</span><span id="line-27"><span class="sd">Only a view that SHOWS a direction is judged (:data:`DIRECTIONAL_VIEWS`: the profile</span>
+</span><span id="line-28"><span class="sd">and the three-quarter). A ``front`` character looks at the camera, and mirroring it</span>
+</span><span id="line-29"><span class="sd">is invisible as an eyeline (gaze, not facing, directs it); a ``back`` one looks away</span>
+</span><span id="line-30"><span class="sd">from it. Lines are judged at their start AND end, and warned only when the speaker</span>
+</span><span id="line-31"><span class="sd">faces wrongly at both: a turn toward the listener during the line is the author's fix.</span>
+</span><span id="line-32">
+</span><span id="line-33"><span class="sd">&gt;&gt;&gt; a = Presence("ana", direction="right", x=-1.0, speaks=True)</span>
+</span><span id="line-34"><span class="sd">&gt;&gt;&gt; b = Presence("ben", direction="left", x=1.0)</span>
+</span><span id="line-35"><span class="sd">&gt;&gt;&gt; shot_findings([a, b])</span>
+</span><span id="line-36"><span class="sd">[]</span>
+</span><span id="line-37"><span class="sd">&gt;&gt;&gt; [f.entity for f in shot_findings([Presence("ana", "left", -1.0, True), b])]</span>
+</span><span id="line-38"><span class="sd">['ana']</span>
+</span><span id="line-39"><span class="sd">&gt;&gt;&gt; cut_findings([a], [Presence("ben", "right", 0.0, True)])[0].entity</span>
+</span><span id="line-40"><span class="sd">'ben'</span>
+</span><span id="line-41"><span class="sd">&gt;&gt;&gt; [f.entity for f in look_findings([Presence("ana", "left", -1.0, looks_at="ben"), b])]</span>
+</span><span id="line-42"><span class="sd">['ana']</span>
+</span><span id="line-43"><span class="sd">"""</span>
+</span><span id="line-44">
+</span><span id="line-45"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 </span><span id="line-46">
-</span><span id="line-47"><span class="kn">from</span><span class="w"> </span><span class="nn">an.ir.validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">rig_document</span>
-</span><span id="line-48"><span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">_turns_of</span>
-</span><span id="line-49"><span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">DIRECTIONAL_VIEWS</span>
-</span><span id="line-50"><span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.play</span><span class="w"> </span><span class="kn">import</span> <span class="n">art_facing</span><span class="p">,</span> <span class="n">entity_faces</span><span class="p">,</span> <span class="n">facing_at</span>
-</span><span id="line-51"><span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_VIEW</span><span class="p">,</span> <span class="n">CharacterDescriptor</span>
-</span><span id="line-52">
-</span><span id="line-53"><span class="c1">#: The ``overrides`` key that declares who a character looks at (catalogue C5).</span>
-</span><span id="line-54"><span class="n">LOOKS_AT_KEY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"looks_at"</span>
-</span><span id="line-55"><span class="c1">#: What a character faces when nothing set it: the rig's rest (``scale_x`` &gt; 0; the</span>
-</span><span id="line-56"><span class="c1">#: factory draws its profile facing the viewer's right).</span>
-</span><span id="line-57"><span class="n">REST_DIRECTION</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"right"</span>
-</span><span id="line-58"><span class="c1">#: The views that show a direction on screen; any other view is not judged.</span>
-</span><span id="line-59"><span class="n">_OPPOSITE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"left"</span><span class="p">:</span> <span class="s2">"right"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">:</span> <span class="s2">"left"</span><span class="p">}</span>
-</span><span id="line-60">
-</span><span id="line-61">
+</span><span id="line-47"><span class="kn">import</span><span class="w"> </span><span class="nn">difflib</span>
+</span><span id="line-48"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="line-49"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Collection</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
+</span><span id="line-50">
+</span><span id="line-51"><span class="kn">from</span><span class="w"> </span><span class="nn">an.ir.validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">rig_document</span>
+</span><span id="line-52"><span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">_turns_of</span>
+</span><span id="line-53"><span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">DIRECTIONAL_VIEWS</span>
+</span><span id="line-54"><span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.play</span><span class="w"> </span><span class="kn">import</span> <span class="n">art_facing</span><span class="p">,</span> <span class="n">entity_faces</span><span class="p">,</span> <span class="n">facing_at</span>
+</span><span id="line-55"><span class="kn">from</span><span class="w"> </span><span class="nn">cutan.characters.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_VIEW</span><span class="p">,</span> <span class="n">CharacterDescriptor</span>
+</span><span id="line-56">
+</span><span id="line-57"><span class="c1">#: The ``overrides`` key that declares who a character looks at (catalogue C5).</span>
+</span><span id="line-58"><span class="n">LOOKS_AT_KEY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"looks_at"</span>
+</span><span id="line-59"><span class="c1">#: What a character faces when nothing set it: the rig's rest (``scale_x`` &gt; 0; the</span>
+</span><span id="line-60"><span class="c1">#: factory draws its profile facing the viewer's right).</span>
+</span><span id="line-61"><span class="n">REST_DIRECTION</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"right"</span>
+</span><span id="line-62"><span class="c1">#: The views that show a direction on screen; any other view is not judged.</span>
+</span><span id="line-63"><span class="n">_OPPOSITE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"left"</span><span class="p">:</span> <span class="s2">"right"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">:</span> <span class="s2">"left"</span><span class="p">}</span>
+</span><span id="line-64">
+</span><span id="line-65">
 <div class="viewcode-block" id="Presence">
 <a class="viewcode-back" href="../../../_autosummary/cutan.verify.eyeline.html#cutan.verify.eyeline.Presence">[docs]</a>
-</span><span id="line-62"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-63"><span class="k">class</span><span class="w"> </span><span class="nc">Presence</span><span class="p">:</span>
-</span><span id="line-64"><span class="w">    </span><span class="sd">"""A character on screen at one instant of a shot.</span>
-</span><span id="line-65">
-</span><span id="line-66"><span class="sd">    ``direction`` is ``"left"``/``"right"``, or ``None`` when it is not judged (a</span>
-</span><span id="line-67"><span class="sd">    view that shows no direction); ``x`` its horizontal screen position, or</span>
-</span><span id="line-68"><span class="sd">    ``None`` when the shot does not place it; ``speaks`` whether it is the shot's</span>
-</span><span id="line-69"><span class="sd">    speaker in the exchange.</span>
-</span><span id="line-70"><span class="sd">    """</span>
-</span><span id="line-71">
-</span><span id="line-72">    <span class="n">entity</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="line-73">    <span class="n">direction</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span id="line-74">    <span class="n">x</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span id="line-75">    <span class="n">speaks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="line-76">    <span class="c1">#: Who it declares it looks at (``overrides.looks_at``), if anyone.</span>
-</span><span id="line-77">    <span class="n">looks_at</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+</span><span id="line-66"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-67"><span class="k">class</span><span class="w"> </span><span class="nc">Presence</span><span class="p">:</span>
+</span><span id="line-68"><span class="w">    </span><span class="sd">"""A character on screen at one instant of a shot.</span>
+</span><span id="line-69">
+</span><span id="line-70"><span class="sd">    ``direction`` is ``"left"``/``"right"``, or ``None`` when it is not judged (a</span>
+</span><span id="line-71"><span class="sd">    view that shows no direction); ``x`` its horizontal screen position, or</span>
+</span><span id="line-72"><span class="sd">    ``None`` when the shot does not place it; ``speaks`` whether it is the shot's</span>
+</span><span id="line-73"><span class="sd">    speaker in the exchange.</span>
+</span><span id="line-74"><span class="sd">    """</span>
+</span><span id="line-75">
+</span><span id="line-76">    <span class="n">entity</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="line-77">    <span class="n">direction</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="line-78">    <span class="n">x</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="line-79">    <span class="n">speaks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="line-80">    <span class="c1">#: Who it declares it looks at (``overrides.looks_at``), if anyone.</span>
+</span><span id="line-81">    <span class="n">looks_at</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
 
-</span><span id="line-78">
-</span><span id="line-79">
+</span><span id="line-82">
+</span><span id="line-83">
 <div class="viewcode-block" id="EyelineFinding">
 <a class="viewcode-back" href="../../../_autosummary/cutan.verify.eyeline.html#cutan.verify.eyeline.EyelineFinding">[docs]</a>
-</span><span id="line-80"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-81"><span class="k">class</span><span class="w"> </span><span class="nc">EyelineFinding</span><span class="p">:</span>
-</span><span id="line-82"><span class="w">    </span><span class="sd">"""One thing to warn about: which entity, and what is wrong with its facing."""</span>
-</span><span id="line-83">
-</span><span id="line-84">    <span class="n">entity</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="line-85">    <span class="n">message</span><span class="p">:</span> <span class="nb">str</span></div>
-
-</span><span id="line-86">
+</span><span id="line-84"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-85"><span class="k">class</span><span class="w"> </span><span class="nc">EyelineFinding</span><span class="p">:</span>
+</span><span id="line-86"><span class="w">    </span><span class="sd">"""One thing to warn about: which entity, and what is wrong with its facing."""</span>
 </span><span id="line-87">
+</span><span id="line-88">    <span class="n">entity</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="line-89">    <span class="n">message</span><span class="p">:</span> <span class="nb">str</span></div>
+
+</span><span id="line-90">
+</span><span id="line-91">
 <div class="viewcode-block" id="shot_findings">
 <a class="viewcode-back" href="../../../_autosummary/cutan.verify.eyeline.html#cutan.verify.eyeline.shot_findings">[docs]</a>
-</span><span id="line-88"><span class="k">def</span><span class="w"> </span><span class="nf">shot_findings</span><span class="p">(</span><span class="n">present</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Presence</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">EyelineFinding</span><span class="p">]:</span>
-</span><span id="line-89"><span class="w">    </span><span class="sd">"""A speaker facing away from the one other character in the shot.</span>
-</span><span id="line-90">
-</span><span id="line-91"><span class="sd">    Judged only with exactly one other character, both placed, at different ``x``</span>
-</span><span id="line-92"><span class="sd">    and a known direction: with more people the addressee is not knowable here.</span>
-</span><span id="line-93"><span class="sd">    """</span>
-</span><span id="line-94">    <span class="n">speakers</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">present</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">speaks</span><span class="p">]</span>
-</span><span id="line-95">    <span class="n">others</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">present</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">speaks</span><span class="p">]</span>
-</span><span id="line-96">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">speakers</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-</span><span id="line-97">        <span class="k">return</span> <span class="p">[]</span>
-</span><span id="line-98">    <span class="n">speaker</span><span class="p">,</span> <span class="n">other</span> <span class="o">=</span> <span class="n">speakers</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">others</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="line-99">    <span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="n">speaker</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">other</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">speaker</span><span class="o">.</span><span class="n">direction</span><span class="p">)</span> <span class="ow">or</span> <span class="n">speaker</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">x</span><span class="p">:</span>
-</span><span id="line-100">        <span class="k">return</span> <span class="p">[]</span>
-</span><span id="line-101">    <span class="n">toward</span> <span class="o">=</span> <span class="s2">"right"</span> <span class="k">if</span> <span class="n">other</span><span class="o">.</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">speaker</span><span class="o">.</span><span class="n">x</span> <span class="k">else</span> <span class="s2">"left"</span>
-</span><span id="line-102">    <span class="k">if</span> <span class="n">speaker</span><span class="o">.</span><span class="n">direction</span> <span class="o">==</span> <span class="n">toward</span><span class="p">:</span>
-</span><span id="line-103">        <span class="k">return</span> <span class="p">[]</span>
-</span><span id="line-104">    <span class="k">return</span> <span class="p">[</span>
-</span><span id="line-105">        <span class="n">EyelineFinding</span><span class="p">(</span>
-</span><span id="line-106">            <span class="n">speaker</span><span class="o">.</span><span class="n">entity</span><span class="p">,</span>
-</span><span id="line-107">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">speaker</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> speaks to </span><span class="si">{</span><span class="n">other</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2">, who stands to its "</span>
-</span><span id="line-108">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">toward</span><span class="si">}</span><span class="s2">, but faces </span><span class="si">{</span><span class="n">speaker</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2">: a negative `scale_x` turns "</span>
-</span><span id="line-109">            <span class="s2">"it, or `at` puts the two the other way round."</span><span class="p">,</span>
-</span><span id="line-110">        <span class="p">)</span>
-</span><span id="line-111">    <span class="p">]</span></div>
+</span><span id="line-92"><span class="k">def</span><span class="w"> </span><span class="nf">shot_findings</span><span class="p">(</span><span class="n">present</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Presence</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">EyelineFinding</span><span class="p">]:</span>
+</span><span id="line-93"><span class="w">    </span><span class="sd">"""A speaker facing away from the one other character in the shot.</span>
+</span><span id="line-94">
+</span><span id="line-95"><span class="sd">    Judged only with exactly one other character, both placed, at different ``x``</span>
+</span><span id="line-96"><span class="sd">    and a known direction: with more people the addressee is not knowable here.</span>
+</span><span id="line-97"><span class="sd">    """</span>
+</span><span id="line-98">    <span class="n">speakers</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">present</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">speaks</span><span class="p">]</span>
+</span><span id="line-99">    <span class="n">others</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">present</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">speaks</span><span class="p">]</span>
+</span><span id="line-100">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">speakers</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="line-101">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-102">    <span class="n">speaker</span><span class="p">,</span> <span class="n">other</span> <span class="o">=</span> <span class="n">speakers</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">others</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="line-103">    <span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="n">speaker</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">other</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">speaker</span><span class="o">.</span><span class="n">direction</span><span class="p">)</span> <span class="ow">or</span> <span class="n">speaker</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">x</span><span class="p">:</span>
+</span><span id="line-104">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-105">    <span class="n">toward</span> <span class="o">=</span> <span class="s2">"right"</span> <span class="k">if</span> <span class="n">other</span><span class="o">.</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">speaker</span><span class="o">.</span><span class="n">x</span> <span class="k">else</span> <span class="s2">"left"</span>
+</span><span id="line-106">    <span class="k">if</span> <span class="n">speaker</span><span class="o">.</span><span class="n">direction</span> <span class="o">==</span> <span class="n">toward</span><span class="p">:</span>
+</span><span id="line-107">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-108">    <span class="k">return</span> <span class="p">[</span>
+</span><span id="line-109">        <span class="n">EyelineFinding</span><span class="p">(</span>
+</span><span id="line-110">            <span class="n">speaker</span><span class="o">.</span><span class="n">entity</span><span class="p">,</span>
+</span><span id="line-111">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">speaker</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> speaks to </span><span class="si">{</span><span class="n">other</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2">, who stands to its "</span>
+</span><span id="line-112">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">toward</span><span class="si">}</span><span class="s2">, but faces </span><span class="si">{</span><span class="n">speaker</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2">: a negative `scale_x` turns "</span>
+</span><span id="line-113">            <span class="s2">"it, or `at` puts the two the other way round."</span><span class="p">,</span>
+</span><span id="line-114">        <span class="p">)</span>
+</span><span id="line-115">    <span class="p">]</span></div>
 
-</span><span id="line-112">
-</span><span id="line-113">
+</span><span id="line-116">
+</span><span id="line-117">
 <div class="viewcode-block" id="look_findings">
 <a class="viewcode-back" href="../../../_autosummary/cutan.verify.eyeline.html#cutan.verify.eyeline.look_findings">[docs]</a>
-</span><span id="line-114"><span class="k">def</span><span class="w"> </span><span class="nf">look_findings</span><span class="p">(</span><span class="n">present</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Presence</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">EyelineFinding</span><span class="p">]:</span>
-</span><span id="line-115"><span class="w">    </span><span class="sd">"""A character facing away from the entity it declares it looks at.</span>
-</span><span id="line-116">
-</span><span id="line-117"><span class="sd">    Judged only when the target is in the shot, both are placed at different ``x``</span>
-</span><span id="line-118"><span class="sd">    and the looker's direction is known (a front or back view shows none).</span>
-</span><span id="line-119"><span class="sd">    """</span>
-</span><span id="line-120">    <span class="n">by_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="o">.</span><span class="n">entity</span><span class="p">:</span> <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">present</span><span class="p">}</span>
-</span><span id="line-121">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-122">    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">present</span><span class="p">:</span>
-</span><span id="line-123">        <span class="n">target</span> <span class="o">=</span> <span class="n">by_id</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">looks_at</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">looks_at</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span id="line-124">        <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">target</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">direction</span><span class="p">)</span> <span class="ow">or</span> <span class="n">p</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="n">target</span><span class="o">.</span><span class="n">x</span><span class="p">:</span>
-</span><span id="line-125">            <span class="k">continue</span>
-</span><span id="line-126">        <span class="n">toward</span> <span class="o">=</span> <span class="s2">"right"</span> <span class="k">if</span> <span class="n">target</span><span class="o">.</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">p</span><span class="o">.</span><span class="n">x</span> <span class="k">else</span> <span class="s2">"left"</span>
-</span><span id="line-127">        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">direction</span> <span class="o">!=</span> <span class="n">toward</span><span class="p">:</span>
-</span><span id="line-128">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span id="line-129">                <span class="n">EyelineFinding</span><span class="p">(</span>
-</span><span id="line-130">                    <span class="n">p</span><span class="o">.</span><span class="n">entity</span><span class="p">,</span>
-</span><span id="line-131">                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> looks at </span><span class="si">{</span><span class="n">target</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> (`looks_at`), who "</span>
-</span><span id="line-132">                    <span class="sa">f</span><span class="s2">"stands to its </span><span class="si">{</span><span class="n">toward</span><span class="si">}</span><span class="s2">, but faces </span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2">: a negative "</span>
-</span><span id="line-133">                    <span class="s2">"`scale_x` (flip its sign) turns it, or `at` puts the two the other way round."</span><span class="p">,</span>
-</span><span id="line-134">                <span class="p">)</span>
-</span><span id="line-135">            <span class="p">)</span>
-</span><span id="line-136">    <span class="k">return</span> <span class="n">out</span></div>
+</span><span id="line-118"><span class="k">def</span><span class="w"> </span><span class="nf">look_findings</span><span class="p">(</span><span class="n">present</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Presence</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">EyelineFinding</span><span class="p">]:</span>
+</span><span id="line-119"><span class="w">    </span><span class="sd">"""A character facing away from the entity it declares it looks at.</span>
+</span><span id="line-120">
+</span><span id="line-121"><span class="sd">    Judged only when the target is in the shot, both are placed at different ``x``</span>
+</span><span id="line-122"><span class="sd">    and the looker's direction is known (a front or back view shows none).</span>
+</span><span id="line-123"><span class="sd">    """</span>
+</span><span id="line-124">    <span class="n">by_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="o">.</span><span class="n">entity</span><span class="p">:</span> <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">present</span><span class="p">}</span>
+</span><span id="line-125">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-126">    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">present</span><span class="p">:</span>
+</span><span id="line-127">        <span class="n">target</span> <span class="o">=</span> <span class="n">by_id</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">looks_at</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">looks_at</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span id="line-128">        <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">target</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">direction</span><span class="p">)</span> <span class="ow">or</span> <span class="n">p</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="n">target</span><span class="o">.</span><span class="n">x</span><span class="p">:</span>
+</span><span id="line-129">            <span class="k">continue</span>
+</span><span id="line-130">        <span class="n">toward</span> <span class="o">=</span> <span class="s2">"right"</span> <span class="k">if</span> <span class="n">target</span><span class="o">.</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">p</span><span class="o">.</span><span class="n">x</span> <span class="k">else</span> <span class="s2">"left"</span>
+</span><span id="line-131">        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">direction</span> <span class="o">!=</span> <span class="n">toward</span><span class="p">:</span>
+</span><span id="line-132">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="line-133">                <span class="n">EyelineFinding</span><span class="p">(</span>
+</span><span id="line-134">                    <span class="n">p</span><span class="o">.</span><span class="n">entity</span><span class="p">,</span>
+</span><span id="line-135">                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> looks at </span><span class="si">{</span><span class="n">target</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> (`looks_at`), who "</span>
+</span><span id="line-136">                    <span class="sa">f</span><span class="s2">"stands to its </span><span class="si">{</span><span class="n">toward</span><span class="si">}</span><span class="s2">, but faces </span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2">: a negative "</span>
+</span><span id="line-137">                    <span class="s2">"`scale_x` (flip its sign) turns it, or `at` puts the two the other way round."</span><span class="p">,</span>
+</span><span id="line-138">                <span class="p">)</span>
+</span><span id="line-139">            <span class="p">)</span>
+</span><span id="line-140">    <span class="k">return</span> <span class="n">out</span></div>
 
-</span><span id="line-137">
-</span><span id="line-138">
-</span><span id="line-139"><span class="k">def</span><span class="w"> </span><span class="nf">_declared_look</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="line-140"><span class="w">    </span><span class="sd">"""The entity id ``overrides.looks_at`` names; anything but a string is no declaration."""</span>
-</span><span id="line-141">    <span class="n">value</span> <span class="o">=</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="s2">"overrides"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">LOOKS_AT_KEY</span><span class="p">)</span>
-</span><span id="line-142">    <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span id="line-143">
-</span><span id="line-144">
+</span><span id="line-141">
+</span><span id="line-142">
+<div class="viewcode-block" id="unknown_look_findings">
+<a class="viewcode-back" href="../../../_autosummary/cutan.verify.eyeline.html#cutan.verify.eyeline.unknown_look_findings">[docs]</a>
+</span><span id="line-143"><span class="k">def</span><span class="w"> </span><span class="nf">unknown_look_findings</span><span class="p">(</span>
+</span><span id="line-144">    <span class="n">declared</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span> <span class="n">known</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</span><span id="line-145"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">EyelineFinding</span><span class="p">]:</span>
+</span><span id="line-146"><span class="w">    </span><span class="sd">"""A ``looks_at`` that names no entity anywhere in the scene (an#882): a mistyped</span>
+</span><span id="line-147"><span class="sd">    id, since a look at something off screen still names an entity some shot shows.</span>
+</span><span id="line-148"><span class="sd">    ``declared`` is ``(looker, target)`` pairs; ``known`` every entity id of the scene.</span>
+</span><span id="line-149"><span class="sd">    The nearest known id, if one is close, is offered.</span>
+</span><span id="line-150">
+</span><span id="line-151"><span class="sd">    &gt;&gt;&gt; [f.entity for f in unknown_look_findings([("ana", "bne")], {"ana", "ben"})]</span>
+</span><span id="line-152"><span class="sd">    ['ana']</span>
+</span><span id="line-153"><span class="sd">    &gt;&gt;&gt; unknown_look_findings([("ana", "ben")], {"ana", "ben"})</span>
+</span><span id="line-154"><span class="sd">    []</span>
+</span><span id="line-155"><span class="sd">    """</span>
+</span><span id="line-156">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-157">    <span class="k">for</span> <span class="n">looker</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">declared</span><span class="p">:</span>
+</span><span id="line-158">        <span class="k">if</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">known</span><span class="p">:</span>
+</span><span id="line-159">            <span class="k">continue</span>
+</span><span id="line-160">        <span class="n">near</span> <span class="o">=</span> <span class="n">difflib</span><span class="o">.</span><span class="n">get_close_matches</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">known</span><span class="p">),</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="line-161">        <span class="n">hint</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" (did you mean </span><span class="si">{</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">!r}</span><span class="s2">?)"</span> <span class="k">if</span> <span class="n">near</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span id="line-162">        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="line-163">            <span class="n">EyelineFinding</span><span class="p">(</span>
+</span><span id="line-164">                <span class="n">looker</span><span class="p">,</span>
+</span><span id="line-165">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">looker</span><span class="si">!r}</span><span class="s2"> looks at </span><span class="si">{</span><span class="n">target</span><span class="si">!r}</span><span class="s2"> (`looks_at`), but no entity of the "</span>
+</span><span id="line-166">                <span class="sa">f</span><span class="s2">"scene has that id</span><span class="si">{</span><span class="n">hint</span><span class="si">}</span><span class="s2">: the look is not judged."</span><span class="p">,</span>
+</span><span id="line-167">            <span class="p">)</span>
+</span><span id="line-168">        <span class="p">)</span>
+</span><span id="line-169">    <span class="k">return</span> <span class="n">out</span></div>
+
+</span><span id="line-170">
+</span><span id="line-171">
+</span><span id="line-172"><span class="k">def</span><span class="w"> </span><span class="nf">_declared_look</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="line-173"><span class="w">    </span><span class="sd">"""The entity id ``overrides.looks_at`` names; anything but a string is no declaration."""</span>
+</span><span id="line-174">    <span class="n">value</span> <span class="o">=</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="s2">"overrides"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">LOOKS_AT_KEY</span><span class="p">)</span>
+</span><span id="line-175">    <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span id="line-176">
+</span><span id="line-177">
 <div class="viewcode-block" id="cut_findings">
 <a class="viewcode-back" href="../../../_autosummary/cutan.verify.eyeline.html#cutan.verify.eyeline.cut_findings">[docs]</a>
-</span><span id="line-145"><span class="k">def</span><span class="w"> </span><span class="nf">cut_findings</span><span class="p">(</span>
-</span><span id="line-146">    <span class="n">before</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Presence</span><span class="p">],</span> <span class="n">after</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Presence</span><span class="p">]</span>
-</span><span id="line-147"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">EyelineFinding</span><span class="p">]:</span>
-</span><span id="line-148"><span class="w">    </span><span class="sd">"""A shot/reverse-shot pair whose speakers face the same way (the line is jumped).</span>
-</span><span id="line-149">
-</span><span id="line-150"><span class="sd">    Judged only for a true pair: each shot holds exactly one character, and they</span>
-</span><span id="line-151"><span class="sd">    differ. The finding is on the second shot's character, the one to turn.</span>
-</span><span id="line-152"><span class="sd">    """</span>
-</span><span id="line-153">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">before</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">after</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-</span><span id="line-154">        <span class="k">return</span> <span class="p">[]</span>
-</span><span id="line-155">    <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">before</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">after</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="line-156">    <span class="k">if</span> <span class="n">first</span><span class="o">.</span><span class="n">entity</span> <span class="o">==</span> <span class="n">second</span><span class="o">.</span><span class="n">entity</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">direction</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">direction</span><span class="p">):</span>
-</span><span id="line-157">        <span class="k">return</span> <span class="p">[]</span>
-</span><span id="line-158">    <span class="k">if</span> <span class="n">second</span><span class="o">.</span><span class="n">direction</span> <span class="o">!=</span> <span class="n">first</span><span class="o">.</span><span class="n">direction</span><span class="p">:</span>
-</span><span id="line-159">        <span class="k">return</span> <span class="p">[]</span>
-</span><span id="line-160">    <span class="k">return</span> <span class="p">[</span>
-</span><span id="line-161">        <span class="n">EyelineFinding</span><span class="p">(</span>
-</span><span id="line-162">            <span class="n">second</span><span class="o">.</span><span class="n">entity</span><span class="p">,</span>
-</span><span id="line-163">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">first</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> faces </span><span class="si">{</span><span class="n">first</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">second</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> "</span>
-</span><span id="line-164">            <span class="sa">f</span><span class="s2">"answers facing </span><span class="si">{</span><span class="n">second</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2"> across the cut: the pair does not "</span>
-</span><span id="line-165">            <span class="sa">f</span><span class="s2">"look at each other (the 180-degree rule). Turn </span><span class="si">{</span><span class="n">second</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> to "</span>
-</span><span id="line-166">            <span class="sa">f</span><span class="s2">"face </span><span class="si">{</span><span class="n">_OPPOSITE</span><span class="p">[</span><span class="n">second</span><span class="o">.</span><span class="n">direction</span><span class="p">]</span><span class="si">}</span><span class="s2"> (a negative `scale_x` set at 0)."</span><span class="p">,</span>
-</span><span id="line-167">        <span class="p">)</span>
-</span><span id="line-168">    <span class="p">]</span></div>
+</span><span id="line-178"><span class="k">def</span><span class="w"> </span><span class="nf">cut_findings</span><span class="p">(</span>
+</span><span id="line-179">    <span class="n">before</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Presence</span><span class="p">],</span> <span class="n">after</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Presence</span><span class="p">]</span>
+</span><span id="line-180"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">EyelineFinding</span><span class="p">]:</span>
+</span><span id="line-181"><span class="w">    </span><span class="sd">"""A shot/reverse-shot pair whose speakers face the same way (the line is jumped).</span>
+</span><span id="line-182">
+</span><span id="line-183"><span class="sd">    Judged only for a true pair: each shot holds exactly one character, and they</span>
+</span><span id="line-184"><span class="sd">    differ. The finding is on the second shot's character, the one to turn.</span>
+</span><span id="line-185"><span class="sd">    """</span>
+</span><span id="line-186">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">before</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">after</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="line-187">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-188">    <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">before</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">after</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="line-189">    <span class="k">if</span> <span class="n">first</span><span class="o">.</span><span class="n">entity</span> <span class="o">==</span> <span class="n">second</span><span class="o">.</span><span class="n">entity</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">direction</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">direction</span><span class="p">):</span>
+</span><span id="line-190">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-191">    <span class="k">if</span> <span class="n">second</span><span class="o">.</span><span class="n">direction</span> <span class="o">!=</span> <span class="n">first</span><span class="o">.</span><span class="n">direction</span><span class="p">:</span>
+</span><span id="line-192">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-193">    <span class="k">return</span> <span class="p">[</span>
+</span><span id="line-194">        <span class="n">EyelineFinding</span><span class="p">(</span>
+</span><span id="line-195">            <span class="n">second</span><span class="o">.</span><span class="n">entity</span><span class="p">,</span>
+</span><span id="line-196">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">first</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> faces </span><span class="si">{</span><span class="n">first</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">second</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> "</span>
+</span><span id="line-197">            <span class="sa">f</span><span class="s2">"answers facing </span><span class="si">{</span><span class="n">second</span><span class="o">.</span><span class="n">direction</span><span class="si">}</span><span class="s2"> across the cut: the pair does not "</span>
+</span><span id="line-198">            <span class="sa">f</span><span class="s2">"look at each other (the 180-degree rule). Turn </span><span class="si">{</span><span class="n">second</span><span class="o">.</span><span class="n">entity</span><span class="si">!r}</span><span class="s2"> to "</span>
+</span><span id="line-199">            <span class="sa">f</span><span class="s2">"face </span><span class="si">{</span><span class="n">_OPPOSITE</span><span class="p">[</span><span class="n">second</span><span class="o">.</span><span class="n">direction</span><span class="p">]</span><span class="si">}</span><span class="s2"> (a negative `scale_x` set at 0)."</span><span class="p">,</span>
+</span><span id="line-200">        <span class="p">)</span>
+</span><span id="line-201">    <span class="p">]</span></div>
 
-</span><span id="line-169">
-</span><span id="line-170">
-</span><span id="line-171"><span class="k">def</span><span class="w"> </span><span class="nf">_presence</span><span class="p">(</span>
-</span><span id="line-172">    <span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span id="line-173">    <span class="n">events</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span id="line-174">    <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-</span><span id="line-175">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-176">    <span class="n">speaker</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-177">    <span class="n">rest_view</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-178">    <span class="n">directional_views</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-</span><span id="line-179">    <span class="n">rest_direction</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-180">    <span class="n">faces</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-181"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Presence</span><span class="p">:</span>
-</span><span id="line-182"><span class="w">    </span><span class="sd">"""``entity`` of a shot as the rules see it at ``t``. ``faces`` is its art's</span>
-</span><span id="line-183"><span class="sd">    ``metadata.faces`` declaration (an#818): art drawn facing left looks left</span>
-</span><span id="line-184"><span class="sd">    when unmirrored, so the direction is read through it."""</span>
-</span><span id="line-185">    <span class="n">facing</span> <span class="o">=</span> <span class="n">facing_at</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">faces</span><span class="o">=</span><span class="n">faces</span><span class="p">)</span>
-</span><span id="line-186">    <span class="n">view</span> <span class="o">=</span> <span class="n">facing</span><span class="o">.</span><span class="n">view</span> <span class="ow">or</span> <span class="n">rest_view</span>
-</span><span id="line-187">    <span class="k">if</span> <span class="n">faces</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">rest_direction</span> <span class="o">==</span> <span class="n">REST_DIRECTION</span><span class="p">:</span>
-</span><span id="line-188">        <span class="n">rest_direction</span> <span class="o">=</span> <span class="n">art_facing</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="p">{</span><span class="s2">"view"</span><span class="p">:</span> <span class="n">view</span><span class="p">})</span>
-</span><span id="line-189">    <span class="n">at</span> <span class="o">=</span> <span class="n">entity</span><span class="o">.</span><span class="n">stage</span><span class="o">.</span><span class="n">at</span> <span class="k">if</span> <span class="n">entity</span><span class="o">.</span><span class="n">stage</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span id="line-190">    <span class="k">return</span> <span class="n">Presence</span><span class="p">(</span>
-</span><span id="line-191">        <span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-</span><span id="line-192">        <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="n">facing</span><span class="o">.</span><span class="n">direction</span> <span class="ow">or</span> <span class="n">rest_direction</span><span class="p">)</span>
-</span><span id="line-193">        <span class="k">if</span> <span class="n">view</span> <span class="ow">in</span> <span class="n">directional_views</span>
-</span><span id="line-194">        <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-195">        <span class="n">x</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">at</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">at</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-196">        <span class="n">speaks</span><span class="o">=</span><span class="n">entity</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">speaker</span><span class="p">,</span>
-</span><span id="line-197">        <span class="n">looks_at</span><span class="o">=</span><span class="n">_declared_look</span><span class="p">(</span><span class="n">entity</span><span class="p">),</span>
-</span><span id="line-198">    <span class="p">)</span>
-</span><span id="line-199">
-</span><span id="line-200">
-</span><span id="line-201"><span class="k">def</span><span class="w"> </span><span class="nf">_share_a_place</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="line-202"><span class="w">    </span><span class="sd">"""Whether two shots show the same set: a non-character entity (an environment,</span>
-</span><span id="line-203"><span class="sd">    a prop) with the same ``ref`` in both. Two single-character shots in different</span>
-</span><span id="line-204"><span class="sd">    places are two scenes, not a shot and its reverse."""</span>
-</span><span id="line-205">
-</span><span id="line-206">    <span class="k">def</span><span class="w"> </span><span class="nf">places</span><span class="p">(</span><span class="n">shot</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
-</span><span id="line-207">        <span class="k">return</span> <span class="p">{(</span><span class="n">e</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">ref</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">shot</span><span class="o">.</span><span class="n">entities</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="s2">"character"</span><span class="p">}</span>
-</span><span id="line-208">
-</span><span id="line-209">    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">places</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">places</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
-</span><span id="line-210">
-</span><span id="line-211">
+</span><span id="line-202">
+</span><span id="line-203">
+</span><span id="line-204"><span class="k">def</span><span class="w"> </span><span class="nf">_presence</span><span class="p">(</span>
+</span><span id="line-205">    <span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span id="line-206">    <span class="n">events</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span id="line-207">    <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="line-208">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-209">    <span class="n">speaker</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-210">    <span class="n">rest_view</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-211">    <span class="n">directional_views</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+</span><span id="line-212">    <span class="n">rest_direction</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-213">    <span class="n">faces</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-214"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Presence</span><span class="p">:</span>
+</span><span id="line-215"><span class="w">    </span><span class="sd">"""``entity`` of a shot as the rules see it at ``t``. ``faces`` is its art's</span>
+</span><span id="line-216"><span class="sd">    ``metadata.faces`` declaration (an#818): art drawn facing left looks left</span>
+</span><span id="line-217"><span class="sd">    when unmirrored, so the direction is read through it."""</span>
+</span><span id="line-218">    <span class="n">facing</span> <span class="o">=</span> <span class="n">facing_at</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">faces</span><span class="o">=</span><span class="n">faces</span><span class="p">)</span>
+</span><span id="line-219">    <span class="n">view</span> <span class="o">=</span> <span class="n">facing</span><span class="o">.</span><span class="n">view</span> <span class="ow">or</span> <span class="n">rest_view</span>
+</span><span id="line-220">    <span class="k">if</span> <span class="n">faces</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">rest_direction</span> <span class="o">==</span> <span class="n">REST_DIRECTION</span><span class="p">:</span>
+</span><span id="line-221">        <span class="n">rest_direction</span> <span class="o">=</span> <span class="n">art_facing</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="p">{</span><span class="s2">"view"</span><span class="p">:</span> <span class="n">view</span><span class="p">})</span>
+</span><span id="line-222">    <span class="n">at</span> <span class="o">=</span> <span class="n">entity</span><span class="o">.</span><span class="n">stage</span><span class="o">.</span><span class="n">at</span> <span class="k">if</span> <span class="n">entity</span><span class="o">.</span><span class="n">stage</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span id="line-223">    <span class="k">return</span> <span class="n">Presence</span><span class="p">(</span>
+</span><span id="line-224">        <span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+</span><span id="line-225">        <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="n">facing</span><span class="o">.</span><span class="n">direction</span> <span class="ow">or</span> <span class="n">rest_direction</span><span class="p">)</span>
+</span><span id="line-226">        <span class="k">if</span> <span class="n">view</span> <span class="ow">in</span> <span class="n">directional_views</span>
+</span><span id="line-227">        <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-228">        <span class="n">x</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">at</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">at</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-229">        <span class="n">speaks</span><span class="o">=</span><span class="n">entity</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">speaker</span><span class="p">,</span>
+</span><span id="line-230">        <span class="n">looks_at</span><span class="o">=</span><span class="n">_declared_look</span><span class="p">(</span><span class="n">entity</span><span class="p">),</span>
+</span><span id="line-231">    <span class="p">)</span>
+</span><span id="line-232">
+</span><span id="line-233">
+</span><span id="line-234"><span class="k">def</span><span class="w"> </span><span class="nf">_share_a_place</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="line-235"><span class="w">    </span><span class="sd">"""Whether two shots show the same set: a non-character entity (an environment,</span>
+</span><span id="line-236"><span class="sd">    a prop) with the same ``ref`` in both. Two single-character shots in different</span>
+</span><span id="line-237"><span class="sd">    places are two scenes, not a shot and its reverse."""</span>
+</span><span id="line-238">
+</span><span id="line-239">    <span class="k">def</span><span class="w"> </span><span class="nf">places</span><span class="p">(</span><span class="n">shot</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+</span><span id="line-240">        <span class="k">return</span> <span class="p">{(</span><span class="n">e</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">ref</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">shot</span><span class="o">.</span><span class="n">entities</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="s2">"character"</span><span class="p">}</span>
+</span><span id="line-241">
+</span><span id="line-242">    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">places</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">places</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+</span><span id="line-243">
+</span><span id="line-244">
 <div class="viewcode-block" id="check_eyeline">
 <a class="viewcode-back" href="../../../_autosummary/cutan.verify.eyeline.html#cutan.verify.eyeline.check_eyeline">[docs]</a>
-</span><span id="line-212"><span class="k">def</span><span class="w"> </span><span class="nf">check_eyeline</span><span class="p">(</span>
-</span><span id="line-213">    <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span id="line-214">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-215">    <span class="n">directional_views</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">DIRECTIONAL_VIEWS</span><span class="p">,</span>
-</span><span id="line-216">    <span class="n">rest_direction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">REST_DIRECTION</span><span class="p">,</span>
-</span><span id="line-217">    <span class="n">share_a_place</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">_share_a_place</span><span class="p">,</span>
-</span><span id="line-218"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-219"><span class="w">    </span><span class="sd">"""The cut-out genre's eyeline warnings: a speaker facing away from the one</span>
-</span><span id="line-220"><span class="sd">    character it speaks to, a character facing away from the entity its</span>
-</span><span id="line-221"><span class="sd">    ``overrides.looks_at`` names, and a shot/reverse-shot pair whose speakers face</span>
-</span><span id="line-222"><span class="sd">    the same way. Needs the characters store, like the other turn checks (without it</span>
-</span><span id="line-223"><span class="sd">    the check did not run). Keyword-only parameters are the seams a host</span>
-</span><span id="line-224"><span class="sd">    registers its own check with (``functools.partial``): the views that show a</span>
-</span><span id="line-225"><span class="sd">    direction, what a character faces at rest, and what makes two shots one place.</span>
-</span><span id="line-226"><span class="sd">    """</span>
-</span><span id="line-227">    <span class="kn">from</span><span class="w"> </span><span class="nn">an.ir</span><span class="w"> </span><span class="kn">import</span> <span class="n">dialogue_layout</span>
-</span><span id="line-228">
-</span><span id="line-229">    <span class="n">shots</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">shots</span>
-</span><span id="line-230">    <span class="n">resolved</span> <span class="o">=</span> <span class="p">[</span><span class="n">_turns_of</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">shot</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">shot</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">shots</span><span class="p">)]</span>
-</span><span id="line-231">    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">r</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resolved</span><span class="p">):</span>
-</span><span id="line-232">        <span class="k">return</span>
-</span><span id="line-233">    <span class="n">chars</span> <span class="o">=</span> <span class="p">[[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">shot</span><span class="o">.</span><span class="n">entities</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"character"</span><span class="p">]</span> <span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">]</span>
-</span><span id="line-234">    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">dialogue_layout</span><span class="p">(</span><span class="n">shot</span><span class="p">))</span> <span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">]</span>
-</span><span id="line-235">
-</span><span id="line-236">    <span class="k">def</span><span class="w"> </span><span class="nf">rest_view_of</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-237">        <span class="n">doc</span> <span class="o">=</span> <span class="n">rig_document</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">stores</span><span class="p">)</span>
-</span><span id="line-238">        <span class="k">try</span><span class="p">:</span>
-</span><span id="line-239">            <span class="k">return</span> <span class="p">(</span>
-</span><span id="line-240">                <span class="n">CharacterDescriptor</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span><span class="o">.</span><span class="n">rest_view</span> <span class="k">if</span> <span class="n">doc</span> <span class="k">else</span> <span class="n">DFLT_VIEW</span>
-</span><span id="line-241">            <span class="p">)</span>
-</span><span id="line-242">        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - a malformed descriptor is the play check's to report</span>
-</span><span id="line-243">            <span class="k">return</span> <span class="n">DFLT_VIEW</span>
-</span><span id="line-244">
-</span><span id="line-245">    <span class="k">def</span><span class="w"> </span><span class="nf">faces_of</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span id="line-246">        <span class="n">doc</span> <span class="o">=</span> <span class="n">rig_document</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">stores</span><span class="p">)</span>
-</span><span id="line-247">        <span class="k">try</span><span class="p">:</span>
-</span><span id="line-248">            <span class="n">desc</span> <span class="o">=</span> <span class="n">CharacterDescriptor</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span> <span class="k">if</span> <span class="n">doc</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span id="line-249">            <span class="k">return</span> <span class="n">entity_faces</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">desc</span><span class="p">)</span>  <span class="c1"># overrides.faces wins (cutan#227)</span>
-</span><span id="line-250">        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - a malformed descriptor is the play check's to report</span>
-</span><span id="line-251">            <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-252">
-</span><span id="line-253">    <span class="k">def</span><span class="w"> </span><span class="nf">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">speaker</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Presence</span><span class="p">]:</span>
-</span><span id="line-254">        <span class="k">return</span> <span class="p">[</span>
-</span><span id="line-255">            <span class="n">_presence</span><span class="p">(</span>
-</span><span id="line-256">                <span class="n">e</span><span class="p">,</span>
-</span><span id="line-257">                <span class="n">resolved</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">events</span><span class="p">,</span>
-</span><span id="line-258">                <span class="n">t</span><span class="p">,</span>
-</span><span id="line-259">                <span class="n">speaker</span><span class="o">=</span><span class="n">speaker</span><span class="p">,</span>
-</span><span id="line-260">                <span class="n">rest_view</span><span class="o">=</span><span class="n">rest_view_of</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>
-</span><span id="line-261">                <span class="n">directional_views</span><span class="o">=</span><span class="n">directional_views</span><span class="p">,</span>
-</span><span id="line-262">                <span class="n">rest_direction</span><span class="o">=</span><span class="n">rest_direction</span><span class="p">,</span>
-</span><span id="line-263">                <span class="n">faces</span><span class="o">=</span><span class="n">faces_of</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>
-</span><span id="line-264">            <span class="p">)</span>
-</span><span id="line-265">            <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">chars</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-</span><span id="line-266">        <span class="p">]</span>
-</span><span id="line-267">
-</span><span id="line-268">    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">)):</span>
-</span><span id="line-269">        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">_estimated</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
-</span><span id="line-270">            <span class="n">at_start</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-271">                <span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">shot_findings</span><span class="p">(</span><span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">speaker</span><span class="p">))</span>
-</span><span id="line-272">            <span class="p">}</span>
-</span><span id="line-273">            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">shot_findings</span><span class="p">(</span><span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">speaker</span><span class="p">)):</span>
-</span><span id="line-274">                <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="ow">in</span> <span class="n">at_start</span><span class="p">:</span>  <span class="c1"># wrong all through the line</span>
-</span><span id="line-275">                    <span class="n">ctx</span><span class="o">.</span><span class="n">report</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"warning"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"timeline/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">/dialogue/</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
-</span><span id="line-276">    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">)):</span>
-</span><span id="line-277">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">_declared_look</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">chars</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
-</span><span id="line-278">            <span class="k">continue</span>
-</span><span id="line-279">        <span class="n">duration</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">duration</span><span class="p">)</span>
-</span><span id="line-280">        <span class="n">at_start</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">look_findings</span><span class="p">(</span><span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">""</span><span class="p">))}</span>
-</span><span id="line-281">        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">look_findings</span><span class="p">(</span><span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="s2">""</span><span class="p">)):</span>
-</span><span id="line-282">            <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="ow">in</span> <span class="n">at_start</span><span class="p">:</span>  <span class="c1"># wrong all through the shot</span>
-</span><span id="line-283">                <span class="n">ctx</span><span class="o">.</span><span class="n">report</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"warning"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"timeline/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">/entities"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
-</span><span id="line-284">    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">)):</span>
-</span><span id="line-285">        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="ow">and</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">share_a_place</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">shots</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
-</span><span id="line-286">            <span class="k">continue</span>
-</span><span id="line-287">        <span class="n">_</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">last_start</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-</span><span id="line-288">        <span class="n">_</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">first_start</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="line-289">        <span class="n">before</span> <span class="o">=</span> <span class="n">present_at</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">last_start</span><span class="p">,</span> <span class="n">last</span><span class="o">.</span><span class="n">speaker</span><span class="p">)</span>
-</span><span id="line-290">        <span class="n">after</span> <span class="o">=</span> <span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">first_start</span><span class="p">,</span> <span class="n">first</span><span class="o">.</span><span class="n">speaker</span><span class="p">)</span>
-</span><span id="line-291">        <span class="k">if</span> <span class="n">before</span> <span class="ow">and</span> <span class="n">after</span> <span class="ow">and</span> <span class="n">before</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">speaks</span> <span class="ow">and</span> <span class="n">after</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">speaks</span><span class="p">:</span>
-</span><span id="line-292">            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">cut_findings</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">):</span>
-</span><span id="line-293">                <span class="n">ctx</span><span class="o">.</span><span class="n">report</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"warning"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"timeline/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">/entities"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">message</span><span class="p">)</span></div>
+</span><span id="line-245"><span class="k">def</span><span class="w"> </span><span class="nf">check_eyeline</span><span class="p">(</span>
+</span><span id="line-246">    <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span id="line-247">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-248">    <span class="n">directional_views</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">DIRECTIONAL_VIEWS</span><span class="p">,</span>
+</span><span id="line-249">    <span class="n">rest_direction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">REST_DIRECTION</span><span class="p">,</span>
+</span><span id="line-250">    <span class="n">share_a_place</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">_share_a_place</span><span class="p">,</span>
+</span><span id="line-251"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-252"><span class="w">    </span><span class="sd">"""The cut-out genre's eyeline warnings: a speaker facing away from the one</span>
+</span><span id="line-253"><span class="sd">    character it speaks to, a character facing away from the entity its</span>
+</span><span id="line-254"><span class="sd">    ``overrides.looks_at`` names, and a shot/reverse-shot pair whose speakers face</span>
+</span><span id="line-255"><span class="sd">    the same way. Needs the characters store, like the other turn checks (without it</span>
+</span><span id="line-256"><span class="sd">    the check did not run). Keyword-only parameters are the seams a host</span>
+</span><span id="line-257"><span class="sd">    registers its own check with (``functools.partial``): the views that show a</span>
+</span><span id="line-258"><span class="sd">    direction, what a character faces at rest, and what makes two shots one place.</span>
+</span><span id="line-259"><span class="sd">    """</span>
+</span><span id="line-260">    <span class="kn">from</span><span class="w"> </span><span class="nn">an.ir</span><span class="w"> </span><span class="kn">import</span> <span class="n">dialogue_layout</span>
+</span><span id="line-261">
+</span><span id="line-262">    <span class="n">shots</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">shots</span>
+</span><span id="line-263">    <span class="n">resolved</span> <span class="o">=</span> <span class="p">[</span><span class="n">_turns_of</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">shot</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">shot</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">shots</span><span class="p">)]</span>
+</span><span id="line-264">    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">r</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resolved</span><span class="p">):</span>
+</span><span id="line-265">        <span class="k">return</span>
+</span><span id="line-266">    <span class="n">chars</span> <span class="o">=</span> <span class="p">[[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">shot</span><span class="o">.</span><span class="n">entities</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"character"</span><span class="p">]</span> <span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">]</span>
+</span><span id="line-267">    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">dialogue_layout</span><span class="p">(</span><span class="n">shot</span><span class="p">))</span> <span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">]</span>
+</span><span id="line-268">
+</span><span id="line-269">    <span class="k">def</span><span class="w"> </span><span class="nf">rest_view_of</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-270">        <span class="n">doc</span> <span class="o">=</span> <span class="n">rig_document</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">stores</span><span class="p">)</span>
+</span><span id="line-271">        <span class="k">try</span><span class="p">:</span>
+</span><span id="line-272">            <span class="k">return</span> <span class="p">(</span>
+</span><span id="line-273">                <span class="n">CharacterDescriptor</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span><span class="o">.</span><span class="n">rest_view</span> <span class="k">if</span> <span class="n">doc</span> <span class="k">else</span> <span class="n">DFLT_VIEW</span>
+</span><span id="line-274">            <span class="p">)</span>
+</span><span id="line-275">        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - a malformed descriptor is the play check's to report</span>
+</span><span id="line-276">            <span class="k">return</span> <span class="n">DFLT_VIEW</span>
+</span><span id="line-277">
+</span><span id="line-278">    <span class="k">def</span><span class="w"> </span><span class="nf">faces_of</span><span class="p">(</span><span class="n">entity</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span id="line-279">        <span class="n">doc</span> <span class="o">=</span> <span class="n">rig_document</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">stores</span><span class="p">)</span>
+</span><span id="line-280">        <span class="k">try</span><span class="p">:</span>
+</span><span id="line-281">            <span class="n">desc</span> <span class="o">=</span> <span class="n">CharacterDescriptor</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span> <span class="k">if</span> <span class="n">doc</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span id="line-282">            <span class="k">return</span> <span class="n">entity_faces</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">desc</span><span class="p">)</span>  <span class="c1"># overrides.faces wins (cutan#227)</span>
+</span><span id="line-283">        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - a malformed descriptor is the play check's to report</span>
+</span><span id="line-284">            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-285">
+</span><span id="line-286">    <span class="k">def</span><span class="w"> </span><span class="nf">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">speaker</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Presence</span><span class="p">]:</span>
+</span><span id="line-287">        <span class="k">return</span> <span class="p">[</span>
+</span><span id="line-288">            <span class="n">_presence</span><span class="p">(</span>
+</span><span id="line-289">                <span class="n">e</span><span class="p">,</span>
+</span><span id="line-290">                <span class="n">resolved</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">events</span><span class="p">,</span>
+</span><span id="line-291">                <span class="n">t</span><span class="p">,</span>
+</span><span id="line-292">                <span class="n">speaker</span><span class="o">=</span><span class="n">speaker</span><span class="p">,</span>
+</span><span id="line-293">                <span class="n">rest_view</span><span class="o">=</span><span class="n">rest_view_of</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>
+</span><span id="line-294">                <span class="n">directional_views</span><span class="o">=</span><span class="n">directional_views</span><span class="p">,</span>
+</span><span id="line-295">                <span class="n">rest_direction</span><span class="o">=</span><span class="n">rest_direction</span><span class="p">,</span>
+</span><span id="line-296">                <span class="n">faces</span><span class="o">=</span><span class="n">faces_of</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>
+</span><span id="line-297">            <span class="p">)</span>
+</span><span id="line-298">            <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">chars</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+</span><span id="line-299">        <span class="p">]</span>
+</span><span id="line-300">
+</span><span id="line-301">    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">)):</span>
+</span><span id="line-302">        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">_estimated</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+</span><span id="line-303">            <span class="n">at_start</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-304">                <span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">shot_findings</span><span class="p">(</span><span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">speaker</span><span class="p">))</span>
+</span><span id="line-305">            <span class="p">}</span>
+</span><span id="line-306">            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">shot_findings</span><span class="p">(</span><span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">speaker</span><span class="p">)):</span>
+</span><span id="line-307">                <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="ow">in</span> <span class="n">at_start</span><span class="p">:</span>  <span class="c1"># wrong all through the line</span>
+</span><span id="line-308">                    <span class="n">ctx</span><span class="o">.</span><span class="n">report</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"warning"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"timeline/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">/dialogue/</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</span><span id="line-309">    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">)):</span>
+</span><span id="line-310">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">_declared_look</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">chars</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
+</span><span id="line-311">            <span class="k">continue</span>
+</span><span id="line-312">        <span class="n">duration</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">duration</span><span class="p">)</span>
+</span><span id="line-313">        <span class="n">at_start</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">look_findings</span><span class="p">(</span><span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">""</span><span class="p">))}</span>
+</span><span id="line-314">        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">look_findings</span><span class="p">(</span><span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="s2">""</span><span class="p">)):</span>
+</span><span id="line-315">            <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="ow">in</span> <span class="n">at_start</span><span class="p">:</span>  <span class="c1"># wrong all through the shot</span>
+</span><span id="line-316">                <span class="n">ctx</span><span class="o">.</span><span class="n">report</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"warning"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"timeline/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">/entities"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</span><span id="line-317">    <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">e</span><span class="o">.</span><span class="n">id</span> <span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">shots</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">shot</span><span class="o">.</span><span class="n">entities</span><span class="p">}</span>
+</span><span id="line-318">    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">)):</span>
+</span><span id="line-319">        <span class="n">declared</span> <span class="o">=</span> <span class="p">[(</span><span class="n">e</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">_declared_look</span><span class="p">(</span><span class="n">e</span><span class="p">))</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">chars</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">if</span> <span class="n">_declared_look</span><span class="p">(</span><span class="n">e</span><span class="p">)]</span>
+</span><span id="line-320">        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">unknown_look_findings</span><span class="p">(</span><span class="n">declared</span><span class="p">,</span> <span class="n">known</span><span class="p">):</span>
+</span><span id="line-321">            <span class="n">ctx</span><span class="o">.</span><span class="n">report</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"warning"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"timeline/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">/entities"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</span><span id="line-322">    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">)):</span>
+</span><span id="line-323">        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="ow">and</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">share_a_place</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">shots</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
+</span><span id="line-324">            <span class="k">continue</span>
+</span><span id="line-325">        <span class="n">_</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">last_start</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</span><span id="line-326">        <span class="n">_</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">first_start</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="line-327">        <span class="n">before</span> <span class="o">=</span> <span class="n">present_at</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">last_start</span><span class="p">,</span> <span class="n">last</span><span class="o">.</span><span class="n">speaker</span><span class="p">)</span>
+</span><span id="line-328">        <span class="n">after</span> <span class="o">=</span> <span class="n">present_at</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">first_start</span><span class="p">,</span> <span class="n">first</span><span class="o">.</span><span class="n">speaker</span><span class="p">)</span>
+</span><span id="line-329">        <span class="k">if</span> <span class="n">before</span> <span class="ow">and</span> <span class="n">after</span> <span class="ow">and</span> <span class="n">before</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">speaks</span> <span class="ow">and</span> <span class="n">after</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">speaks</span><span class="p">:</span>
+</span><span id="line-330">            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">cut_findings</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">):</span>
+</span><span id="line-331">                <span class="n">ctx</span><span class="o">.</span><span class="n">report</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"warning"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"timeline/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">/entities"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">message</span><span class="p">)</span></div>
 
-</span><span id="line-294">
-</span><span id="line-295">
-</span><span id="line-296"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-297">    <span class="s2">"DIRECTIONAL_VIEWS"</span><span class="p">,</span>
-</span><span id="line-298">    <span class="s2">"check_eyeline"</span><span class="p">,</span>
-</span><span id="line-299">    <span class="s2">"REST_DIRECTION"</span><span class="p">,</span>
-</span><span id="line-300">    <span class="s2">"EyelineFinding"</span><span class="p">,</span>
-</span><span id="line-301">    <span class="s2">"LOOKS_AT_KEY"</span><span class="p">,</span>
-</span><span id="line-302">    <span class="s2">"Presence"</span><span class="p">,</span>
-</span><span id="line-303">    <span class="s2">"cut_findings"</span><span class="p">,</span>
-</span><span id="line-304">    <span class="s2">"look_findings"</span><span class="p">,</span>
-</span><span id="line-305">    <span class="s2">"shot_findings"</span><span class="p">,</span>
-</span><span id="line-306"><span class="p">]</span>
+</span><span id="line-332">
+</span><span id="line-333">
+</span><span id="line-334"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-335">    <span class="s2">"DIRECTIONAL_VIEWS"</span><span class="p">,</span>
+</span><span id="line-336">    <span class="s2">"check_eyeline"</span><span class="p">,</span>
+</span><span id="line-337">    <span class="s2">"REST_DIRECTION"</span><span class="p">,</span>
+</span><span id="line-338">    <span class="s2">"EyelineFinding"</span><span class="p">,</span>
+</span><span id="line-339">    <span class="s2">"LOOKS_AT_KEY"</span><span class="p">,</span>
+</span><span id="line-340">    <span class="s2">"Presence"</span><span class="p">,</span>
+</span><span id="line-341">    <span class="s2">"cut_findings"</span><span class="p">,</span>
+</span><span id="line-342">    <span class="s2">"look_findings"</span><span class="p">,</span>
+</span><span id="line-343">    <span class="s2">"shot_findings"</span><span class="p">,</span>
+</span><span id="line-344">    <span class="s2">"unknown_look_findings"</span><span class="p">,</span>
+</span><span id="line-345"><span class="p">]</span>
 </span></code></pre></div>
     </div></div>
           </main>
@@ -523,7 +565,7 @@
 </footer>
     </div>
     
-    <script src="../../../_static/documentation_options.js?v=c6f45d68"></script>
+    <script src="../../../_static/documentation_options.js?v=2eeefeaa"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -19,6 +19,7 @@ cutan.verify.eyeline
       cut_findings
       look_findings
       shot_findings
+      unknown_look_findings
    
    .. rubric:: Classes
 
