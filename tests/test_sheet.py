@@ -389,15 +389,18 @@ def _pivot_offset(char_dir, base, part):
     return pivot, anchor
 
 
-def _assert_placed(char_dir, base_slot, base, parts, *, unit):
+def _assert_placed(char_dir, base_slot, base, parts, *, unit, linear=None):
+    from cutan.characters.placement import _apply
+
     nodes = _built(char_dir)
     for slot, name in parts:
         pivot, anchor = _pivot_offset(char_dir, base, name)
         pw = Image.open(char_dir / _atts(char_dir)[name].path).size[0]
         scale = pw * unit / _atts(char_dir)[name].width
-        want = tuple(
-            nodes[base_slot][i] + (pivot[i] - anchor[i]) / scale * unit for i in (0, 1)
-        )
+        off = tuple((pivot[i] - anchor[i]) / scale * unit for i in (0, 1))
+        if linear is not None:
+            off = _apply(linear, off)
+        want = tuple(nodes[base_slot][i] + off[i] for i in (0, 1))
         assert nodes[slot] == pytest.approx(want, abs=1e-6), name
 
 
@@ -486,14 +489,17 @@ def test_without_a_unit_the_report_gives_the_pivot_offset(char, torso_sheet):
     )  # the sheet's (55, 30) - (100, 119)
 
 
-def test_a_turned_base_is_reported_not_guessed_and_a_turned_part_is_placed(
+def test_a_turned_base_carries_the_pivot_with_it_and_a_turned_part_is_placed(
     char, torso_sheet
 ):
+    from cutan.characters.placement import rest_anchor
+
     _edit(char, lambda raw: _bone(raw, "torso").update(rotation_deg=10.0))
     report = sheet_to_package(torso_sheet, TORSO, char, source=SOURCE, unit=0.5)
-    (note,) = [w for w in report.warnings if w.startswith("arm_l:")]
-    assert "not placed: 'torso' is drawn turned or scaled at rest" in note
-    assert _atts(char)["arm_l"].x == 0
+    assert not report.warnings  # cutan#145: placed at world + linear @ offset
+    at = rest_anchor(char, "torso")
+    assert at.posed
+    _assert_placed(char, "torso", "torso", ARMS, unit=0.5, linear=at.linear)
 
     _edit(char, lambda raw: _bone(raw, "torso").update(rotation_deg=0.0))
     _edit(char, lambda raw: _bone(raw, "arm_l").update(rotation_deg=25.0))
@@ -676,3 +682,25 @@ def test_a_name_in_two_slots_still_serves_a_plain_part(char, sheet):
     _share_a_name_across_slots(char)  # one file draws both: replacing it is fine
     recipe = [SheetPart("arm_l", (0, 0, 100, 120))]
     sheet_to_package(sheet, recipe, char, source=SOURCE)
+
+
+def test_placing_an_attachment_moves_the_view_keys_that_shared_its_offset(char):
+    """cutan#145: the other view keys of a slot that sat at the placed key's offset move with
+    it, so the part does not jump on a view change; a key somewhere else stays."""
+    from cutan.characters.placement import place_attachment
+
+    def three_keys(raw):
+        slot = raw["skins"]["default"]["slots"]["arm_l"]
+        base = next(iter(slot.values()))
+        slot["arm_l"] = {**base, "x": 2.0, "y": 3.0}
+        slot["arm_l@side"] = {**base, "path": "side.png", "x": 2.0, "y": 3.0}
+        slot["arm_l@back"] = {**base, "path": "back.png", "x": 9.0, "y": 9.0}
+
+    _edit(char, three_keys)
+    place_attachment(char, "arm_l", world=(-100.0, -240.0))
+    raw = json.loads((char / "character.json").read_text())
+    slot = raw["skins"]["default"]["slots"]["arm_l"]
+    assert (slot["arm_l@side"]["x"], slot["arm_l@side"]["y"]) == pytest.approx(
+        (slot["arm_l"]["x"], slot["arm_l"]["y"])
+    )
+    assert (slot["arm_l@back"]["x"], slot["arm_l@back"]["y"]) == (9.0, 9.0)

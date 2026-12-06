@@ -67,7 +67,12 @@ from cutan.carve.core import Box, Carving, ImageLike, carve, carve_head, load_rg
 from cutan.carve.parts import PartSpec, split_parts
 from cutan.carve.provenance import frame_source
 from cutan.characters.descriptor_io import load_descriptor
-from cutan.characters.placement import find_attachment, place_attachment, rest_anchor
+from cutan.characters.placement import (
+    _apply,
+    find_attachment,
+    place_attachment,
+    rest_anchor,
+)
 from cutan.characters.set_part import PartReplacement, part_path, set_part
 
 __all__ = [
@@ -360,15 +365,10 @@ def _place_joint(char_dir: Path, d: _Drawing, unit: float | None) -> list[str]:
     if unit is None:
         return [f"its pivot is {where}; give the recipe a `unit` to place it"]
     at = rest_anchor(char_dir, base)
-    if at.posed:
-        return [
-            f"its pivot is {where}, not placed: {base!r} is drawn turned or scaled "
-            "at rest (its bone's rest pose, or a part it nests under), which moves "
-            "the pivot off that offset"
-        ]
-    place_attachment(
-        char_dir, d.attachment, world=(at.world[0] + dx * unit, at.world[1] + dy * unit)
-    )
+    # a base drawn turned or scaled at rest (its bone's rest pose, or a part it
+    # nests under) carries the pivot with it: world + linear @ offset (cutan#145)
+    ox, oy = _apply(at.linear, (dx * unit, dy * unit))
+    place_attachment(char_dir, d.attachment, world=(at.world[0] + ox, at.world[1] + oy))
     return []
 
 
