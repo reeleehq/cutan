@@ -761,7 +761,9 @@ def walk(
                         swing(limb(name), rest_value(pose, "rotation"), amount, phase)
                     )
             elif p["lift"]:
-                moves.append(step_lift(limb(name), rest_value(pose, "y"), p["lift"], phase))
+                moves.append(
+                    step_lift(limb(name), rest_value(pose, "y"), p["lift"], phase)
+                )
     # The body's sway.
     if (hem or gait in ("rock", "waddle")) and p["rock"]:
         moves.append(body_rock(p["rock"]))
@@ -1173,7 +1175,11 @@ def trip(
         raise ValueError(f"toe must not be negative (it is a distance), got {toe!r}")
     d = _trip_direction(toward, rest)
     toe_px = float(toe) if toe is not None else DFLT_TRIP_TOE * float(scale or 1.0)
-    x0, y0, r0 = rest_value(rest, "x"), rest_value(rest, "y"), rest_value(rest, "rotation")
+    x0, y0, r0 = (
+        rest_value(rest, "x"),
+        rest_value(rest, "y"),
+        rest_value(rest, "rotation"),
+    )
     # the toe, on the floor: (d * toe, ground) in the figure's upright frame,
     # turned with its rest rotation
     gx, gy = d * toe_px, float(ground or 0.0)
