@@ -44,10 +44,10 @@ from an.ir.schema import SceneIR
 from an.ir.validate import (  # noqa: E402
     ValidationContext,
     ValidationReport,
-    _built_node_paths,
-    _rig_document,
+    built_node_paths,
+    rig_document,
     rig_scope,
-    _text_ids,
+    text_block_ids,
 )
 
 
@@ -110,7 +110,7 @@ def _preset_context_of(
         if entity_id not in memo:
             descriptor = profile = None
             if entity.kind == CHARACTER_KIND:
-                doc = _rig_document(entity, stores)
+                doc = rig_document(entity, stores)
                 try:
                     descriptor = (
                         CharacterDescriptor.model_validate(doc) if doc else None
@@ -204,7 +204,7 @@ def _check_play_actions(
         # exactly as the compiler (which reads character descriptors
         # alone) resolves it.
         entity = rigs.get(entity_id)
-        doc = _rig_document(entity, stores) if entity is not None else None
+        doc = rig_document(entity, stores) if entity is not None else None
         is_character = entity is not None and entity.kind == "character"
         return (
             CharacterDescriptor.model_validate(doc)
@@ -256,7 +256,7 @@ def _check_play_actions(
             if not problems and play_source(desc, leaf.animation) == PRESET_SOURCE:
                 if not stage_tried:
                     stage_tried = True
-                    stage_nodes, why = _built_node_paths(shot, stores)
+                    stage_nodes, why = built_node_paths(shot, stores)
                     if why is not None:
                         # Said out loud, never a silent pass: validate could
                         # not see what compile will look the node up in.
@@ -480,7 +480,7 @@ def _turn_resolution(
 
     def descriptor_of(entity_id: str) -> CharacterDescriptor | None:
         entity = rigs.get(entity_id)
-        doc = _rig_document(entity, stores) if entity is not None else None
+        doc = rig_document(entity, stores) if entity is not None else None
         try:
             desc = CharacterDescriptor.model_validate(doc) if doc else None
         except ValidationError:
@@ -562,7 +562,7 @@ def _check_hidden_mouth_while_speaking(
         entity = rigs.get(line.speaker)
         if entity is None or line.start is None:
             continue
-        doc = _rig_document(entity, stores)
+        doc = rig_document(entity, stores)
         try:
             desc = CharacterDescriptor.model_validate(doc) if doc else None
         except ValidationError:
@@ -698,7 +698,7 @@ def check_character_refs(ctx: ValidationContext) -> None:
     store = ctx.stores.get("characters")
     if store is None:
         return  # store not supplied → this check did not run
-    text_ids = _text_ids(ctx)
+    text_ids = text_block_ids(ctx)
     for j, entity in enumerate(ctx.shot.entities):
         if entity.kind != "character" or entity.id in text_ids:
             continue

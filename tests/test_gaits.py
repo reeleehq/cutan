@@ -26,7 +26,7 @@ import pytest
 from an.adapters.cutout.compile import compile_shot
 from an.adapters.cutout.timeline import evaluate_timeline, timeline_from_scene
 from an.ir.compose import duration_of, flatten, parallel, sequence, set_, tween
-from an.motion import _tweens, stage_poses
+from an.motion import tweens_of, stage_poses
 from an.ir.schema import AssetRef, Meta, SceneIR, SetAction, Shot, StagePlacement, TweenAction
 from an.ir.validate import validate_semantic
 from an.stage.compile import CutoutCompileError
@@ -412,7 +412,7 @@ PARTS = {n: {"rotation": 0.0, "y": 0.0} for n in ("leg_l", "leg_r", "arm_l", "ar
 
 def _channel(action, target, prop):
     return sorted(
-        (f for f in _tweens(action) if f.action.target == target and f.action.property == prop),
+        (f for f in tweens_of(action) if f.action.target == target and f.action.property == prop),
         key=lambda f: f.start,
     )
 
@@ -431,7 +431,7 @@ def test_a_one_step_walk_moves_its_limbs(gait, view, legs_moving):
     w = walk("p", gait=gait, steps=1, distance=80, parts=PARTS, view=view)
     moved = {
         f.action.target
-        for f in _tweens(w)
+        for f in tweens_of(w)
         if f.action.target != "p" and f.action.from_value != f.action.to_value
     }
     assert moved == legs_moving | {"p/arm_l", "p/arm_r"}

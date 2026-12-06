@@ -124,7 +124,7 @@ from an.stage.compile import (  # noqa: E402
 )
 from an.stage.rig import (  # noqa: E402  (the public rig builder, an#338)
     RigError,
-    _asset_file,
+    asset_file,
     build_rig_subtree,
     part_probe,
     raster_digest,
@@ -268,7 +268,7 @@ def _recoloured_texture_srcs(
         )
         if not swaps:
             continue
-        path = _asset_file(root, f"{entity.ref or entity.id}/{rel_path}")
+        path = asset_file(root, f"{entity.ref or entity.id}/{rel_path}")
         if path is None or not path.is_file():
             # A missing part is `_record_missing_parts`' business; one leaving the
             # character's folder is never read (cutan#107, `an character validate`).
