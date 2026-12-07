@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-07T08:19:08Z",
+  "built_at": "2026-12-07T09:31:40Z",
   "package": {
     "name": "cutan",
-    "version": "0.0.139",
+    "version": "0.0.140",
     "display_name": "cutan",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "b5924405fbe23154eda6b92fe84b45c4f1aee8af",
-    "short_commit": "b592440",
+    "commit": "5ecf58a5b5529952595ad5a7ae0ea890ae651091",
+    "short_commit": "5ecf58a",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/cutan",
-    "commit_url": "https://github.com/reeleehq/cutan/commit/b5924405fbe23154eda6b92fe84b45c4f1aee8af",
+    "commit_url": "https://github.com/reeleehq/cutan/commit/5ecf58a5b5529952595ad5a7ae0ea890ae651091",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/cutan",
-    "sha": "b5924405fbe23154eda6b92fe84b45c4f1aee8af",
+    "sha": "5ecf58a5b5529952595ad5a7ae0ea890ae651091",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47778019680",
-    "run_url": "https://github.com/reeleehq/cutan/actions/runs/47778019680",
+    "run_id": "47789550502",
+    "run_url": "https://github.com/reeleehq/cutan/actions/runs/47789550502",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,15 +56,15 @@
   },
   "site": {
     "modules_documented": 96,
-    "objects_documented": 1058
+    "objects_documented": 1060
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.139",
+    "latest": "0.0.140",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/cutan && cd cutan\ngit checkout b5924405fbe23154eda6b92fe84b45c4f1aee8af\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/cutan && cd cutan\ngit checkout 5ecf58a5b5529952595ad5a7ae0ea890ae651091\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

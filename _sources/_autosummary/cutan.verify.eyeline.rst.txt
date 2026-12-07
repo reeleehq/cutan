@@ -17,6 +17,8 @@ cutan.verify.eyeline
    
       check_eyeline
       cut_findings
+      derive_looks
+      facing_toward
       look_findings
       offscreen_look_findings
       shot_findings

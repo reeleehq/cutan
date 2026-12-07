@@ -12,7 +12,9 @@ carries ([`cutan.characters.play.facing_at()`](cutan.characters.play.html.md#cut
 * **A declared look** ([`look_findings()`](#cutan.verify.eyeline.look_findings), catalogue C5): a character that says
   `overrides: {looks_at: <entity>}` should face the side of the frame the target
   is on, whoever speaks. `looks_at` is the constraint’s declaration; the check
-  compares the facing with the target’s `at`. The pupils’ offset and a look at
+  compares the facing with the target’s `at`; the target may be a placed prop, not
+  only a character, and [`derive_looks()`](#cutan.verify.eyeline.derive_looks) states the facing a declaration asks for
+  (the constraint form, for a host to set). The pupils’ offset and a look at
   something off screen is judged across the cut instead ([`offscreen_look_findings()`](#cutan.verify.eyeline.offscreen_look_findings)).
   A `looks_at` naming no entity of ANY shot of the scene is reported as a likely
   typo ([`unknown_look_findings()`](#cutan.verify.eyeline.unknown_look_findings), an#882): off screen is fine, off the scene
@@ -56,7 +58,9 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 | [`check_eyeline`](#cutan.verify.eyeline.check_eyeline)(ctx, \*[, directional_views, ...])   | The cut-out genre's eyeline warnings: a speaker facing away from the one character it speaks to, a character facing away from the entity its `overrides.looks_at` names, and a shot/reverse-shot pair whose speakers face the same way.   |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`cut_findings`](#cutan.verify.eyeline.cut_findings)(before, after)                        | A shot/reverse-shot pair whose speakers face the same way (the line is jumped).                                                                                                                                                           |
-| [`look_findings`](#cutan.verify.eyeline.look_findings)(present)                             | A character facing away from the entity it declares it looks at.                                                                                                                                                                          |
+| [`derive_looks`](#cutan.verify.eyeline.derive_looks)(present)                              | The facing each declared look implies: `{looker: "left" | "right"}` (an#882).                                                                                                                                                             |
+| [`facing_toward`](#cutan.verify.eyeline.facing_toward)(x, target_x)                         | The direction a character at `x` faces to look at something at `target_x`.                                                                                                                                                                |
+| [`look_findings`](#cutan.verify.eyeline.look_findings)(present)                             | An entity facing away from the one it declares it looks at.                                                                                                                                                                               |
 | [`offscreen_look_findings`](#cutan.verify.eyeline.offscreen_look_findings)(before, after)             | A look off screen that the next shot does not answer (an#882).                                                                                                                                                                            |
 | [`shot_findings`](#cutan.verify.eyeline.shot_findings)(present)                             | A speaker facing away from the one other character in the shot.                                                                                                                                                                           |
 | [`unknown_look_findings`](#cutan.verify.eyeline.unknown_look_findings)(declared, known)             | A `looks_at` that names no entity anywhere in the scene (an#882): a mistyped id, since a look at something off screen still names an entity some shot shows.                                                                              |
@@ -123,12 +127,48 @@ differ. The finding is on the second shot’s character, the one to turn.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]
 
+### cutan.verify.eyeline.derive_looks(present)
+
+The facing each declared look implies: `{looker: "left" | "right"}` (an#882).
+
+The constraint form of `looks_at`: instead of only checking the facing an author set,
+say which one the declaration asks for, so a host can set it (a negative `scale_x` for
+`"left"`). A look is derived when the target is in `present`, and both are placed at
+different `x`; the looker’s own direction is not read. The target may be a prop or any
+placed entity, not only a character.
+
+```pycon
+>>> p = [Presence("ana", x=-1.0, looks_at="ben"), Presence("ben", x=2.0), Presence("cy", x=0.0)]
+>>> derive_looks(p)
+{'ana': 'right'}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### cutan.verify.eyeline.facing_toward(x, target_x)
+
+The direction a character at `x` faces to look at something at `target_x`.
+
+`None` when either is not placed or they stand at the same `x` (no side to face).
+The one place “toward” is defined: the lint judges a facing against it and
+[`derive_looks()`](#cutan.verify.eyeline.derive_looks) hands it back as the value to set.
+
+```pycon
+>>> facing_toward(-1.0, 1.0), facing_toward(1.0, -1.0), facing_toward(0.0, 0.0)
+('right', 'left', None)
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
 ### cutan.verify.eyeline.look_findings(present)
 
-A character facing away from the entity it declares it looks at.
+An entity facing away from the one it declares it looks at.
 
-Judged only when the target is in the shot, both are placed at different `x`
-and the looker’s direction is known (a front or back view shows none).
+Judged only when the target is in the shot (a character or a placed prop), both are
+placed at different `x` and the looker’s direction is known (a front or back view
+shows none).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]
