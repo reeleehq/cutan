@@ -11,7 +11,7 @@ carries (:func:`cutan.characters.play.facing_at`):
   ``overrides: {looks_at: <entity>}`` should face the side of the frame the target
   is on, whoever speaks. ``looks_at`` is the constraint's declaration; the check
   compares the facing with the target's ``at``. The pupils' offset and a look at
-  something off screen (matched by the target's side in the NEXT shot) are not judged.
+  something off screen is judged across the cut instead (:func:`offscreen_look_findings`).
   A ``looks_at`` naming no entity of ANY shot of the scene is reported as a likely
   typo (:func:`unknown_look_findings`, an#882): off screen is fine, off the scene
   is not a place.
@@ -169,6 +169,45 @@ def unknown_look_findings(
     return out
 
 
+def offscreen_look_findings(
+    before: Sequence[Presence], after: Sequence[Presence]
+) -> list[EyelineFinding]:
+    """A look off screen that the next shot does not answer (an#882).
+
+    A character of ``before`` declares ``looks_at`` an entity that is not in that
+    shot but IS in ``after``: the cut shows who it was looking at, so the two should
+    face opposite ways (the 180-degree rule, as :func:`cut_findings` does for
+    speakers). The finding is on the target, the one to turn. Judged only when both
+    directions are known; a look at an entity no later shot shows is not judged.
+
+    >>> a = [Presence("ana", "right", looks_at="ben")]
+    >>> [f.entity for f in offscreen_look_findings(a, [Presence("ben", "right")])]
+    ['ben']
+    >>> offscreen_look_findings(a, [Presence("ben", "left")])
+    []
+    """
+    present = {p.entity for p in before}
+    out = []
+    for looker in before:
+        if not looker.looks_at or looker.looks_at in present or looker.direction is None:
+            continue
+        for target in after:
+            if target.entity != looker.looks_at or target.direction is None:
+                continue
+            if target.direction == looker.direction:
+                out.append(
+                    EyelineFinding(
+                        target.entity,
+                        f"{looker.entity!r} looks off screen at {target.entity!r} "
+                        f"(`looks_at`) facing {looker.direction}, and the next shot "
+                        f"shows {target.entity!r} facing {target.direction} too: they "
+                        f"do not look at each other. Turn {target.entity!r} to face "
+                        f"{_OPPOSITE[target.direction]} (a negative `scale_x`).",
+                    )
+                )
+    return out
+
+
 def _declared_look(entity: Any) -> Optional[str]:
     """The entity id ``overrides.looks_at`` names; anything but a string is no declaration."""
     value = (getattr(entity, "overrides", None) or {}).get(LOOKS_AT_KEY)
@@ -320,6 +359,16 @@ def check_eyeline(
         for f in unknown_look_findings(declared, known):
             ctx.report.add("warning", f"timeline/{i}/entities", f.message)
     for i in range(1, len(shots)):
+        if not share_a_place(shots[i - 1], shots[i]):
+            continue
+        if not any(_declared_look(e) for e in chars[i - 1]):
+            continue
+        for f in offscreen_look_findings(
+            present_at(i - 1, float(shots[i - 1].duration), ""),
+            present_at(i, 0.0, ""),
+        ):
+            ctx.report.add("warning", f"timeline/{i}/entities", f.message)
+    for i in range(1, len(shots)):
         if not (lines[i - 1] and lines[i]) or not share_a_place(shots[i - 1], shots[i]):
             continue
         _, last, last_start, *_ = lines[i - 1][-1]
@@ -340,6 +389,7 @@ __all__ = [
     "Presence",
     "cut_findings",
     "look_findings",
+    "offscreen_look_findings",
     "shot_findings",
     "unknown_look_findings",
 ]
