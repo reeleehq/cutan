@@ -213,3 +213,31 @@ def test_validate_reports_a_mistyped_looks_at_but_not_a_look_off_screen(project)
     off = _looking(_shot("a", ("ned", -1.0)), "ned", "carl")
     nxt = _shot("b", ("carl", 1.0))
     assert _eyeline(project, off, nxt, marks=("`looks_at`",)) == []
+
+
+# --- a look off screen, answered across the cut (an#882) --------------------------
+
+
+def test_an_off_screen_look_wants_the_target_to_face_back():
+    from cutan.verify.eyeline import offscreen_look_findings
+
+    looker = [Presence("ned", "right", looks_at="carl")]
+    (f,) = offscreen_look_findings(looker, [Presence("carl", "right")])
+    assert f.entity == "carl" and "face left" in f.message
+    assert offscreen_look_findings(looker, [Presence("carl", "left")]) == []
+    assert offscreen_look_findings(looker, [Presence("carl", None)]) == []  # not judged
+    assert offscreen_look_findings(looker, [Presence("zed", "right")]) == []  # someone else
+    on_screen = [Presence("ned", "right", looks_at="carl"), Presence("carl", "right")]
+    assert offscreen_look_findings(on_screen, [Presence("carl", "right")]) == []
+
+
+def test_validate_warns_when_an_off_screen_look_is_not_answered(project):
+    marks = ("looks off screen",)
+    a = _looking(_shot("a", ("ned", None), env="bus_stop"), "ned", "carl")
+    same = _shot("b", ("carl", None), env="bus_stop")
+    (msg,) = _eyeline(project, a, same, marks=marks)
+    assert "'ned' looks off screen at 'carl'" in msg
+    turned = _shot("b", ("carl", None, True), env="bus_stop")
+    assert _eyeline(project, a, turned, marks=marks) == []
+    elsewhere = _shot("b", ("carl", None), env="kitchen")
+    assert _eyeline(project, a, elsewhere, marks=marks) == []
