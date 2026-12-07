@@ -189,7 +189,11 @@ def offscreen_look_findings(
     present = {p.entity for p in before}
     out = []
     for looker in before:
-        if not looker.looks_at or looker.looks_at in present or looker.direction is None:
+        if (
+            not looker.looks_at
+            or looker.looks_at in present
+            or looker.direction is None
+        ):
             continue
         for target in after:
             if target.entity != looker.looks_at or target.direction is None:
