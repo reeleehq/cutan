@@ -16,6 +16,7 @@ cutan.verify.eyeline
    .. autosummary::
    
       check_eyeline
+      apply_looks
       cut_findings
       derive_looks
       facing_toward

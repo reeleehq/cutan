@@ -14,7 +14,7 @@ carries ([`cutan.characters.play.facing_at()`](cutan.characters.play.html.md#cut
   is on, whoever speaks. `looks_at` is the constraint’s declaration; the check
   compares the facing with the target’s `at`; the target may be a placed prop, not
   only a character, and [`derive_looks()`](#cutan.verify.eyeline.derive_looks) states the facing a declaration asks for
-  (the constraint form, for a host to set). The pupils’ offset and a look at
+  (the constraint form); [`apply_looks()`](#cutan.verify.eyeline.apply_looks) writes it into a shot as `scale_x` sets. The pupils’ offset and a look at
   something off screen is judged across the cut instead ([`offscreen_look_findings()`](#cutan.verify.eyeline.offscreen_look_findings)).
   A `looks_at` naming no entity of ANY shot of the scene is reported as a likely
   typo ([`unknown_look_findings()`](#cutan.verify.eyeline.unknown_look_findings), an#882): off screen is fine, off the scene
@@ -57,6 +57,7 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 
 | [`check_eyeline`](#cutan.verify.eyeline.check_eyeline)(ctx, \*[, directional_views, ...])   | The cut-out genre's eyeline warnings: a speaker facing away from the one character it speaks to, a character facing away from the entity its `overrides.looks_at` names, and a shot/reverse-shot pair whose speakers face the same way.   |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`apply_looks`](#cutan.verify.eyeline.apply_looks)(shot, \*[, override])                  | `shot` with the facing each declared look asks for set: the *applying* step (an#882).                                                                                                                                                     |
 | [`cut_findings`](#cutan.verify.eyeline.cut_findings)(before, after)                        | A shot/reverse-shot pair whose speakers face the same way (the line is jumped).                                                                                                                                                           |
 | [`derive_looks`](#cutan.verify.eyeline.derive_looks)(present)                              | The facing each declared look implies: `{looker: "left" | "right"}` (an#882).                                                                                                                                                             |
 | [`facing_toward`](#cutan.verify.eyeline.facing_toward)(x, target_x)                         | The direction a character at `x` faces to look at something at `target_x`.                                                                                                                                                                |
@@ -103,6 +104,22 @@ factory draws its profile facing the viewer’s right).
 
 * **Type:**
   What a character faces when nothing set it
+
+### cutan.verify.eyeline.apply_looks(shot, , override=False)
+
+`shot` with the facing each declared look asks for set: the *applying* step (an#882).
+
+[`derive_looks()`](#cutan.verify.eyeline.derive_looks) states the facing; this writes it. For every character of `shot`
+whose `overrides.looks_at` names a placed entity of the shot (at a different `x`) it
+appends a `SetAction` of `scale_x` at 0 (`+1` when the art faces the wanted way,
+`-1` when it faces the other: the art faces `overrides.faces` when that is a single
+facing, else right, the factory’s drawing; the character’s descriptor is not read here).
+A character whose actions already set `scale_x` keeps the author’s facing unless
+`override` is true, which drops those sets and writes the derived one. A shot with no
+declared look comes back unchanged (the same object).
+
+* **Return type:**
+  [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
 ### cutan.verify.eyeline.check_eyeline(ctx, \*, directional_views=frozenset({'side', 'three_quarter'}), rest_direction='right', share_a_place=<function \_share_a_place>)
 
