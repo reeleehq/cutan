@@ -13,7 +13,7 @@ from an.ir.schema import AssetRef, Dialogue, Meta, SceneIR, SetAction, Shot
 from an.ir.validate import validate_semantic
 from an.project import init, load
 from cutan.characters.factory import new_character
-from cutan.verify.eyeline import Presence, cut_findings, look_findings, shot_findings
+from cutan.verify.eyeline import Presence, cut_findings, derive_looks, facing_toward, look_findings, shot_findings
 
 
 @pytest.fixture(scope="module")
@@ -241,3 +241,55 @@ def test_validate_warns_when_an_off_screen_look_is_not_answered(project):
     assert _eyeline(project, a, turned, marks=marks) == []
     elsewhere = _shot("b", ("carl", None), env="kitchen")
     assert _eyeline(project, a, elsewhere, marks=marks) == []
+
+
+# --- the look-at derivation, and a prop as the target (an#882) ----------------------
+
+
+def test_facing_toward_is_the_one_definition_of_toward():
+    assert (facing_toward(-1.0, 1.0), facing_toward(1.0, -1.0)) == ("right", "left")
+    assert facing_toward(1.0, 1.0) is None and facing_toward(None, 1.0) is None and facing_toward(1.0, None) is None
+
+
+def test_derive_looks_states_the_facing_a_declaration_asks_for():
+    present = [
+        Presence("ana", "left", -1.0, looks_at="ben"),  # her current direction is not read
+        Presence("ben", "right", 2.0, looks_at="ana"),
+        Presence("cy", None, 0.0, looks_at="nobody"),  # the target is not here
+        Presence("di", "left", None, looks_at="ana"),  # not placed
+    ]
+    assert derive_looks(present) == {"ana": "right", "ben": "left"}
+    assert derive_looks([]) == {}
+
+
+def test_applying_the_derivation_clears_every_finding():
+    present = [Presence("ana", "left", -1.0, looks_at="ben"), Presence("ben", "left", 2.0, looks_at="ana")]
+    assert len(look_findings(present)) == 1  # ana faces away; ben already faces her
+    fixed = [Presence(p.entity, derive_looks(present).get(p.entity, p.direction), p.x, looks_at=p.looks_at) for p in present]
+    assert look_findings(fixed) == []
+
+
+def test_a_placed_prop_is_a_look_target():
+    prop = Presence("lamp", None, 3.0)
+    (f,) = look_findings([Presence("ana", "left", 0.0, looks_at="lamp"), prop])
+    assert f.entity == "ana" and "'lamp'" in f.message and "stands to its right" in f.message
+    assert look_findings([Presence("ana", "right", 0.0, looks_at="lamp"), prop]) == []
+
+
+def _with_prop(shot, prop_id, x):
+    stage = {"at": (x, 0.0)} if x is not None else None
+    ref = AssetRef(kind="prop", id=prop_id, store="props", ref=prop_id, stage=stage)
+    return shot.model_copy(update={"entities": [*shot.entities, ref]})
+
+
+def test_validate_warns_when_a_character_faces_away_from_a_prop_it_looks_at(project):
+    away = _with_prop(_looking(_shot("s", ("ned", -1.0, True)), "ned", "lamp"), "lamp", 2.0)
+    (msg,) = _eyeline(project, away, marks=("`looks_at`",))
+    assert "'ned' looks at 'lamp'" in msg and "right" in msg
+    toward = _with_prop(_looking(_shot("s", ("ned", -1.0)), "ned", "lamp"), "lamp", 2.0)
+    assert _eyeline(project, toward, marks=("`looks_at`",)) == []
+    unplaced = _with_prop(_looking(_shot("s", ("ned", -1.0, True)), "ned", "lamp"), "lamp", None)
+    assert _eyeline(project, unplaced, marks=("`looks_at`",)) == []  # no `at`: not judged
+    typo = _with_prop(_looking(_shot("s", ("ned", -1.0, True)), "ned", "lampp"), "lamp", 2.0)
+    (unknown,) = _eyeline(project, typo, marks=("`looks_at`",))
+    assert "no entity of the scene has that id" in unknown and "'lamp'" in unknown
