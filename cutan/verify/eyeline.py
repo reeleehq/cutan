@@ -10,7 +10,9 @@ carries (:func:`cutan.characters.play.facing_at`):
 * **A declared look** (:func:`look_findings`, catalogue C5): a character that says
   ``overrides: {looks_at: <entity>}`` should face the side of the frame the target
   is on, whoever speaks. ``looks_at`` is the constraint's declaration; the check
-  compares the facing with the target's ``at``. The pupils' offset and a look at
+  compares the facing with the target's ``at``; the target may be a placed prop, not
+  only a character, and :func:`derive_looks` states the facing a declaration asks for
+  (the constraint form, for a host to set). The pupils' offset and a look at
   something off screen is judged across the cut instead (:func:`offscreen_look_findings`).
   A ``looks_at`` naming no entity of ANY shot of the scene is reported as a likely
   typo (:func:`unknown_look_findings`, an#882): off screen is fine, off the scene
@@ -115,28 +117,67 @@ def shot_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
     ]
 
 
-def look_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
-    """A character facing away from the entity it declares it looks at.
+def facing_toward(x: Optional[float], target_x: Optional[float]) -> Optional[str]:
+    """The direction a character at ``x`` faces to look at something at ``target_x``.
 
-    Judged only when the target is in the shot, both are placed at different ``x``
-    and the looker's direction is known (a front or back view shows none).
+    ``None`` when either is not placed or they stand at the same ``x`` (no side to face).
+    The one place "toward" is defined: the lint judges a facing against it and
+    :func:`derive_looks` hands it back as the value to set.
+
+    >>> facing_toward(-1.0, 1.0), facing_toward(1.0, -1.0), facing_toward(0.0, 0.0)
+    ('right', 'left', None)
+    """
+    if x is None or target_x is None or x == target_x:
+        return None
+    return "right" if target_x > x else "left"
+
+
+def derive_looks(present: Sequence[Presence]) -> dict[str, str]:
+    """The facing each declared look implies: ``{looker: "left" | "right"}`` (an#882).
+
+    The constraint form of ``looks_at``: instead of only checking the facing an author set,
+    say which one the declaration asks for, so a host can set it (a negative ``scale_x`` for
+    ``"left"``). A look is derived when the target is in ``present``, and both are placed at
+    different ``x``; the looker's own direction is not read. The target may be a prop or any
+    placed entity, not only a character.
+
+    >>> p = [Presence("ana", x=-1.0, looks_at="ben"), Presence("ben", x=2.0), Presence("cy", x=0.0)]
+    >>> derive_looks(p)
+    {'ana': 'right'}
     """
     by_id = {p.entity: p for p in present}
-    out = []
+    out = {}
     for p in present:
         target = by_id.get(p.looks_at) if p.looks_at else None
-        if target is None or None in (p.x, target.x, p.direction) or p.x == target.x:
+        toward = facing_toward(p.x, target.x) if target is not None else None
+        if toward is not None:
+            out[p.entity] = toward
+    return out
+
+
+def look_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
+    """An entity facing away from the one it declares it looks at.
+
+    Judged only when the target is in the shot (a character or a placed prop), both are
+    placed at different ``x`` and the looker's direction is known (a front or back view
+    shows none).
+    """
+    by_id = {p.entity: p for p in present}
+    wanted = derive_looks(present)
+    out = []
+    for p in present:
+        toward = wanted.get(p.entity)
+        if toward is None or p.direction is None or p.direction == toward:
             continue
-        toward = "right" if target.x > p.x else "left"
-        if p.direction != toward:
-            out.append(
-                EyelineFinding(
-                    p.entity,
-                    f"{p.entity!r} looks at {target.entity!r} (`looks_at`), who "
-                    f"stands to its {toward}, but faces {p.direction}: a negative "
-                    "`scale_x` (flip its sign) turns it, or `at` puts the two the other way round.",
-                )
+        target = by_id[p.looks_at]
+        out.append(
+            EyelineFinding(
+                p.entity,
+                f"{p.entity!r} looks at {target.entity!r} (`looks_at`), who "
+                f"stands to its {toward}, but faces {p.direction}: a negative "
+                "`scale_x` (flip its sign) turns it, or `at` puts the two the other way round.",
             )
+        )
     return out
 
 
@@ -326,6 +367,14 @@ def check_eyeline(
         except Exception:  # noqa: BLE001 - a malformed descriptor is the play check's to report
             return None
 
+    def props_of(i: int) -> list[Presence]:
+        """Placed non-character entities: a look target, never a looker or a listener."""
+        return [
+            Presence(e.id, x=float(e.stage.at[0]))
+            for e in shots[i].entities
+            if e.kind != "character" and e.stage is not None and e.stage.at
+        ]
+
     def present_at(i: int, t: float, speaker: str) -> list[Presence]:
         return [
             _presence(
@@ -353,8 +402,10 @@ def check_eyeline(
         if not any(_declared_look(e) for e in chars[i]):
             continue
         duration = float(shots[i].duration)
-        at_start = {f.entity for f in look_findings(present_at(i, 0.0, ""))}
-        for f in look_findings(present_at(i, duration, "")):
+        at_start = {
+            f.entity for f in look_findings(present_at(i, 0.0, "") + props_of(i))
+        }
+        for f in look_findings(present_at(i, duration, "") + props_of(i)):
             if f.entity in at_start:  # wrong all through the shot
                 ctx.report.add("warning", f"timeline/{i}/entities", f.message)
     known = {e.id for shot in shots for e in shot.entities}
@@ -392,6 +443,8 @@ __all__ = [
     "LOOKS_AT_KEY",
     "Presence",
     "cut_findings",
+    "derive_looks",
+    "facing_toward",
     "look_findings",
     "offscreen_look_findings",
     "shot_findings",
