@@ -293,3 +293,44 @@ def test_validate_warns_when_a_character_faces_away_from_a_prop_it_looks_at(proj
     typo = _with_prop(_looking(_shot("s", ("ned", -1.0, True)), "ned", "lampp"), "lamp", 2.0)
     (unknown,) = _eyeline(project, typo, marks=("`looks_at`",))
     assert "no entity of the scene has that id" in unknown and "'lamp'" in unknown
+
+
+# --- the applying step (an#882) ---------------------------------------------------------------------------------
+
+
+def test_apply_looks_sets_the_facing_a_declaration_asks_for_and_clears_the_warning(project):
+    from cutan.verify.eyeline import apply_looks
+
+    away = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", "carl")
+    assert len(_eyeline(project, away, marks=("`looks_at`",))) == 1
+    fixed = apply_looks(away, override=True)
+    assert _eyeline(project, fixed, marks=("`looks_at`",)) == []
+    sets = [a for a in fixed.actions if a.property == "scale_x" and a.target == "ned"]
+    assert [a.value for a in sets] == [1.0]  # the author's -1 was replaced, ned looks right
+
+
+def test_apply_looks_leaves_an_authored_facing_alone_unless_told_to(project):
+    from cutan.verify.eyeline import apply_looks
+
+    away = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", "carl")
+    assert apply_looks(away) is not None and [a.value for a in apply_looks(away).actions if a.property == "scale_x"] == [-1.0]
+    free = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl")
+    (turned,) = [a for a in apply_looks(free).actions if a.property == "scale_x"]
+    assert turned.target == "ned" and turned.value == 1.0
+
+
+def test_apply_looks_flips_for_art_that_faces_left_and_skips_what_it_cannot_place(project):
+    from cutan.verify.eyeline import apply_looks
+
+    shot = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl")
+    left_art = shot.model_copy(
+        update={"entities": [e.model_copy(update={"overrides": {**(e.overrides or {}), "faces": "left"}}) if e.id == "ned" else e for e in shot.entities]}
+    )
+    (a,) = [a for a in apply_looks(left_art).actions if a.property == "scale_x"]
+    assert a.value == -1.0  # art that faces left is mirrored to look right
+    plain = _shot("s", ("ned", -1.0), ("carl", 1.0))
+    assert apply_looks(plain) is plain  # no declared look
+    unplaced = _looking(_shot("s", ("ned", None), ("carl", 1.0)), "ned", "carl")
+    assert apply_looks(unplaced) is unplaced
+    off = _looking(_shot("s", ("ned", -1.0)), "ned", "carl")  # the target is off screen
+    assert apply_looks(off) is off
