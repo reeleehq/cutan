@@ -150,7 +150,7 @@ them; a speaker left of the listener who faces left looks away.</p></li>
 <code class="docutils literal notranslate"><span class="pre">overrides:</span> <span class="pre">{looks_at:</span> <span class="pre">&lt;entity&gt;}</span></code> should face the side of the frame the target
 is on, whoever speaks. <code class="docutils literal notranslate"><span class="pre">looks_at</span></code> is the constraint’s declaration; the check
 compares the facing with the target’s <code class="docutils literal notranslate"><span class="pre">at</span></code>. The pupils’ offset and a look at
-something off screen (matched by the target’s side in the NEXT shot) are not judged.
+something off screen is judged across the cut instead (<a class="reference internal" href="#cutan.verify.eyeline.offscreen_look_findings" title="cutan.verify.eyeline.offscreen_look_findings"><code class="xref py py-func docutils literal notranslate"><span class="pre">offscreen_look_findings()</span></code></a>).
 A <code class="docutils literal notranslate"><span class="pre">looks_at</span></code> naming no entity of ANY shot of the scene is reported as a likely
 typo (<a class="reference internal" href="#cutan.verify.eyeline.unknown_look_findings" title="cutan.verify.eyeline.unknown_look_findings"><code class="xref py py-func docutils literal notranslate"><span class="pre">unknown_look_findings()</span></code></a>, an#882): off screen is fine, off the scene
 is not a place.</p></li>
@@ -202,10 +202,13 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 <tr class="row-odd"><td><p><a class="reference internal" href="#cutan.verify.eyeline.look_findings" title="cutan.verify.eyeline.look_findings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">look_findings</span></code></a>(present)</p></td>
 <td><p>A character facing away from the entity it declares it looks at.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.verify.eyeline.shot_findings" title="cutan.verify.eyeline.shot_findings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shot_findings</span></code></a>(present)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.verify.eyeline.offscreen_look_findings" title="cutan.verify.eyeline.offscreen_look_findings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">offscreen_look_findings</span></code></a>(before, after)</p></td>
+<td><p>A look off screen that the next shot does not answer (an#882).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.verify.eyeline.shot_findings" title="cutan.verify.eyeline.shot_findings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shot_findings</span></code></a>(present)</p></td>
 <td><p>A speaker facing away from the one other character in the shot.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.verify.eyeline.unknown_look_findings" title="cutan.verify.eyeline.unknown_look_findings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unknown_look_findings</span></code></a>(declared, known)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.verify.eyeline.unknown_look_findings" title="cutan.verify.eyeline.unknown_look_findings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unknown_look_findings</span></code></a>(declared, known)</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">looks_at</span></code> that names no entity anywhere in the scene (an#882): a mistyped id, since a look at something off screen still names an entity some shot shows.</p></td>
 </tr>
 </tbody>
@@ -303,6 +306,28 @@ and the looker’s direction is known (a front or back view shows none).</p>
 </dl>
 </dd></dl>
 <dl class="py function">
+<dt class="sig sig-object py" id="cutan.verify.eyeline.offscreen_look_findings">
+<span class="sig-prename descclassname"><span class="pre">cutan.verify.eyeline.</span></span><span class="sig-name descname"><span class="pre">offscreen_look_findings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">before</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cutan/verify/eyeline.html#offscreen_look_findings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.verify.eyeline.offscreen_look_findings" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.verify.eyeline.offscreen_look_findings'">¶</a></dt>
+<dd><p>A look off screen that the next shot does not answer (an#882).</p>
+<p>A character of <code class="docutils literal notranslate"><span class="pre">before</span></code> declares <code class="docutils literal notranslate"><span class="pre">looks_at</span></code> an entity that is not in that
+shot but IS in <code class="docutils literal notranslate"><span class="pre">after</span></code>: the cut shows who it was looking at, so the two should
+face opposite ways (the 180-degree rule, as <a class="reference internal" href="#cutan.verify.eyeline.cut_findings" title="cutan.verify.eyeline.cut_findings"><code class="xref py py-func docutils literal notranslate"><span class="pre">cut_findings()</span></code></a> does for
+speakers). The finding is on the target, the one to turn. Judged only when both
+directions are known; a look at an entity no later shot shows is not judged.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="n">Presence</span><span class="p">(</span><span class="s2">"ana"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">,</span> <span class="n">looks_at</span><span class="o">=</span><span class="s2">"ben"</span><span class="p">)]</span>
+</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">offscreen_look_findings</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="n">Presence</span><span class="p">(</span><span class="s2">"ben"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">)])]</span>
+</span><span id="line-3"><span class="go">['ben']</span>
+</span><span id="line-4"><span class="gp">&gt;&gt;&gt; </span><span class="n">offscreen_look_findings</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="n">Presence</span><span class="p">(</span><span class="s2">"ben"</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">)])</span>
+</span><span id="line-5"><span class="go">[]</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>[<a class="reference internal" href="#cutan.verify.eyeline.EyelineFinding" title="cutan.verify.eyeline.EyelineFinding"><code class="xref py py-class docutils literal notranslate"><span class="pre">EyelineFinding</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
 <dt class="sig sig-object py" id="cutan.verify.eyeline.shot_findings">
 <span class="sig-prename descclassname"><span class="pre">cutan.verify.eyeline.</span></span><span class="sig-name descname"><span class="pre">shot_findings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">present</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cutan/verify/eyeline.html#shot_findings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.verify.eyeline.shot_findings" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.verify.eyeline.shot_findings'">¶</a></dt>
 <dd><p>A speaker facing away from the one other character in the shot.</p>
@@ -347,6 +372,7 @@ The nearest known id, if one is close, is offered.</p>
 <li><a :data-current="activeSection === '#cutan.verify.eyeline.check_eyeline'" class="reference internal" href="#cutan.verify.eyeline.check_eyeline"><code class="docutils literal notranslate"><span class="pre">check_eyeline()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.verify.eyeline.cut_findings'" class="reference internal" href="#cutan.verify.eyeline.cut_findings"><code class="docutils literal notranslate"><span class="pre">cut_findings()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.verify.eyeline.look_findings'" class="reference internal" href="#cutan.verify.eyeline.look_findings"><code class="docutils literal notranslate"><span class="pre">look_findings()</span></code></a></li>
+<li><a :data-current="activeSection === '#cutan.verify.eyeline.offscreen_look_findings'" class="reference internal" href="#cutan.verify.eyeline.offscreen_look_findings"><code class="docutils literal notranslate"><span class="pre">offscreen_look_findings()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.verify.eyeline.shot_findings'" class="reference internal" href="#cutan.verify.eyeline.shot_findings"><code class="docutils literal notranslate"><span class="pre">shot_findings()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.verify.eyeline.unknown_look_findings'" class="reference internal" href="#cutan.verify.eyeline.unknown_look_findings"><code class="docutils literal notranslate"><span class="pre">unknown_look_findings()</span></code></a></li>
 </ul>
@@ -362,7 +388,7 @@ The nearest known id, if one is close, is offered.</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=2eeefeaa"></script>
+<script src="../_static/documentation_options.js?v=8a967ab3"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

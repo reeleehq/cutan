@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-06 21:43 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/6c3ab0c559c296a5ad83d2294c1e9a4cee058729"><code>6c3ab0c</code></a> on branch <code>main</code>, for **cutan 0.0.138** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-07 08:19 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/b5924405fbe23154eda6b92fe84b45c4f1aee8af"><code>b592440</code></a> on branch <code>main</code>, for **cutan 0.0.139** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/cutan/commit/6c3ab0c559c296a5ad83d2294c1e9a4cee058729"><code>6c3ab0c559c296a5ad83d2294c1e9a4cee058729</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/cutan/commit/b5924405fbe23154eda6b92fe84b45c4f1aee8af"><code>b5924405fbe23154eda6b92fe84b45c4f1aee8af</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/cutan</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/cutan/actions/runs/47704892801">47704892801</a>       |
+| Run          | <a href="https://github.com/reeleehq/cutan/actions/runs/47778019680">47778019680</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>6c3ab0c559c296a5ad83d2294c1e9a4cee058729</code> (in the history of the built commit) |
+| Event commit | <code>b5924405fbe23154eda6b92fe84b45c4f1aee8af</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/cutan/0.0.138/">0.0.138</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/cutan/0.0.139/">0.0.139</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/cutan && cd cutan
-git checkout 6c3ab0c559c296a5ad83d2294c1e9a4cee058729
+git checkout b5924405fbe23154eda6b92fe84b45c4f1aee8af
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

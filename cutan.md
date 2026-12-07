@@ -1,4 +1,4 @@
-> built 2026-12-06 21:43 UTC from 6c3ab0c (main) · cutan 0.0.138. Details: build_info.json
+> built 2026-12-07 08:19 UTC from b592440 (main) · cutan 0.0.139. Details: build_info.json
 
 # index.html.md
 
@@ -906,7 +906,7 @@ checkout of `cutan`:
 | [`run_bench`](_autosummary/cutan.bench.html.md#cutan.bench.run_bench)(\*\*kwargs)   | `an.bench.run.run_bench` over [`CUTOUT_FIXTURES`](_autosummary/cutan.bench.html.md#cutan.bench.CUTOUT_FIXTURES), rooted at this checkout.   |
 |--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
 
-### cutan.bench.CUTOUT_FIXTURES *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Fixture]* *= {'aa_probe': Fixture(path='misc/bench/corpus/aa_probe', prepare=None, expect_visual_kinds=frozenset({'rect'}), golden_frames=(0.0, 0.25), golden_note='the fourth bar sweeping horizontally (4,200 px). The three angled bars are pinned and do not move — they are the AA subject.'), 'dialogue': Fixture(path='misc/bench/corpus/dialogue', prepare=None, expect_visual_kinds=frozenset({'ellipse', 'eye', 'mouth', 'rect'}), golden_frames=(0.0, 0.6), golden_note="the mouth mid-line: frame 14 sits on the \`h\`/\`a\` of 'shape' and shows \`A\`, the winner of its 0.14 s window under the an#97 vote; the old drop-not-hold condenser showed \`C\` there, having dropped the \`D\` and \`A\` that followed inside the window. Frame 0 shows \`E\` — the winner of the first window, after the lead pulled the line's opening cues to 0 — where the old path showed the rest. The head is lifted 34 px above its rest by an absolute \`set\` so the placeholder rig's mouth clears the torso. The second golden sits INSIDE the spoken interval; \`single_character\`'s second golden samples after its line ends (its first, at t=0, is on the led first shape) and \`promote_demo\` renders mute in the bench (no visemes in its IR, by design). The visemes are the offline provider's, stamped into the committed ir/scene.json; the bench renders with auto_audio=False and reads them from there."), 'expressions': Fixture(path='misc/bench/corpus/expressions', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.125, 0.375, 0.625, 0.875, 1.125, 1.375, 1.625, 1.875), golden_note="eight 0.25 s shots of one silent synthesized character holding one expression preset each (neutral, happy, sad, angry, surprised, afraid, thinking, skeptical — the two presets whose faces differ only by a mouth form the silent rest does not show, disgusted and amused, are left out), sampled at each shot's mid-frame (an#98). What moves between goldens is the FACE SOLVER's output alone: brow height and angle, the eyelid key, and the mouth form's rest. The character is named \`face\` because its seeded blink phase puts no blink window inside any 0.25 s shot (the blink clock restarts per shot), so no golden straddles a blink; it is lowered by an absolute \`set face y\` so the head clears the frame's top edge at 320x240. Its rig is committed whole (parts and descriptor, \`viseme@happy\`/\`viseme@sad\` variants included) and, since an#99, the eye stack (sclera/pupil/lid slots, a filled closed lid, \`gaze_travel\`), so the pupils also make their seeded ambient saccades — sub-pixel at 320x240 and inside the face crop. The pairwise distinguishability test in tests/test_expression_goldens.py reads these same PNGs."), 'graded_field': Fixture(path='misc/bench/corpus/graded_field', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 0.1667), golden_note='the white marker sweeping across the gradient (6,270 px). Frame 4, not the obvious mid-scene frame 6: the marker advances by a sub-pixel step, so on frames 0, 1, 6, 8 and 11 it lands on an exact pixel boundary and AA-off changes ZERO pixels there. A blessed pair that no available mutation can move is a gate that cannot go red.'), 'multi_shot': Fixture(path='misc/bench/corpus/multi_shot', prepare=None, expect_visual_kinds=frozenset({'ellipse', 'rect'}), golden_frames=(0.0, 0.25), golden_note='the whole picture: 0.25s is the FIRST frame of the second shot, so the pair spans the concat boundary (75,050 px). A golden pair inside one shot would not notice a shot rendered in the wrong order.'), 'promote_demo': Fixture(path='examples/promote_demo', prepare=<function \_prepare_promote_demo>, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 2.9167), golden_note="a blink — the compiled eyelid swap shows the closed-eye art at t=2.9167 (an earlier note blamed 'the idle animation', which nothing on the render path consumes). Measured: frame 0 against duration/2 differs by exactly ZERO pixels here, so the obvious second time would have blessed one image twice."), 'saturated_outline': Fixture(path='misc/bench/corpus/saturated_outline', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 0.25), golden_note='the head plate rotating through 0.3 rad (1,187 px).'), 'single_character': Fixture(path='examples/single_character', prepare=<function \_declare_procedural_rig.<locals>.prepare>, expect_visual_kinds=frozenset({'ellipse', 'rect'}), golden_frames=(0.0, 1.0), golden_note='a blink (the compiled scale_y squash on the procedural eyes) plus, since an#97, the mouth: 253 pixels differ, 172 from the blink and 81 from the mouth (frame 0 shows the led first shape of the 0.71 s line, frame 24 the closed rest after it, which the frame-ceiled window now samples). Blinks occupy 3.5% of frames, so before the lead frame 0 against duration/2 was a pixel-identical pair on this scene; the mouth now separates them by 81 px.')}*
+### cutan.bench.CUTOUT_FIXTURES *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Fixture]* *= {'aa_probe': Fixture(path='misc/bench/corpus/aa_probe', prepare=None, expect_visual_kinds=frozenset({'rect'}), golden_frames=(0.0, 0.25), golden_note='the fourth bar sweeping horizontally (4,200 px). The three angled bars are pinned and do not move — they are the AA subject.'), 'dialogue': Fixture(path='misc/bench/corpus/dialogue', prepare=None, expect_visual_kinds=frozenset({'ellipse', 'rect', 'eye', 'mouth'}), golden_frames=(0.0, 0.6), golden_note="the mouth mid-line: frame 14 sits on the \`h\`/\`a\` of 'shape' and shows \`A\`, the winner of its 0.14 s window under the an#97 vote; the old drop-not-hold condenser showed \`C\` there, having dropped the \`D\` and \`A\` that followed inside the window. Frame 0 shows \`E\` — the winner of the first window, after the lead pulled the line's opening cues to 0 — where the old path showed the rest. The head is lifted 34 px above its rest by an absolute \`set\` so the placeholder rig's mouth clears the torso. The second golden sits INSIDE the spoken interval; \`single_character\`'s second golden samples after its line ends (its first, at t=0, is on the led first shape) and \`promote_demo\` renders mute in the bench (no visemes in its IR, by design). The visemes are the offline provider's, stamped into the committed ir/scene.json; the bench renders with auto_audio=False and reads them from there."), 'expressions': Fixture(path='misc/bench/corpus/expressions', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.125, 0.375, 0.625, 0.875, 1.125, 1.375, 1.625, 1.875), golden_note="eight 0.25 s shots of one silent synthesized character holding one expression preset each (neutral, happy, sad, angry, surprised, afraid, thinking, skeptical — the two presets whose faces differ only by a mouth form the silent rest does not show, disgusted and amused, are left out), sampled at each shot's mid-frame (an#98). What moves between goldens is the FACE SOLVER's output alone: brow height and angle, the eyelid key, and the mouth form's rest. The character is named \`face\` because its seeded blink phase puts no blink window inside any 0.25 s shot (the blink clock restarts per shot), so no golden straddles a blink; it is lowered by an absolute \`set face y\` so the head clears the frame's top edge at 320x240. Its rig is committed whole (parts and descriptor, \`viseme@happy\`/\`viseme@sad\` variants included) and, since an#99, the eye stack (sclera/pupil/lid slots, a filled closed lid, \`gaze_travel\`), so the pupils also make their seeded ambient saccades — sub-pixel at 320x240 and inside the face crop. The pairwise distinguishability test in tests/test_expression_goldens.py reads these same PNGs."), 'graded_field': Fixture(path='misc/bench/corpus/graded_field', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 0.1667), golden_note='the white marker sweeping across the gradient (6,270 px). Frame 4, not the obvious mid-scene frame 6: the marker advances by a sub-pixel step, so on frames 0, 1, 6, 8 and 11 it lands on an exact pixel boundary and AA-off changes ZERO pixels there. A blessed pair that no available mutation can move is a gate that cannot go red.'), 'multi_shot': Fixture(path='misc/bench/corpus/multi_shot', prepare=None, expect_visual_kinds=frozenset({'ellipse', 'rect'}), golden_frames=(0.0, 0.25), golden_note='the whole picture: 0.25s is the FIRST frame of the second shot, so the pair spans the concat boundary (75,050 px). A golden pair inside one shot would not notice a shot rendered in the wrong order.'), 'promote_demo': Fixture(path='examples/promote_demo', prepare=<function \_prepare_promote_demo>, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 2.9167), golden_note="a blink — the compiled eyelid swap shows the closed-eye art at t=2.9167 (an earlier note blamed 'the idle animation', which nothing on the render path consumes). Measured: frame 0 against duration/2 differs by exactly ZERO pixels here, so the obvious second time would have blessed one image twice."), 'saturated_outline': Fixture(path='misc/bench/corpus/saturated_outline', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 0.25), golden_note='the head plate rotating through 0.3 rad (1,187 px).'), 'single_character': Fixture(path='examples/single_character', prepare=<function \_declare_procedural_rig.<locals>.prepare>, expect_visual_kinds=frozenset({'ellipse', 'rect'}), golden_frames=(0.0, 1.0), golden_note='a blink (the compiled scale_y squash on the procedural eyes) plus, since an#97, the mouth: 253 pixels differ, 172 from the blink and 81 from the mouth (frame 0 shows the led first shape of the 0.71 s line, frame 24 the closed rest after it, which the frame-ceiled window now samples). Blinks occupy 3.5% of frames, so before the lead frame 0 against duration/2 was a pixel-identical pair on this scene; the mouth now separates them by 81 px.')}*
 
 the descriptor
 (SVG-sprite) path is 12x more sensitive to a rasteriser flip than the
@@ -16412,7 +16412,7 @@ carries ([`cutan.characters.play.facing_at()`](_autosummary/cutan.characters.pla
   `overrides: {looks_at: <entity>}` should face the side of the frame the target
   is on, whoever speaks. `looks_at` is the constraint’s declaration; the check
   compares the facing with the target’s `at`. The pupils’ offset and a look at
-  something off screen (matched by the target’s side in the NEXT shot) are not judged.
+  something off screen is judged across the cut instead ([`offscreen_look_findings()`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.offscreen_look_findings)).
   A `looks_at` naming no entity of ANY shot of the scene is reported as a likely
   typo ([`unknown_look_findings()`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.unknown_look_findings), an#882): off screen is fine, off the scene
   is not a place.
@@ -16456,6 +16456,7 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`cut_findings`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.cut_findings)(before, after)                        | A shot/reverse-shot pair whose speakers face the same way (the line is jumped).                                                                                                                                                           |
 | [`look_findings`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.look_findings)(present)                             | A character facing away from the entity it declares it looks at.                                                                                                                                                                          |
+| [`offscreen_look_findings`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.offscreen_look_findings)(before, after)             | A look off screen that the next shot does not answer (an#882).                                                                                                                                                                            |
 | [`shot_findings`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.shot_findings)(present)                             | A speaker facing away from the one other character in the shot.                                                                                                                                                                           |
 | [`unknown_look_findings`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.unknown_look_findings)(declared, known)             | A `looks_at` that names no entity anywhere in the scene (an#882): a mistyped id, since a look at something off screen still names an entity some shot shows.                                                                              |
 
@@ -16527,6 +16528,27 @@ A character facing away from the entity it declares it looks at.
 
 Judged only when the target is in the shot, both are placed at different `x`
 and the looker’s direction is known (a front or back view shows none).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.EyelineFinding)]
+
+### cutan.verify.eyeline.offscreen_look_findings(before, after)
+
+A look off screen that the next shot does not answer (an#882).
+
+A character of `before` declares `looks_at` an entity that is not in that
+shot but IS in `after`: the cut shows who it was looking at, so the two should
+face opposite ways (the 180-degree rule, as [`cut_findings()`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.cut_findings) does for
+speakers). The finding is on the target, the one to turn. Judged only when both
+directions are known; a look at an entity no later shot shows is not judged.
+
+```pycon
+>>> a = [Presence("ana", "right", looks_at="ben")]
+>>> [f.entity for f in offscreen_look_findings(a, [Presence("ben", "right")])]
+['ben']
+>>> offscreen_look_findings(a, [Presence("ben", "left")])
+[]
+```
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](_autosummary/cutan.verify.eyeline.html.md#cutan.verify.eyeline.EyelineFinding)]
@@ -17023,7 +17045,7 @@ the caller’s error, not the video’s.
 
 # About this build
 
-This documentation was built on **2026-12-06 21:43 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/6c3ab0c559c296a5ad83d2294c1e9a4cee058729"><code>6c3ab0c</code></a> on branch <code>main</code>, for **cutan 0.0.138** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-07 08:19 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/b5924405fbe23154eda6b92fe84b45c4f1aee8af"><code>b592440</code></a> on branch <code>main</code>, for **cutan 0.0.139** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -17032,7 +17054,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/cutan/commit/6c3ab0c559c296a5ad83d2294c1e9a4cee058729"><code>6c3ab0c559c296a5ad83d2294c1e9a4cee058729</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/cutan/commit/b5924405fbe23154eda6b92fe84b45c4f1aee8af"><code>b5924405fbe23154eda6b92fe84b45c4f1aee8af</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -17043,9 +17065,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/cutan</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/cutan/actions/runs/47704892801">47704892801</a>       |
+| Run          | <a href="https://github.com/reeleehq/cutan/actions/runs/47778019680">47778019680</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>6c3ab0c559c296a5ad83d2294c1e9a4cee058729</code> (in the history of the built commit) |
+| Event commit | <code>b5924405fbe23154eda6b92fe84b45c4f1aee8af</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -17070,13 +17092,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/cutan/0.0.138/">0.0.138</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/cutan/0.0.139/">0.0.139</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/cutan && cd cutan
-git checkout 6c3ab0c559c296a5ad83d2294c1e9a4cee058729
+git checkout b5924405fbe23154eda6b92fe84b45c4f1aee8af
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

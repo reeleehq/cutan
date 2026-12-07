@@ -13,7 +13,7 @@ carries ([`cutan.characters.play.facing_at()`](cutan.characters.play.html.md#cut
   `overrides: {looks_at: <entity>}` should face the side of the frame the target
   is on, whoever speaks. `looks_at` is the constraint’s declaration; the check
   compares the facing with the target’s `at`. The pupils’ offset and a look at
-  something off screen (matched by the target’s side in the NEXT shot) are not judged.
+  something off screen is judged across the cut instead ([`offscreen_look_findings()`](#cutan.verify.eyeline.offscreen_look_findings)).
   A `looks_at` naming no entity of ANY shot of the scene is reported as a likely
   typo ([`unknown_look_findings()`](#cutan.verify.eyeline.unknown_look_findings), an#882): off screen is fine, off the scene
   is not a place.
@@ -57,6 +57,7 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`cut_findings`](#cutan.verify.eyeline.cut_findings)(before, after)                        | A shot/reverse-shot pair whose speakers face the same way (the line is jumped).                                                                                                                                                           |
 | [`look_findings`](#cutan.verify.eyeline.look_findings)(present)                             | A character facing away from the entity it declares it looks at.                                                                                                                                                                          |
+| [`offscreen_look_findings`](#cutan.verify.eyeline.offscreen_look_findings)(before, after)             | A look off screen that the next shot does not answer (an#882).                                                                                                                                                                            |
 | [`shot_findings`](#cutan.verify.eyeline.shot_findings)(present)                             | A speaker facing away from the one other character in the shot.                                                                                                                                                                           |
 | [`unknown_look_findings`](#cutan.verify.eyeline.unknown_look_findings)(declared, known)             | A `looks_at` that names no entity anywhere in the scene (an#882): a mistyped id, since a look at something off screen still names an entity some shot shows.                                                                              |
 
@@ -128,6 +129,27 @@ A character facing away from the entity it declares it looks at.
 
 Judged only when the target is in the shot, both are placed at different `x`
 and the looker’s direction is known (a front or back view shows none).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]
+
+### cutan.verify.eyeline.offscreen_look_findings(before, after)
+
+A look off screen that the next shot does not answer (an#882).
+
+A character of `before` declares `looks_at` an entity that is not in that
+shot but IS in `after`: the cut shows who it was looking at, so the two should
+face opposite ways (the 180-degree rule, as [`cut_findings()`](#cutan.verify.eyeline.cut_findings) does for
+speakers). The finding is on the target, the one to turn. Judged only when both
+directions are known; a look at an entity no later shot shows is not judged.
+
+```pycon
+>>> a = [Presence("ana", "right", looks_at="ben")]
+>>> [f.entity for f in offscreen_look_findings(a, [Presence("ben", "right")])]
+['ben']
+>>> offscreen_look_findings(a, [Presence("ben", "left")])
+[]
+```
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]

@@ -18,6 +18,7 @@ cutan.verify.eyeline
       check_eyeline
       cut_findings
       look_findings
+      offscreen_look_findings
       shot_findings
       unknown_look_findings
    
