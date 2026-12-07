@@ -12,7 +12,7 @@ carries (:func:`cutan.characters.play.facing_at`):
   is on, whoever speaks. ``looks_at`` is the constraint's declaration; the check
   compares the facing with the target's ``at``; the target may be a placed prop, not
   only a character, and :func:`derive_looks` states the facing a declaration asks for
-  (the constraint form, for a host to set). The pupils' offset and a look at
+  (the constraint form); :func:`apply_looks` writes it into a shot as ``scale_x`` sets. The pupils' offset and a look at
   something off screen is judged across the cut instead (:func:`offscreen_look_findings`).
   A ``looks_at`` naming no entity of ANY shot of the scene is reported as a likely
   typo (:func:`unknown_look_findings`, an#882): off screen is fine, off the scene
@@ -153,6 +153,49 @@ def derive_looks(present: Sequence[Presence]) -> dict[str, str]:
         if toward is not None:
             out[p.entity] = toward
     return out
+
+
+def apply_looks(shot: Any, *, override: bool = False) -> Any:
+    """``shot`` with the facing each declared look asks for set: the *applying* step (an#882).
+
+    :func:`derive_looks` states the facing; this writes it. For every character of ``shot``
+    whose ``overrides.looks_at`` names a placed entity of the shot (at a different ``x``) it
+    appends a ``SetAction`` of ``scale_x`` at 0 (``+1`` when the art faces the wanted way,
+    ``-1`` when it faces the other: the art faces ``overrides.faces`` when that is a single
+    facing, else right, the factory's drawing; the character's descriptor is not read here).
+    A character whose actions already set ``scale_x`` keeps the author's facing unless
+    ``override`` is true, which drops those sets and writes the derived one. A shot with no
+    declared look comes back unchanged (the same object).
+    """
+    from an.ir.schema import SetAction
+
+    placed = [
+        Presence(e.id, x=float(e.stage.at[0]), looks_at=_declared_look(e))
+        for e in shot.entities
+        if e.stage is not None and e.stage.at
+    ]
+    wanted = derive_looks(placed)
+    art = {
+        e.id: art_facing((getattr(e, "overrides", None) or {}).get("faces"))
+        for e in shot.entities
+    }
+
+    def is_scale_x(action: Any, who: str) -> bool:
+        return getattr(action, "target", None) == who and getattr(action, "property", None) == "scale_x"
+
+    actions = list(shot.actions)
+    added = []
+    for who, toward in wanted.items():
+        if any(is_scale_x(a, who) for a in actions):
+            if not override:
+                continue
+            actions = [a for a in actions if not is_scale_x(a, who)]
+        added.append(
+            SetAction(target=who, property="scale_x", value=1.0 if toward == art[who] else -1.0, at=0.0)
+        )
+    if not added:
+        return shot
+    return shot.model_copy(update={"actions": [*actions, *added]})
 
 
 def look_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
@@ -442,6 +485,7 @@ __all__ = [
     "EyelineFinding",
     "LOOKS_AT_KEY",
     "Presence",
+    "apply_looks",
     "cut_findings",
     "derive_looks",
     "facing_toward",
