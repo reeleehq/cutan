@@ -181,7 +181,10 @@ def apply_looks(shot: Any, *, override: bool = False) -> Any:
     }
 
     def is_scale_x(action: Any, who: str) -> bool:
-        return getattr(action, "target", None) == who and getattr(action, "property", None) == "scale_x"
+        return (
+            getattr(action, "target", None) == who
+            and getattr(action, "property", None) == "scale_x"
+        )
 
     actions = list(shot.actions)
     added = []
@@ -191,7 +194,12 @@ def apply_looks(shot: Any, *, override: bool = False) -> Any:
                 continue
             actions = [a for a in actions if not is_scale_x(a, who)]
         added.append(
-            SetAction(target=who, property="scale_x", value=1.0 if toward == art[who] else -1.0, at=0.0)
+            SetAction(
+                target=who,
+                property="scale_x",
+                value=1.0 if toward == art[who] else -1.0,
+                at=0.0,
+            )
         )
     if not added:
         return shot
