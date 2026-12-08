@@ -187,13 +187,20 @@ def apply_looks(shot: Any, *, override: bool = False) -> Any:
     characters look; a prop can be a target, never a looker.
 
     A character whose actions already move ``scale_x`` keeps the author's facing. With
-    ``override`` true, a plain ``set`` of ``scale_x`` at 0 at the shot's top level is replaced by
-    the derived one; any other form (a tween, a later ``set``, or one nested in a composite such as
-    the ``parallel`` a turn emits) is the author animating the facing, and is kept whatever
-    ``override`` says. A shot with no declared look comes back unchanged (the same object).
+    ``override`` true, the derived set replaces the author's only when every ``scale_x`` the
+    author wrote for that character is a plain top-level ``set`` at 0; any other form (a
+    tween, a later or event-timed ``set``, or one nested in a composite such as the
+    ``parallel`` a turn emits) means the author animates the facing, and the character is
+    left as written. A world-framed shot (one with a ``viewpoint``) is returned unchanged:
+    its members' size comes from the world, which this cannot see. A shot with no declared
+    look comes back unchanged (the same object).
     """
     from an.ir.schema import SetAction
 
+    if getattr(shot, "viewpoint", None) is not None:
+        # a world-framed shot: a member's size comes from the world (a stage.scale of 1
+        # means "the world's scale"), which an absolute set here would overwrite
+        return shot
     placed = [
         Presence(
             e.id,
@@ -216,6 +223,7 @@ def apply_looks(shot: Any, *, override: bool = False) -> Any:
         return (
             is_scale_x(action, who)
             and isinstance(action, SetAction)
+            and getattr(action, "anchor", None) is None  # an event-timed set is later
             and not float(getattr(action, "at", 0.0) or 0.0)
         )
 

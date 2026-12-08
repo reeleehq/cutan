@@ -509,3 +509,15 @@ def test_a_prop_that_declares_a_look_is_not_turned():
                     overrides={"looks_at": "carl"})  # fmt: skip
     shot = base.model_copy(update={"entities": [*base.entities, lamp]})
     assert apply_looks(shot) is shot
+
+
+def test_apply_looks_keeps_an_event_timed_turn_and_leaves_a_world_shot_alone():
+    from cutan.verify.eyeline import apply_looks
+
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl")
+    anchored = SetAction(target="ned", property="scale_x", value=-1.0, at=0.0,
+                         anchor={"when": "nap", "event": "pin"})  # fmt: skip
+    shot = base.model_copy(update={"actions": [*base.actions, anchored]})
+    assert apply_looks(shot, override=True) is shot
+    world = base.model_copy(update={"viewpoint": "two"})
+    assert apply_looks(world) is world
