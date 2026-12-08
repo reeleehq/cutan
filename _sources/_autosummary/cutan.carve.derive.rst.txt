@@ -1,0 +1,20 @@
+cutan.carve.derive
+==================
+
+.. automodule:: cutan.carve.derive
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      PAINT_GROW_PX
+      PAINT_RADIUS_PX
+      KEEP_EDGE_PX
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      paint_out
+   

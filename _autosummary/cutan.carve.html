@@ -248,7 +248,10 @@ what is installed). Nothing here is imported by <code class="docutils literal no
 <tr class="row-even"><td><p><a class="reference internal" href="#cutan.carve.add_landmark" title="cutan.carve.add_landmark"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_landmark</span></code></a>(folder, name, at, *[, bone, ...])</p></td>
 <td><p>Add the named point <code class="docutils literal notranslate"><span class="pre">name</span></code> under <code class="docutils literal notranslate"><span class="pre">bone</span></code> of the prop written in <code class="docutils literal notranslate"><span class="pre">folder</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.carve.youtube_id" title="cutan.carve.youtube_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">youtube_id</span></code></a>(url)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.carve.paint_out" title="cutan.carve.paint_out"><code class="xref py py-obj docutils literal notranslate"><span class="pre">paint_out</span></code></a>(carving, region, *[, grow, ...])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">carving</span></code> with <code class="docutils literal notranslate"><span class="pre">region</span></code> painted over from its surroundings.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.carve.youtube_id" title="cutan.carve.youtube_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">youtube_id</span></code></a>(url)</p></td>
 <td><p>The video id of a YouTube URL, else <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
 </tr>
 </tbody>
@@ -1112,6 +1115,29 @@ inside, which is not kept).</p>
 </dl>
 </dd></dl>
 <dl class="py function">
+<dt class="sig sig-object py" id="cutan.carve.paint_out">
+<span class="sig-prename descclassname"><span class="pre">cutan.carve.</span></span><span class="sig-name descname"><span class="pre">paint_out</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">carving</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">region</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">grow</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_edge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cutan/carve/derive.html#paint_out"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.carve.paint_out" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.carve.paint_out'">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">carving</span></code> with <code class="docutils literal notranslate"><span class="pre">region</span></code> painted over from its surroundings.</p>
+<dl class="simple">
+<dt>region: a polygon in the <strong>source’s</strong> pixels (as <code class="docutils literal notranslate"><span class="pre">write_prop</span></code>’s landmarks</dt><dd><p>are), or a mask the size of the part (non-zero is painted)</p>
+</dd>
+<dt>grow: source pixels to widen it by (lettering’s anti-aliased edge); this</dt><dd><p>and the two below are in source pixels, so an upscaled carving is treated
+like the drawing it came from</p>
+</dd>
+</dl>
+<p>radius: how far the fill looks for its colour (OpenCV’s inpainting)
+keep_edge: pixels at the part’s rim never painted (its drawn outline)</p>
+<p>The alpha, the size and the anchor are unchanged, so as a state it stays in
+place. The result keeps the carving’s source and records the edit in
+<code class="docutils literal notranslate"><span class="pre">meta["derived"]</span></code>, which its provenance carries: the pixels are no longer
+only what the recipe cuts.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cutan.carve.core.html#cutan.carve.core.Carving" title="cutan.carve.core.Carving"><code class="xref py py-class docutils literal notranslate"><span class="pre">Carving</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
 <dt class="sig sig-object py" id="cutan.carve.pick_face">
 <span class="sig-prename descclassname"><span class="pre">cutan.carve.</span></span><span class="sig-name descname"><span class="pre">pick_face</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">faces</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pick</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'largest'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cutan/carve/head.html#pick_face"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.carve.pick_face" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.carve.pick_face'">¶</a></dt>
 <dd><p>One face of several: <code class="docutils literal notranslate"><span class="pre">largest</span></code>, <code class="docutils literal notranslate"><span class="pre">leftmost</span></code>, <code class="docutils literal notranslate"><span class="pre">rightmost</span></code> or <code class="docutils literal notranslate"><span class="pre">best</span></code> (score).</p>
@@ -1273,37 +1299,40 @@ whole descriptor is valid.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.core.html#module-cutan.carve.core" title="cutan.carve.core"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core</span></code></a></p></td>
 <td><p>The carve pipeline: an image (or a video frame) in, a matted, cleaned, provenance-carrying part out.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.files.html#module-cutan.carve.files" title="cutan.carve.files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">files</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.derive.html#module-cutan.carve.derive" title="cutan.carve.derive"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derive</span></code></a></p></td>
+<td><p>Derive another drawing of a carved object from the carving itself (cutan#116).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.files.html#module-cutan.carve.files" title="cutan.carve.files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">files</span></code></a></p></td>
 <td><p>Whole-or-nothing file writes for the carve and generate steps (cutan#188).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.framing.html#module-cutan.carve.framing" title="cutan.carve.framing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">framing</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.framing.html#module-cutan.carve.framing" title="cutan.carve.framing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">framing</span></code></a></p></td>
 <td><p>A picture in a carved frame, the frame sized to the picture: one prop, both sources kept.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.generate.html#module-cutan.carve.generate" title="cutan.carve.generate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.generate.html#module-cutan.carve.generate" title="cutan.carve.generate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate</span></code></a></p></td>
 <td><p>Generated art: a prompt in, a keyed, fitted, provenance-carrying plate or part out (cutan#100).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.head.html#module-cutan.carve.head" title="cutan.carve.head"><code class="xref py py-obj docutils literal notranslate"><span class="pre">head</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.head.html#module-cutan.carve.head" title="cutan.carve.head"><code class="xref py py-obj docutils literal notranslate"><span class="pre">head</span></code></a></p></td>
 <td><p>Head mode: a face located, the neck cut under the jaw, the head normalised on a fixed canvas.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.mattes.html#module-cutan.carve.mattes" title="cutan.carve.mattes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mattes</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.mattes.html#module-cutan.carve.mattes" title="cutan.carve.mattes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mattes</span></code></a></p></td>
 <td><p>Matte strategies: which pixels of an image are the subject.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.parts.html#module-cutan.carve.parts" title="cutan.carve.parts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parts</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.parts.html#module-cutan.carve.parts" title="cutan.carve.parts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parts</span></code></a></p></td>
 <td><p>Split a carved prop into moving parts, each with a declared pivot.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.prop.html#module-cutan.carve.prop" title="cutan.carve.prop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prop</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.prop.html#module-cutan.carve.prop" title="cutan.carve.prop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prop</span></code></a></p></td>
 <td><p>Write a carving (or a carving split into parts) as a library-ready prop folder.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.provenance.html#module-cutan.carve.provenance" title="cutan.carve.provenance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">provenance</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.provenance.html#module-cutan.carve.provenance" title="cutan.carve.provenance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">provenance</span></code></a></p></td>
 <td><p>Where carved pixels came from: an <code class="docutils literal notranslate"><span class="pre">AssetSource</span></code> for a frame of a video or an image.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.refine.html#module-cutan.carve.refine" title="cutan.carve.refine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refine</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.refine.html#module-cutan.carve.refine" title="cutan.carve.refine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refine</span></code></a></p></td>
 <td><p>Clean a raw matte into a cut-out's alpha: keep the subject, close it, edge it, de-spill it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.sheet.html#module-cutan.carve.sheet" title="cutan.carve.sheet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sheet</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.sheet.html#module-cutan.carve.sheet" title="cutan.carve.sheet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sheet</span></code></a></p></td>
 <td><p>A reference sheet becomes an art package: carve each region, set it on the rig (cutan#128).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="cutan.carve.superres.html#module-cutan.carve.superres" title="cutan.carve.superres"><code class="xref py py-obj docutils literal notranslate"><span class="pre">superres</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="cutan.carve.superres.html#module-cutan.carve.superres" title="cutan.carve.superres"><code class="xref py py-obj docutils literal notranslate"><span class="pre">superres</span></code></a></p></td>
 <td><p>Super-resolution strategies: more pixels for a part carved from a low-resolution frame (cutan#110).</p></td>
 </tr>
 </tbody>
@@ -1381,6 +1410,7 @@ whole descriptor is valid.</p>
 <li><a :data-current="activeSection === '#cutan.carve.neck_cut'" class="reference internal" href="#cutan.carve.neck_cut"><code class="docutils literal notranslate"><span class="pre">neck_cut()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.carve.nine_slice'" class="reference internal" href="#cutan.carve.nine_slice"><code class="docutils literal notranslate"><span class="pre">nine_slice()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.carve.open_frame'" class="reference internal" href="#cutan.carve.open_frame"><code class="docutils literal notranslate"><span class="pre">open_frame()</span></code></a></li>
+<li><a :data-current="activeSection === '#cutan.carve.paint_out'" class="reference internal" href="#cutan.carve.paint_out"><code class="docutils literal notranslate"><span class="pre">paint_out()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.carve.pick_face'" class="reference internal" href="#cutan.carve.pick_face"><code class="docutils literal notranslate"><span class="pre">pick_face()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.carve.plate'" class="reference internal" href="#cutan.carve.plate"><code class="docutils literal notranslate"><span class="pre">plate()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.carve.register_matte'" class="reference internal" href="#cutan.carve.register_matte"><code class="docutils literal notranslate"><span class="pre">register_matte()</span></code></a></li>
@@ -1401,7 +1431,7 @@ whole descriptor is valid.</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=df9b7052"></script>
+<script src="../_static/documentation_options.js?v=1412e09f"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -28,6 +28,7 @@ cutan.carve
       split_parts
       write_prop
       add_landmark
+      paint_out
       youtube_id
    
    .. rubric:: Classes
@@ -70,6 +71,7 @@ cutan.carve
    :recursive:
 
    core
+   derive
    files
    framing
    generate

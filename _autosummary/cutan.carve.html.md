@@ -71,6 +71,7 @@ what is installed). Nothing here is imported by `import cutan`.
 | [`split_parts`](#cutan.carve.split_parts)(carving, parts, \*[, paint_out, ...])    | Lift `parts` (`{name: PartSpec}`, in draw order) off `carving`.                                                                                                             |
 | [`write_prop`](#cutan.carve.write_prop)(carved, folder, \*[, name, unit, ...])    | Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor.                                                                                           |
 | [`add_landmark`](#cutan.carve.add_landmark)(folder, name, at, \*[, bone, ...])      | Add the named point `name` under `bone` of the prop written in `folder`.                                                                                                    |
+| [`paint_out`](#cutan.carve.paint_out)(carving, region, \*[, grow, ...])          | `carving` with `region` painted over from its surroundings.                                                                                                                 |
 | [`youtube_id`](#cutan.carve.youtube_id)(url)                                      | The video id of a YouTube URL, else `None`.                                                                                                                                 |
 
 ### Classes
@@ -810,6 +811,28 @@ inside, which is not kept).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[`Image`, [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
+### cutan.carve.paint_out(carving, region, , grow=2, radius=7, keep_edge=3)
+
+`carving` with `region` painted over from its surroundings.
+
+region: a polygon in the **source’s** pixels (as `write_prop`’s landmarks
+: are), or a mask the size of the part (non-zero is painted)
+
+grow: source pixels to widen it by (lettering’s anti-aliased edge); this
+: and the two below are in source pixels, so an upscaled carving is treated
+  like the drawing it came from
+
+radius: how far the fill looks for its colour (OpenCV’s inpainting)
+keep_edge: pixels at the part’s rim never painted (its drawn outline)
+
+The alpha, the size and the anchor are unchanged, so as a state it stays in
+place. The result keeps the carving’s source and records the edit in
+`meta["derived"]`, which its provenance carries: the pixels are no longer
+only what the recipe cuts.
+
+* **Return type:**
+  [`Carving`](cutan.carve.core.html.md#cutan.carve.core.Carving)
+
 ### cutan.carve.pick_face(faces, pick='largest')
 
 One face of several: `largest`, `leftmost`, `rightmost` or `best` (score).
@@ -949,6 +972,7 @@ The video id of a YouTube URL, else `None`.
 
 | [`core`](cutan.carve.core.html.md#module-cutan.carve.core)             | The carve pipeline: an image (or a video frame) in, a matted, cleaned, provenance-carrying part out.   |
 |-------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| [`derive`](cutan.carve.derive.html.md#module-cutan.carve.derive)         | Derive another drawing of a carved object from the carving itself (cutan#116).                         |
 | [`files`](cutan.carve.files.html.md#module-cutan.carve.files)           | Whole-or-nothing file writes for the carve and generate steps (cutan#188).                             |
 | [`framing`](cutan.carve.framing.html.md#module-cutan.carve.framing)       | A picture in a carved frame, the frame sized to the picture: one prop, both sources kept.              |
 | [`generate`](cutan.carve.generate.html.md#module-cutan.carve.generate)     | Generated art: a prompt in, a keyed, fitted, provenance-carrying plate or part out (cutan#100).        |
