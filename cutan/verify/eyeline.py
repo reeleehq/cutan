@@ -179,24 +179,31 @@ def apply_looks(shot: Any, *, override: bool = False) -> Any:
 
     :func:`derive_looks` states the facing; this writes it. For every character of ``shot``
     whose ``overrides.looks_at`` names a placed entity of the shot (at a different ``x``) it
-    appends a ``SetAction`` of ``scale_x`` at 0 (``+1`` when the art faces the wanted way,
-    ``-1`` when it faces the other: the art faces ``overrides.faces`` when that is a single
-    facing, else right, the factory's drawing; the character's descriptor is not read here).
-    A character whose actions already set ``scale_x`` keeps the author's facing unless
-    ``override`` is true, which drops those sets and writes the derived one. A shot with no
-    declared look comes back unchanged (the same object).
+    appends a ``SetAction`` of ``scale_x`` at 0. A ``set`` of ``scale_x`` in a shot's own
+    actions is absolute in ``an`` (it replaces the placement's scale), so the value is the
+    character's ``stage.scale`` signed: positive when the art faces the wanted way, negative
+    when it faces the other (the art faces ``overrides.faces`` when that is a single facing,
+    else right, the factory's drawing; the character's descriptor is not read here). Only
+    characters look; a prop can be a target, never a looker.
+
+    A character whose actions already move ``scale_x`` keeps the author's facing. With
+    ``override`` true, a plain ``set`` of ``scale_x`` at 0 at the shot's top level is replaced by
+    the derived one; any other form (a tween, a later ``set``, or one nested in a composite such as
+    the ``parallel`` a turn emits) is the author animating the facing, and is kept whatever
+    ``override`` says. A shot with no declared look comes back unchanged (the same object).
     """
     from an.ir.schema import SetAction
 
     placed = [
-        Presence(e.id, x=_target_x(e, shot), looks_at=_declared_look(e))
+        Presence(
+            e.id,
+            x=_target_x(e, shot),
+            looks_at=_declared_look(e) if e.kind == "character" else None,
+        )
         for e in shot.entities
     ]
     wanted = derive_looks(placed)
-    art = {
-        e.id: art_facing((getattr(e, "overrides", None) or {}).get("faces"))
-        for e in shot.entities
-    }
+    by_id = {e.id: e for e in shot.entities}
 
     def is_scale_x(action: Any, who: str) -> bool:
         return (
@@ -204,18 +211,35 @@ def apply_looks(shot: Any, *, override: bool = False) -> Any:
             and getattr(action, "property", None) == "scale_x"
         )
 
+    def replaceable(action: Any, who: str) -> bool:
+        """A top-level plain ``set`` of ``who``'s ``scale_x`` at 0: what ``override`` replaces."""
+        return (
+            is_scale_x(action, who)
+            and isinstance(action, SetAction)
+            and not float(getattr(action, "at", 0.0) or 0.0)
+        )
+
     actions = list(shot.actions)
     added = []
     for who, toward in wanted.items():
-        if any(is_scale_x(a, who) for a in actions):
-            if not override:
+        authored = [
+            node for a in actions for node in iter_actions(a) if is_scale_x(node, who)
+        ]
+        if authored:
+            if not override or not all(
+                any(node is a and replaceable(a, who) for a in actions)
+                for node in authored
+            ):
                 continue
-            actions = [a for a in actions if not is_scale_x(a, who)]
+            actions = [a for a in actions if not replaceable(a, who)]
+        entity = by_id[who]
+        art = art_facing((getattr(entity, "overrides", None) or {}).get("faces"))
+        scale = float(entity.stage.scale) if entity.stage is not None else 1.0
         added.append(
             SetAction(
                 target=who,
                 property="scale_x",
-                value=1.0 if toward == art[who] else -1.0,
+                value=scale if toward == art else -scale,
                 at=0.0,
             )
         )
