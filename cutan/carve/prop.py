@@ -20,7 +20,8 @@ grip and its tip, a mug's handle) in the source's pixels, the same frame as
 ``anchors``), so a scene addresses it as ``<prop>@<name>`` (a joint's
 ``wheel@grip``), and a bone called :data:`GRIP` is where the hold verbs take
 the prop by default (an#502). Two landmarks give an axis: ``grip`` and ``tip``
-say which way the blade points from the hand.
+say which way the blade points from the hand. :func:`add_landmark` adds one to
+a prop already written, under any of its bones (an eye on a head).
 
 **A prop with states.** ``states=`` gives the base more drawings of the same
 object, one per state (a book ``closed``, ``open``, a page mid-turn; a lamp
@@ -61,7 +62,15 @@ from an.stage.props import PropDescriptor
 from cutan.carve.core import Carving
 from cutan.carve.parts import PartSet
 
-__all__ = ["BASE_SLOT", "GRIP", "ROOT_BONE", "STATE_SET", "PropState", "write_prop"]
+__all__ = [
+    "BASE_SLOT",
+    "GRIP",
+    "ROOT_BONE",
+    "STATE_SET",
+    "PropState",
+    "add_landmark",
+    "write_prop",
+]
 
 #: The bone every carved prop hangs from, at the carving's anchor.
 ROOT_BONE: str = "root"
@@ -401,3 +410,143 @@ def write_prop(
         save_png(image, folder / path)
     atomic_write(folder / "prop.json", text.encode("utf-8"))
     return doc
+
+
+def add_landmark(
+    folder: str | Path,
+    name: str,
+    at: Point,
+    *,
+    bone: str = ROOT_BONE,
+    frame: str = "part",
+    replace: bool = False,
+) -> PropDescriptor:
+    """Add the named point ``name`` under ``bone`` of the prop written in ``folder``.
+
+    The point is a slotless bone, as :func:`write_prop`'s ``landmarks`` are, so a
+    scene writes ``<prop>@<name>``.
+
+    at: with ``frame="part"`` (default), ``(x, y)`` in the pixels of the image
+        ``bone`` draws (``parts/<slot>.png``), as read off the file, **not** the
+        source pixels :func:`write_prop` takes; with ``frame="bone"``, view_box
+        units from ``bone`` itself. On a prop with states the pixels are those of
+        the drawing it shows by default.
+    bone: the bone it is placed from and recorded under. The point **turns with
+        that part only in a rig with** ``nesting: "bones"``; in the default flat
+        nesting, which :func:`write_prop` writes, it stays put on the prop (a
+        warning says so).
+    replace: move an existing point of that name (never a bone that draws, or
+        that other bones hang from)
+
+    Only the ``bones`` list of ``prop.json`` changes, and only if the result is a
+    valid prop.
+
+    >>> import numpy as np, tempfile
+    >>> img = np.full((60, 80, 3), 250, np.uint8); img[15:45, 20:60] = (30, 90, 200)
+    >>> from cutan.carve import carve
+    >>> folder = Path(tempfile.mkdtemp()) / "mug"
+    >>> _ = write_prop(carve(img, point=(30, 40)), folder, ours=True)
+    >>> doc = add_landmark(folder, "rim", (0.0, 0.0), frame="bone")
+    >>> [(b.name, b.parent) for b in doc.bones]
+    [('root', None), ('rim', 'root')]
+    """
+    path = Path(folder) / "prop.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    doc = PropDescriptor.model_validate(raw)
+    bones = {b.name: b for b in doc.bones}
+    if not _LANDMARK_NAME.fullmatch(name):
+        raise ValueError(
+            "a landmark's name is a letter or '_', then letters, digits, '_', '.', "
+            f"'-'; not {name!r}"
+        )
+    if bone not in bones:
+        raise ValueError(f"no bone {bone!r} in {path}: {sorted(bones)}")
+    if name in bones:
+        drawing = {slot.bone for slot in doc.slots}
+        if (
+            name == bone
+            or name in drawing
+            or any(b.parent == name for b in bones.values())
+        ):
+            raise ValueError(f"{name!r} is a bone of this prop, not a landmark")
+        if not replace:
+            raise ValueError(f"landmark {name!r} exists; pass replace=True to move it")
+    try:
+        x, y = (float(v) for v in at)
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise ValueError
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"landmark {name!r}: a point is two finite numbers (x, y), not {at!r}"
+        ) from None
+    if frame == "part":
+        x, y = _from_part_pixels(doc, Path(folder), bones[bone], (x, y))
+    elif frame != "bone":
+        raise ValueError(f"frame is 'part' or 'bone', not {frame!r}")
+    point = {
+        "name": name,
+        "parent": bone,
+        "x": round(x, 3) + 0.0,
+        "y": round(y, 3) + 0.0,
+    }
+    # the file as written, with one bone more: re-dumping the model would stamp
+    # defaults (and a newer schema version) onto a prop that never said them
+    kept = [b for b in raw.get("bones") or [] if b.get("name") != name]
+    if not raw.get("bones"):  # the model's default root, now that there is a list
+        kept = [b.model_dump(mode="json") for b in doc.bones]
+    edited = {**raw, "bones": [*kept, point]}
+    valid = PropDescriptor.model_validate(edited)
+    if bone != doc.bones[0].name and getattr(doc, "nesting", None) != "bones":
+        warnings.warn(
+            f"this prop's nesting is flat: {name!r} is placed on {bone!r}'s art but "
+            "does not turn with that part",
+            stacklevel=2,
+        )
+    atomic_write(path, json.dumps(edited, indent=2).encode("utf-8"))
+    return valid
+
+
+def _from_part_pixels(doc: PropDescriptor, folder: Path, bone, at: Point) -> Point:
+    """``at``, a pixel of the image ``bone`` draws, in view_box units from ``bone``,
+    by ``an``'s own rules for which drawing shows and how large it is."""
+    from an.stage.rig import attachment_box, drawn_attachment
+    from PIL import Image, UnidentifiedImageError
+
+    def refuse(why: str):
+        raise ValueError(
+            f"{why}: give the point in view_box units from {bone.name!r} with "
+            "frame='bone'"
+        )
+
+    slots = [s for s in doc.slots if s.bone == bone.name]
+    own = [s for s in slots if s.name == bone.name] or slots
+    if len(own) != 1:
+        refuse(f"bone {bone.name!r} draws {len(own)} parts, not one image")
+    if (bone.rotation_deg, bone.scale_x, bone.scale_y) != (0.0, 1.0, 1.0):
+        refuse(f"bone {bone.name!r} is turned or scaled at rest")
+    skin = doc.skins.get("default") or next(iter(doc.skins.values()), None)
+    drawn = drawn_attachment(doc, skin, own[0]) if skin else None
+    if drawn is None:
+        refuse(f"slot {own[0].name!r} has no drawing")
+    _, attachment = drawn
+    try:
+        with Image.open(folder / attachment.path) as image:
+            pixels_w, pixels_h = image.size
+    except (OSError, UnidentifiedImageError):
+        refuse(f"{attachment.path!r} is not an image whose pixels can be read")
+    width, height = attachment_box(
+        attachment.width, attachment.height, (pixels_w, pixels_h)
+    )
+    px, py = at
+    slack = LANDMARK_MARGIN * max(pixels_w, pixels_h)
+    if not (-slack <= px <= pixels_w + slack and -slack <= py <= pixels_h + slack):
+        warnings.warn(
+            f"{at} lies far outside {attachment.path} ({pixels_w}x{pixels_h} px): a "
+            "point in the source's pixels where the part's belong?",
+            stacklevel=3,
+        )
+    anchor_x, anchor_y = attachment.anchor
+    return (
+        attachment.x + (px / pixels_w - anchor_x) * width,
+        attachment.y + (py / pixels_h - anchor_y) * height,
+    )
