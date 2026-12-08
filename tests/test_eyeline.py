@@ -444,3 +444,15 @@ def test_a_wrong_facing_is_reported_alone_not_with_advice_that_undoes_it(project
     base = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", "carl")
     found = _eyeline(project, _gazing(base, "ned", 1.0), marks=("`looks_at`",))
     assert len(found) == 1 and "but faces left" in found[0]
+
+
+def test_an_unknown_emotion_does_not_crash_the_check(tmp_path):
+    """The bad preset is for its own check to report; this one only steps aside."""
+    root = init(tmp_path / "p")
+    for name in ("ned", "carl"):
+        new_character(
+            root / "assets" / "characters", name=name, seed=name, use_dicebear=False
+        )
+    shot = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl")
+    line = Dialogue(speaker="ned", text="hi", emotion="grumpyy", start=0, duration=1)
+    _eyeline(root, shot.model_copy(update={"dialogue": [line]}), marks=("",))
