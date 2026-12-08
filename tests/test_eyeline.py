@@ -14,6 +14,7 @@ from an.ir.validate import validate_semantic
 from an.project import init, load
 from cutan.characters.factory import new_character
 from cutan.verify.eyeline import Presence, cut_findings, derive_looks, facing_toward, look_findings, shot_findings
+from cutan.verify.eyeline import apply_looks
 
 
 @pytest.fixture(scope="module")
@@ -334,3 +335,112 @@ def test_apply_looks_flips_for_art_that_faces_left_and_skips_what_it_cannot_plac
     assert apply_looks(unplaced) is unplaced
     off = _looking(_shot("s", ("ned", -1.0)), "ned", "carl")  # the target is off screen
     assert apply_looks(off) is off
+
+
+# --- the pupils, and a held prop as the target (an#882) -----------------------------
+
+
+def test_pupils_that_only_point_away_from_the_target_are_reported():
+    from cutan.verify.eyeline import pupil_findings
+
+    present = [Presence("ana", x=-1.0, looks_at="ben"), Presence("ben", x=1.0)]
+    (f,) = pupil_findings(present, {"ana": [0.0, -0.9, -0.5]})
+    assert pupil_findings(present, {"ana": [0.0, 0.0, -0.9]}) == []  # a glance
+    assert f.entity == "ana" and "`gaze_x`" in f.message and "stands to its right" in f.message
+    assert pupil_findings(present, {"ana": [0.9]}) == []
+    assert pupil_findings(present, {"ana": [-0.9, 0.9]}) == []  # they get there
+    assert pupil_findings(present, {"ana": [-0.1]}) == []  # no look at all
+    assert pupil_findings(present, {"ana": [-0.1]}, min_gaze=0.05)
+    assert pupil_findings(present, {"ana": []}) == []
+    assert pupil_findings(present, {"ben": [-0.9]}) == []  # declares nothing
+
+
+def _gazing(shot, who, value):
+    from cutan.expression.registration import expression
+
+    gaze = expression(who, None, axes={"gaze_x": value}, blend=0.0)
+    return shot.model_copy(update={"actions": [*shot.actions, gaze]})
+
+
+@pytest.mark.parametrize("profile", [True, False])
+def test_validate_judges_authored_gaze_in_profile_and_in_front(project, profile):
+    marks = ("its pupils",)
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0), profile=profile), "ned", "carl")
+    (msg,) = _eyeline(project, _gazing(base, "ned", -1.0), marks=marks)
+    assert "'ned' looks at 'carl'" in msg and "point left" in msg
+    assert _eyeline(project, _gazing(base, "ned", 1.0), marks=marks) == []
+    assert _eyeline(project, base, marks=marks) == []  # no authored gaze
+
+
+def test_a_mirrored_character_mirrors_its_pupils(project):
+    marks = ("its pupils",)
+    # ned is mirrored (scale_x -1): `gaze_x` +1 points left on screen, -1 right
+    base = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0), profile=False), "ned", "carl")
+    assert _eyeline(project, _gazing(base, "ned", 1.0), marks=marks)
+    assert _eyeline(project, _gazing(base, "ned", -1.0), marks=marks) == []
+
+
+def test_gaze_nobody_sees_is_not_judged(project):
+    base = _looking(
+        _shot("s", ("ned", -1.0), ("carl", 1.0), profile=False,
+              actions=[SetAction(target="ned", property="view", value="back", at=0.0)]),
+        "ned", "carl",
+    )
+    assert _eyeline(project, _gazing(base, "ned", -1.0), marks=("its pupils",)) == []
+
+
+def _with_held_cup(shot, ref, *, cup_x=None):
+    stage = {"at": (cup_x, 0.0)} if cup_x is not None else None
+    cup = AssetRef(kind="prop", id="cup", store="props", ref="cup", stage=stage, overrides={"held_by": ref})
+    return shot.model_copy(update={"entities": [*shot.entities, cup]})
+
+
+@pytest.mark.parametrize("ref", ["carl", "carl/hand_r", "carl@hand"])
+def test_a_held_prop_is_looked_at_where_its_holder_stands(project, ref):
+    base = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", "cup")
+    # the cup's own `at` says left of ned; its holder, who wins, is to his right
+    (msg,) = _eyeline(project, _with_held_cup(base, ref, cup_x=-5.0), marks=("`looks_at`",))
+    assert "'ned' looks at 'cup'" in msg and "right" in msg
+
+
+@pytest.mark.parametrize("ref", ["ground@3", "world@3,0", "carl@surface", "nobody/hand_r"])
+def test_a_prop_held_somewhere_unknown_is_not_judged(project, ref):
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "cup")
+    assert _eyeline(project, _with_held_cup(base, ref, cup_x=-5.0), marks=("`looks_at`",)) == []
+
+
+def test_a_prop_lying_on_the_ground_keeps_its_own_at(project):
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "cup")
+    (msg,) = _eyeline(project, _with_held_cup(base, "ground", cup_x=-5.0), marks=("`looks_at`",))
+    assert "stands to its left" in msg
+
+
+def test_a_prop_a_hold_verb_moves_is_not_judged(project):
+    from an.ir.holds import ReleaseAction
+
+    base = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", "cup")
+    shot = _with_held_cup(base, "carl/hand_r")
+    shot = shot.model_copy(update={"actions": [*shot.actions, ReleaseAction(item="cup")]})
+    assert _eyeline(project, shot, marks=("`looks_at`",)) == []
+
+
+def test_apply_looks_turns_toward_a_held_props_holder():
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "cup")
+    shot = _with_held_cup(base, "carl/hand_r", cup_x=-5.0)
+    (added,) = [a for a in apply_looks(shot).actions if getattr(a, "property", None) == "scale_x"]
+    assert added.target == "ned" and added.value == 1.0
+
+
+def test_a_glance_away_is_not_reported(project):
+    from cutan.expression.registration import expression
+
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0), duration=3.0), "ned", "carl")
+    glance = expression("ned", None, axes={"gaze_x": -0.8}, blend=0.0, duration=0.4)
+    shot = base.model_copy(update={"actions": [*base.actions, glance]})
+    assert _eyeline(project, shot, marks=("its pupils",)) == []
+
+
+def test_a_wrong_facing_is_reported_alone_not_with_advice_that_undoes_it(project):
+    base = _looking(_shot("s", ("ned", -1.0, True), ("carl", 1.0)), "ned", "carl")
+    found = _eyeline(project, _gazing(base, "ned", 1.0), marks=("`looks_at`",))
+    assert len(found) == 1 and "but faces left" in found[0]
