@@ -73,6 +73,7 @@ from cutan.carve.mattes import (
 from cutan.carve.framing import DropShadow, framed, nine_slice, open_frame
 from cutan.carve.parts import Part, PartSet, PartSpec, split_parts
 from cutan.carve.plate import FILLS, PlateQuality, plate
+from cutan.carve.derive import paint_out
 from cutan.carve.prop import STATE_SET, PropState, add_landmark, write_prop
 from cutan.carve.provenance import frame_source, youtube_id
 from cutan.carve.superres import (
@@ -132,5 +133,6 @@ __all__ = [
     "STATE_SET",
     "write_prop",
     "add_landmark",
+    "paint_out",
     "youtube_id",
 ]
