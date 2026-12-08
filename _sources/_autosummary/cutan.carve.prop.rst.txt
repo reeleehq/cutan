@@ -17,6 +17,7 @@ cutan.carve.prop
 
    .. autosummary::
    
+      add_landmark
       write_prop
    
    .. rubric:: Classes

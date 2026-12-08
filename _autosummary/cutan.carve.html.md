@@ -70,6 +70,7 @@ what is installed). Nothing here is imported by `import cutan`.
 | [`register_superres`](#cutan.carve.register_superres)(name, factory)                     | Make `factory(**settings)` the strategy `name` (what its recipes replay by).                                                                                                |
 | [`split_parts`](#cutan.carve.split_parts)(carving, parts, \*[, paint_out, ...])    | Lift `parts` (`{name: PartSpec}`, in draw order) off `carving`.                                                                                                             |
 | [`write_prop`](#cutan.carve.write_prop)(carved, folder, \*[, name, unit, ...])    | Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor.                                                                                           |
+| [`add_landmark`](#cutan.carve.add_landmark)(folder, name, at, \*[, bone, ...])      | Add the named point `name` under `bone` of the prop written in `folder`.                                                                                                    |
 | [`youtube_id`](#cutan.carve.youtube_id)(url)                                      | The video id of a YouTube URL, else `None`.                                                                                                                                 |
 
 ### Classes
@@ -476,6 +477,44 @@ The strategy’s name under `"superres"` and its settings, plain JSON.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### cutan.carve.add_landmark(folder, name, at, , bone='root', frame='part', replace=False)
+
+Add the named point `name` under `bone` of the prop written in `folder`.
+
+The point is a slotless bone, as [`write_prop()`](#cutan.carve.write_prop)’s `landmarks` are, so a
+scene writes `<prop>@<name>`.
+
+at: with `frame="part"` (default), `(x, y)` in the pixels of the image
+: `bone` draws (`parts/<slot>.png`), as read off the file, **not** the
+  source pixels [`write_prop()`](#cutan.carve.write_prop) takes; with `frame="bone"`, view_box
+  units from `bone` itself. On a prop with states the pixels are those of
+  the drawing it shows by default.
+
+bone: the bone it is placed from and recorded under. The point \*\*turns with
+: that part only in a rig with\*\* `nesting: "bones"`; in the default flat
+  nesting, which [`write_prop()`](#cutan.carve.write_prop) writes, it stays put on the prop (a
+  warning says so).
+
+replace: move an existing point of that name (never a bone that draws, or
+: that other bones hang from)
+
+Only the `bones` list of `prop.json` changes, and only if the result is a
+valid prop.
+
+```pycon
+>>> import numpy as np, tempfile
+>>> img = np.full((60, 80, 3), 250, np.uint8); img[15:45, 20:60] = (30, 90, 200)
+>>> from cutan.carve import carve
+>>> folder = Path(tempfile.mkdtemp()) / "mug"
+>>> _ = write_prop(carve(img, point=(30, 40)), folder, ours=True)
+>>> doc = add_landmark(folder, "rim", (0.0, 0.0), frame="bone")
+>>> [(b.name, b.parent) for b in doc.bones]
+[('root', None), ('rim', 'root')]
+```
+
+* **Return type:**
+  `PropDescriptor`
 
 ### cutan.carve.as_matte(matte)
 

@@ -1,4 +1,4 @@
-> built 2026-12-08 09:47 UTC from d1713e3 (main) · cutan 0.0.142. Details: build_info.json
+> built 2026-12-08 10:41 UTC from 348fc23 (main) · cutan 0.0.143. Details: build_info.json
 
 # index.html.md
 
@@ -906,7 +906,7 @@ checkout of `cutan`:
 | [`run_bench`](_autosummary/cutan.bench.html.md#cutan.bench.run_bench)(\*\*kwargs)   | `an.bench.run.run_bench` over [`CUTOUT_FIXTURES`](_autosummary/cutan.bench.html.md#cutan.bench.CUTOUT_FIXTURES), rooted at this checkout.   |
 |--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
 
-### cutan.bench.CUTOUT_FIXTURES *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Fixture]* *= {'aa_probe': Fixture(path='misc/bench/corpus/aa_probe', prepare=None, expect_visual_kinds=frozenset({'rect'}), golden_frames=(0.0, 0.25), golden_note='the fourth bar sweeping horizontally (4,200 px). The three angled bars are pinned and do not move — they are the AA subject.'), 'dialogue': Fixture(path='misc/bench/corpus/dialogue', prepare=None, expect_visual_kinds=frozenset({'eye', 'mouth', 'ellipse', 'rect'}), golden_frames=(0.0, 0.6), golden_note="the mouth mid-line: frame 14 sits on the \`h\`/\`a\` of 'shape' and shows \`A\`, the winner of its 0.14 s window under the an#97 vote; the old drop-not-hold condenser showed \`C\` there, having dropped the \`D\` and \`A\` that followed inside the window. Frame 0 shows \`E\` — the winner of the first window, after the lead pulled the line's opening cues to 0 — where the old path showed the rest. The head is lifted 34 px above its rest by an absolute \`set\` so the placeholder rig's mouth clears the torso. The second golden sits INSIDE the spoken interval; \`single_character\`'s second golden samples after its line ends (its first, at t=0, is on the led first shape) and \`promote_demo\` renders mute in the bench (no visemes in its IR, by design). The visemes are the offline provider's, stamped into the committed ir/scene.json; the bench renders with auto_audio=False and reads them from there."), 'expressions': Fixture(path='misc/bench/corpus/expressions', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.125, 0.375, 0.625, 0.875, 1.125, 1.375, 1.625, 1.875), golden_note="eight 0.25 s shots of one silent synthesized character holding one expression preset each (neutral, happy, sad, angry, surprised, afraid, thinking, skeptical — the two presets whose faces differ only by a mouth form the silent rest does not show, disgusted and amused, are left out), sampled at each shot's mid-frame (an#98). What moves between goldens is the FACE SOLVER's output alone: brow height and angle, the eyelid key, and the mouth form's rest. The character is named \`face\` because its seeded blink phase puts no blink window inside any 0.25 s shot (the blink clock restarts per shot), so no golden straddles a blink; it is lowered by an absolute \`set face y\` so the head clears the frame's top edge at 320x240. Its rig is committed whole (parts and descriptor, \`viseme@happy\`/\`viseme@sad\` variants included) and, since an#99, the eye stack (sclera/pupil/lid slots, a filled closed lid, \`gaze_travel\`), so the pupils also make their seeded ambient saccades — sub-pixel at 320x240 and inside the face crop. The pairwise distinguishability test in tests/test_expression_goldens.py reads these same PNGs."), 'graded_field': Fixture(path='misc/bench/corpus/graded_field', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 0.1667), golden_note='the white marker sweeping across the gradient (6,270 px). Frame 4, not the obvious mid-scene frame 6: the marker advances by a sub-pixel step, so on frames 0, 1, 6, 8 and 11 it lands on an exact pixel boundary and AA-off changes ZERO pixels there. A blessed pair that no available mutation can move is a gate that cannot go red.'), 'multi_shot': Fixture(path='misc/bench/corpus/multi_shot', prepare=None, expect_visual_kinds=frozenset({'ellipse', 'rect'}), golden_frames=(0.0, 0.25), golden_note='the whole picture: 0.25s is the FIRST frame of the second shot, so the pair spans the concat boundary (75,050 px). A golden pair inside one shot would not notice a shot rendered in the wrong order.'), 'promote_demo': Fixture(path='examples/promote_demo', prepare=<function \_prepare_promote_demo>, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 2.9167), golden_note="a blink — the compiled eyelid swap shows the closed-eye art at t=2.9167 (an earlier note blamed 'the idle animation', which nothing on the render path consumes). Measured: frame 0 against duration/2 differs by exactly ZERO pixels here, so the obvious second time would have blessed one image twice."), 'saturated_outline': Fixture(path='misc/bench/corpus/saturated_outline', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 0.25), golden_note='the head plate rotating through 0.3 rad (1,187 px).'), 'single_character': Fixture(path='examples/single_character', prepare=<function \_declare_procedural_rig.<locals>.prepare>, expect_visual_kinds=frozenset({'ellipse', 'rect'}), golden_frames=(0.0, 1.0), golden_note='a blink (the compiled scale_y squash on the procedural eyes) plus, since an#97, the mouth: 253 pixels differ, 172 from the blink and 81 from the mouth (frame 0 shows the led first shape of the 0.71 s line, frame 24 the closed rest after it, which the frame-ceiled window now samples). Blinks occupy 3.5% of frames, so before the lead frame 0 against duration/2 was a pixel-identical pair on this scene; the mouth now separates them by 81 px.')}*
+### cutan.bench.CUTOUT_FIXTURES *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Fixture]* *= {'aa_probe': Fixture(path='misc/bench/corpus/aa_probe', prepare=None, expect_visual_kinds=frozenset({'rect'}), golden_frames=(0.0, 0.25), golden_note='the fourth bar sweeping horizontally (4,200 px). The three angled bars are pinned and do not move — they are the AA subject.'), 'dialogue': Fixture(path='misc/bench/corpus/dialogue', prepare=None, expect_visual_kinds=frozenset({'ellipse', 'eye', 'rect', 'mouth'}), golden_frames=(0.0, 0.6), golden_note="the mouth mid-line: frame 14 sits on the \`h\`/\`a\` of 'shape' and shows \`A\`, the winner of its 0.14 s window under the an#97 vote; the old drop-not-hold condenser showed \`C\` there, having dropped the \`D\` and \`A\` that followed inside the window. Frame 0 shows \`E\` — the winner of the first window, after the lead pulled the line's opening cues to 0 — where the old path showed the rest. The head is lifted 34 px above its rest by an absolute \`set\` so the placeholder rig's mouth clears the torso. The second golden sits INSIDE the spoken interval; \`single_character\`'s second golden samples after its line ends (its first, at t=0, is on the led first shape) and \`promote_demo\` renders mute in the bench (no visemes in its IR, by design). The visemes are the offline provider's, stamped into the committed ir/scene.json; the bench renders with auto_audio=False and reads them from there."), 'expressions': Fixture(path='misc/bench/corpus/expressions', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.125, 0.375, 0.625, 0.875, 1.125, 1.375, 1.625, 1.875), golden_note="eight 0.25 s shots of one silent synthesized character holding one expression preset each (neutral, happy, sad, angry, surprised, afraid, thinking, skeptical — the two presets whose faces differ only by a mouth form the silent rest does not show, disgusted and amused, are left out), sampled at each shot's mid-frame (an#98). What moves between goldens is the FACE SOLVER's output alone: brow height and angle, the eyelid key, and the mouth form's rest. The character is named \`face\` because its seeded blink phase puts no blink window inside any 0.25 s shot (the blink clock restarts per shot), so no golden straddles a blink; it is lowered by an absolute \`set face y\` so the head clears the frame's top edge at 320x240. Its rig is committed whole (parts and descriptor, \`viseme@happy\`/\`viseme@sad\` variants included) and, since an#99, the eye stack (sclera/pupil/lid slots, a filled closed lid, \`gaze_travel\`), so the pupils also make their seeded ambient saccades — sub-pixel at 320x240 and inside the face crop. The pairwise distinguishability test in tests/test_expression_goldens.py reads these same PNGs."), 'graded_field': Fixture(path='misc/bench/corpus/graded_field', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 0.1667), golden_note='the white marker sweeping across the gradient (6,270 px). Frame 4, not the obvious mid-scene frame 6: the marker advances by a sub-pixel step, so on frames 0, 1, 6, 8 and 11 it lands on an exact pixel boundary and AA-off changes ZERO pixels there. A blessed pair that no available mutation can move is a gate that cannot go red.'), 'multi_shot': Fixture(path='misc/bench/corpus/multi_shot', prepare=None, expect_visual_kinds=frozenset({'ellipse', 'rect'}), golden_frames=(0.0, 0.25), golden_note='the whole picture: 0.25s is the FIRST frame of the second shot, so the pair spans the concat boundary (75,050 px). A golden pair inside one shot would not notice a shot rendered in the wrong order.'), 'promote_demo': Fixture(path='examples/promote_demo', prepare=<function \_prepare_promote_demo>, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 2.9167), golden_note="a blink — the compiled eyelid swap shows the closed-eye art at t=2.9167 (an earlier note blamed 'the idle animation', which nothing on the render path consumes). Measured: frame 0 against duration/2 differs by exactly ZERO pixels here, so the obvious second time would have blessed one image twice."), 'saturated_outline': Fixture(path='misc/bench/corpus/saturated_outline', prepare=None, expect_visual_kinds=frozenset({'svg_sprite'}), golden_frames=(0.0, 0.25), golden_note='the head plate rotating through 0.3 rad (1,187 px).'), 'single_character': Fixture(path='examples/single_character', prepare=<function \_declare_procedural_rig.<locals>.prepare>, expect_visual_kinds=frozenset({'ellipse', 'rect'}), golden_frames=(0.0, 1.0), golden_note='a blink (the compiled scale_y squash on the procedural eyes) plus, since an#97, the mouth: 253 pixels differ, 172 from the blink and 81 from the mouth (frame 0 shows the led first shape of the 0.71 s line, frame 24 the closed rest after it, which the frame-ceiled window now samples). Blinks occupy 3.5% of frames, so before the lead frame 0 against duration/2 was a pixel-identical pair on this scene; the mouth now separates them by 81 px.')}*
 
 the descriptor
 (SVG-sprite) path is 12x more sensitive to a rasteriser flip than the
@@ -2251,6 +2251,7 @@ what is installed). Nothing here is imported by `import cutan`.
 | [`register_superres`](_autosummary/cutan.carve.html.md#cutan.carve.register_superres)(name, factory)                     | Make `factory(**settings)` the strategy `name` (what its recipes replay by).                                                                                                |
 | [`split_parts`](_autosummary/cutan.carve.html.md#cutan.carve.split_parts)(carving, parts, \*[, paint_out, ...])    | Lift `parts` (`{name: PartSpec}`, in draw order) off `carving`.                                                                                                             |
 | [`write_prop`](_autosummary/cutan.carve.html.md#cutan.carve.write_prop)(carved, folder, \*[, name, unit, ...])    | Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor.                                                                                           |
+| [`add_landmark`](_autosummary/cutan.carve.html.md#cutan.carve.add_landmark)(folder, name, at, \*[, bone, ...])      | Add the named point `name` under `bone` of the prop written in `folder`.                                                                                                    |
 | [`youtube_id`](_autosummary/cutan.carve.html.md#cutan.carve.youtube_id)(url)                                      | The video id of a YouTube URL, else `None`.                                                                                                                                 |
 
 ### Classes
@@ -2657,6 +2658,44 @@ The strategy’s name under `"superres"` and its settings, plain JSON.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### cutan.carve.add_landmark(folder, name, at, , bone='root', frame='part', replace=False)
+
+Add the named point `name` under `bone` of the prop written in `folder`.
+
+The point is a slotless bone, as [`write_prop()`](_autosummary/cutan.carve.html.md#cutan.carve.write_prop)’s `landmarks` are, so a
+scene writes `<prop>@<name>`.
+
+at: with `frame="part"` (default), `(x, y)` in the pixels of the image
+: `bone` draws (`parts/<slot>.png`), as read off the file, **not** the
+  source pixels [`write_prop()`](_autosummary/cutan.carve.html.md#cutan.carve.write_prop) takes; with `frame="bone"`, view_box
+  units from `bone` itself. On a prop with states the pixels are those of
+  the drawing it shows by default.
+
+bone: the bone it is placed from and recorded under. The point \*\*turns with
+: that part only in a rig with\*\* `nesting: "bones"`; in the default flat
+  nesting, which [`write_prop()`](_autosummary/cutan.carve.html.md#cutan.carve.write_prop) writes, it stays put on the prop (a
+  warning says so).
+
+replace: move an existing point of that name (never a bone that draws, or
+: that other bones hang from)
+
+Only the `bones` list of `prop.json` changes, and only if the result is a
+valid prop.
+
+```pycon
+>>> import numpy as np, tempfile
+>>> img = np.full((60, 80, 3), 250, np.uint8); img[15:45, 20:60] = (30, 90, 200)
+>>> from cutan.carve import carve
+>>> folder = Path(tempfile.mkdtemp()) / "mug"
+>>> _ = write_prop(carve(img, point=(30, 40)), folder, ours=True)
+>>> doc = add_landmark(folder, "rim", (0.0, 0.0), frame="bone")
+>>> [(b.name, b.parent) for b in doc.bones]
+[('root', None), ('rim', 'root')]
+```
+
+* **Return type:**
+  `PropDescriptor`
 
 ### cutan.carve.as_matte(matte)
 
@@ -3467,7 +3506,8 @@ grip and its tip, a mug’s handle) in the source’s pixels, the same frame as
 `anchors`), so a scene addresses it as `<prop>@<name>` (a joint’s
 `wheel@grip`), and a bone called [`GRIP`](_autosummary/cutan.carve.prop.html.md#cutan.carve.prop.GRIP) is where the hold verbs take
 the prop by default (an#502). Two landmarks give an axis: `grip` and `tip`
-say which way the blade points from the hand.
+say which way the blade points from the hand. [`add_landmark()`](_autosummary/cutan.carve.prop.html.md#cutan.carve.prop.add_landmark) adds one to
+a prop already written, under any of its bones (an eye on a head).
 
 **A prop with states.** `states=` gives the base more drawings of the same
 object, one per state (a book `closed`, `open`, a page mid-turn; a lamp
@@ -3498,8 +3538,9 @@ carving’s source is kept beside it as `extra.carved_from` either way.
 
 ### Functions
 
-| [`write_prop`](_autosummary/cutan.carve.prop.html.md#cutan.carve.prop.write_prop)(carved, folder, \*[, name, unit, ...])   | Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor.   |
-|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`add_landmark`](_autosummary/cutan.carve.prop.html.md#cutan.carve.prop.add_landmark)(folder, name, at, \*[, bone, ...])   | Add the named point `name` under `bone` of the prop written in `folder`.          |
+|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`write_prop`](_autosummary/cutan.carve.prop.html.md#cutan.carve.prop.write_prop)(carved, folder, \*[, name, unit, ...]) | Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor. |
 
 ### Classes
 
@@ -3535,6 +3576,44 @@ The bone every carved prop hangs from, at the carving’s anchor.
 ### cutan.carve.prop.STATE_SET *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'state'*
 
 The swap set a prop’s `states=` are written as (`property: state` in a scene).
+
+### cutan.carve.prop.add_landmark(folder, name, at, , bone='root', frame='part', replace=False)
+
+Add the named point `name` under `bone` of the prop written in `folder`.
+
+The point is a slotless bone, as [`write_prop()`](_autosummary/cutan.carve.prop.html.md#cutan.carve.prop.write_prop)’s `landmarks` are, so a
+scene writes `<prop>@<name>`.
+
+at: with `frame="part"` (default), `(x, y)` in the pixels of the image
+: `bone` draws (`parts/<slot>.png`), as read off the file, **not** the
+  source pixels [`write_prop()`](_autosummary/cutan.carve.prop.html.md#cutan.carve.prop.write_prop) takes; with `frame="bone"`, view_box
+  units from `bone` itself. On a prop with states the pixels are those of
+  the drawing it shows by default.
+
+bone: the bone it is placed from and recorded under. The point \*\*turns with
+: that part only in a rig with\*\* `nesting: "bones"`; in the default flat
+  nesting, which [`write_prop()`](_autosummary/cutan.carve.prop.html.md#cutan.carve.prop.write_prop) writes, it stays put on the prop (a
+  warning says so).
+
+replace: move an existing point of that name (never a bone that draws, or
+: that other bones hang from)
+
+Only the `bones` list of `prop.json` changes, and only if the result is a
+valid prop.
+
+```pycon
+>>> import numpy as np, tempfile
+>>> img = np.full((60, 80, 3), 250, np.uint8); img[15:45, 20:60] = (30, 90, 200)
+>>> from cutan.carve import carve
+>>> folder = Path(tempfile.mkdtemp()) / "mug"
+>>> _ = write_prop(carve(img, point=(30, 40)), folder, ours=True)
+>>> doc = add_landmark(folder, "rim", (0.0, 0.0), frame="bone")
+>>> [(b.name, b.parent) for b in doc.bones]
+[('root', None), ('rim', 'root')]
+```
+
+* **Return type:**
+  `PropDescriptor`
 
 ### cutan.carve.prop.write_prop(carved, folder, , name=None, unit=None, max_side=None, display_name=None, source=None, ours=False, relicense=None, landmarks=None, states=None, state='default', state_set='state', overwrite=False)
 
@@ -17140,18 +17219,16 @@ the caller’s error, not the video’s.
 
 # About this build
 
-This documentation was built on **2026-12-08 09:47 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/d1713e3f16d439b926e48816196a444e2ef02350"><code>d1713e3</code></a> on branch <code>main</code>, for **cutan 0.0.142** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 10:41 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/348fc23a755d1d351dbdd1b7184fe4c7c70d5bd1"><code>348fc23</code></a> on branch <code>main</code>, for **cutan 0.0.143** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.142) is behind the latest release on PyPI (0.0.143): `pip install cutan` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/cutan/commit/d1713e3f16d439b926e48816196a444e2ef02350"><code>d1713e3f16d439b926e48816196a444e2ef02350</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/cutan/commit/348fc23a755d1d351dbdd1b7184fe4c7c70d5bd1"><code>348fc23a755d1d351dbdd1b7184fe4c7c70d5bd1</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -17162,9 +17239,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/cutan</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/cutan/actions/runs/48031744153">48031744153</a>       |
+| Run          | <a href="https://github.com/reeleehq/cutan/actions/runs/48040998525">48040998525</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>d1713e3f16d439b926e48816196a444e2ef02350</code> (in the history of the built commit) |
+| Event commit | <code>348fc23a755d1d351dbdd1b7184fe4c7c70d5bd1</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -17189,13 +17266,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/cutan/0.0.143/">0.0.143</a>, newer than the documented version (0.0.142).
+Latest release: <a href="https://pypi.org/project/cutan/0.0.143/">0.0.143</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/cutan && cd cutan
-git checkout d1713e3f16d439b926e48816196a444e2ef02350
+git checkout 348fc23a755d1d351dbdd1b7184fe4c7c70d5bd1
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

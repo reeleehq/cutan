@@ -24,7 +24,8 @@ grip and its tip, a mug’s handle) in the source’s pixels, the same frame as
 `anchors`), so a scene addresses it as `<prop>@<name>` (a joint’s
 `wheel@grip`), and a bone called [`GRIP`](#cutan.carve.prop.GRIP) is where the hold verbs take
 the prop by default (an#502). Two landmarks give an axis: `grip` and `tip`
-say which way the blade points from the hand.
+say which way the blade points from the hand. [`add_landmark()`](#cutan.carve.prop.add_landmark) adds one to
+a prop already written, under any of its bones (an eye on a head).
 
 **A prop with states.** `states=` gives the base more drawings of the same
 object, one per state (a book `closed`, `open`, a page mid-turn; a lamp
@@ -55,8 +56,9 @@ carving’s source is kept beside it as `extra.carved_from` either way.
 
 ### Functions
 
-| [`write_prop`](#cutan.carve.prop.write_prop)(carved, folder, \*[, name, unit, ...])   | Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor.   |
-|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`add_landmark`](#cutan.carve.prop.add_landmark)(folder, name, at, \*[, bone, ...])   | Add the named point `name` under `bone` of the prop written in `folder`.          |
+|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`write_prop`](#cutan.carve.prop.write_prop)(carved, folder, \*[, name, unit, ...]) | Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor. |
 
 ### Classes
 
@@ -92,6 +94,44 @@ The bone every carved prop hangs from, at the carving’s anchor.
 ### cutan.carve.prop.STATE_SET *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'state'*
 
 The swap set a prop’s `states=` are written as (`property: state` in a scene).
+
+### cutan.carve.prop.add_landmark(folder, name, at, , bone='root', frame='part', replace=False)
+
+Add the named point `name` under `bone` of the prop written in `folder`.
+
+The point is a slotless bone, as [`write_prop()`](#cutan.carve.prop.write_prop)’s `landmarks` are, so a
+scene writes `<prop>@<name>`.
+
+at: with `frame="part"` (default), `(x, y)` in the pixels of the image
+: `bone` draws (`parts/<slot>.png`), as read off the file, **not** the
+  source pixels [`write_prop()`](#cutan.carve.prop.write_prop) takes; with `frame="bone"`, view_box
+  units from `bone` itself. On a prop with states the pixels are those of
+  the drawing it shows by default.
+
+bone: the bone it is placed from and recorded under. The point \*\*turns with
+: that part only in a rig with\*\* `nesting: "bones"`; in the default flat
+  nesting, which [`write_prop()`](#cutan.carve.prop.write_prop) writes, it stays put on the prop (a
+  warning says so).
+
+replace: move an existing point of that name (never a bone that draws, or
+: that other bones hang from)
+
+Only the `bones` list of `prop.json` changes, and only if the result is a
+valid prop.
+
+```pycon
+>>> import numpy as np, tempfile
+>>> img = np.full((60, 80, 3), 250, np.uint8); img[15:45, 20:60] = (30, 90, 200)
+>>> from cutan.carve import carve
+>>> folder = Path(tempfile.mkdtemp()) / "mug"
+>>> _ = write_prop(carve(img, point=(30, 40)), folder, ours=True)
+>>> doc = add_landmark(folder, "rim", (0.0, 0.0), frame="bone")
+>>> [(b.name, b.parent) for b in doc.bones]
+[('root', None), ('rim', 'root')]
+```
+
+* **Return type:**
+  `PropDescriptor`
 
 ### cutan.carve.prop.write_prop(carved, folder, , name=None, unit=None, max_side=None, display_name=None, source=None, ours=False, relicense=None, landmarks=None, states=None, state='default', state_set='state', overwrite=False)
 

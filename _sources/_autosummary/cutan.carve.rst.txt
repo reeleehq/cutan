@@ -27,6 +27,7 @@ cutan.carve
       register_superres
       split_parts
       write_prop
+      add_landmark
       youtube_id
    
    .. rubric:: Classes
