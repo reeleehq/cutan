@@ -331,6 +331,7 @@ def write_prop(
     else:
         attach(BASE_SLOT, ROOT_BONE, carving.image, carving.anchor, 0)
     asset_sets: dict[str, dict[str, str]] = {}
+    derived_states: dict[str, Any] = {}
     if states:
         if BASE_SLOT not in attachments:
             raise ValueError(
@@ -349,6 +350,8 @@ def write_prop(
         for sname, value in states.items():
             st = value if isinstance(value, PropState) else PropState(value)
             art = st.art
+            if isinstance(art.meta.get("derived"), list):
+                derived_states[sname] = art.meta["derived"]
             sunit = st.unit if st.unit is not None else unit * carving.scale / art.scale
             if sunit <= 0:
                 raise ValueError(f"state {sname!r}: unit must be positive, not {sunit}")
@@ -398,6 +401,7 @@ def write_prop(
                     "anchor": list(carving.anchor),
                     # a key starting with "_" is in-memory only (a plate's mask)
                     **{k: v for k, v in carving.meta.items() if not k.startswith("_")},
+                    **({"derived_states": derived_states} if derived_states else {}),
                 }
             },
         }

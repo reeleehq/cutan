@@ -207,6 +207,12 @@ class Carving:
             "quality": self.quality.as_dict(),
             "region_in_source": self.meta.get("region_in_source"),
             "source_to_part": self.meta.get("source_to_part"),
+            # edits made after the carve (:func:`cutan.carve.paint_out`)
+            **(
+                {"derived": self.meta["derived"]}
+                if isinstance(self.meta.get("derived"), list)
+                else {}
+            ),
         }
         return self.source.model_copy(update={"extra": extra})
 
