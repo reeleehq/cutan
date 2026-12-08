@@ -456,3 +456,68 @@ def test_an_unknown_emotion_does_not_crash_the_check(tmp_path):
     shot = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl")
     line = Dialogue(speaker="ned", text="hi", emotion="grumpyy", start=0, duration=1)
     _eyeline(root, shot.model_copy(update={"dialogue": [line]}), marks=("",))
+
+
+# --- apply_looks keeps the placed size, the author's animated facing, and props still ----
+
+
+def _scaled(shot, who, scale):
+    refs = [
+        e.model_copy(update={"stage": e.stage.model_copy(update={"scale": scale})}) if e.id == who else e
+        for e in shot.entities
+    ]
+    return shot.model_copy(update={"entities": refs})
+
+
+def test_apply_looks_keeps_the_placed_scale_and_only_signs_it():
+    from cutan.verify.eyeline import apply_looks
+
+    right = _scaled(_looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl"), "ned", 0.5)
+    (a,) = [a for a in apply_looks(right).actions if a.property == "scale_x"]
+    assert a.value == 0.5  # an's own-action scale_x is absolute: 1.0 would stretch ned
+    left = _scaled(_looking(_shot("s", ("ned", 1.0), ("carl", -1.0)), "ned", "carl"), "ned", 0.5)
+    (b,) = [b for b in apply_looks(left).actions if b.property == "scale_x"]
+    assert b.value == -0.5
+
+
+def test_apply_looks_never_overrules_a_facing_nested_in_a_composite():
+    from an.ir.compose import parallel
+
+    from cutan.verify.eyeline import apply_looks
+
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl")
+    turn = parallel(SetAction(target="ned", property="scale_x", value=-1.0, at=0.0))
+    shot = base.model_copy(update={"actions": [*base.actions, turn]})
+    assert apply_looks(shot) is shot
+    assert apply_looks(shot, override=True) is shot
+
+
+def test_apply_looks_override_keeps_a_later_turn():
+    from cutan.verify.eyeline import apply_looks
+
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl")
+    later = SetAction(target="ned", property="scale_x", value=-1.0, at=1.0)
+    shot = base.model_copy(update={"actions": [*base.actions, later]})
+    assert apply_looks(shot, override=True) is shot
+
+
+def test_a_prop_that_declares_a_look_is_not_turned():
+    from cutan.verify.eyeline import apply_looks
+
+    base = _shot("s", ("carl", 1.0))
+    lamp = AssetRef(kind="prop", id="lamp", store="props", ref="lamp", stage={"at": (-1.0, 0.0)},
+                    overrides={"looks_at": "carl"})  # fmt: skip
+    shot = base.model_copy(update={"entities": [*base.entities, lamp]})
+    assert apply_looks(shot) is shot
+
+
+def test_apply_looks_keeps_an_event_timed_turn_and_leaves_a_world_shot_alone():
+    from cutan.verify.eyeline import apply_looks
+
+    base = _looking(_shot("s", ("ned", -1.0), ("carl", 1.0)), "ned", "carl")
+    anchored = SetAction(target="ned", property="scale_x", value=-1.0, at=0.0,
+                         anchor={"when": "nap", "event": "pin"})  # fmt: skip
+    shot = base.model_copy(update={"actions": [*base.actions, anchored]})
+    assert apply_looks(shot, override=True) is shot
+    world = base.model_copy(update={"viewpoint": "two"})
+    assert apply_looks(world) is world
