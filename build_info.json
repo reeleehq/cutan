@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T11:29:01Z",
+  "built_at": "2026-12-08T12:06:35Z",
   "package": {
     "name": "cutan",
-    "version": "0.0.144",
+    "version": "0.0.145",
     "display_name": "cutan",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "9a9eb4d0a33da785151f226d29c67275918aaa4d",
-    "short_commit": "9a9eb4d",
+    "commit": "5d722e98ad66469ac42fe9f6d0c99e570c05f063",
+    "short_commit": "5d722e9",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/cutan",
-    "commit_url": "https://github.com/reeleehq/cutan/commit/9a9eb4d0a33da785151f226d29c67275918aaa4d",
+    "commit_url": "https://github.com/reeleehq/cutan/commit/5d722e98ad66469ac42fe9f6d0c99e570c05f063",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/cutan",
-    "sha": "9a9eb4d0a33da785151f226d29c67275918aaa4d",
+    "sha": "5d722e98ad66469ac42fe9f6d0c99e570c05f063",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48048814364",
-    "run_url": "https://github.com/reeleehq/cutan/actions/runs/48048814364",
+    "run_id": "48054898896",
+    "run_url": "https://github.com/reeleehq/cutan/actions/runs/48054898896",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.145",
+    "latest": "0.0.146",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/cutan && cd cutan\ngit checkout 9a9eb4d0a33da785151f226d29c67275918aaa4d\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/cutan && cd cutan\ngit checkout 5d722e98ad66469ac42fe9f6d0c99e570c05f063\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.144) is behind the latest release on PyPI (0.0.145): `pip install cutan` gives newer code than these docs describe."
+      "The documented version (0.0.145) is behind the latest release on PyPI (0.0.146): `pip install cutan` gives newer code than these docs describe."
     ]
   }
 }
