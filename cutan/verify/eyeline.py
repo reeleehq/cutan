@@ -12,8 +12,14 @@ carries (:func:`cutan.characters.play.facing_at`):
   is on, whoever speaks. ``looks_at`` is the constraint's declaration; the check
   compares the facing with the target's ``at``; the target may be a placed prop, not
   only a character, and :func:`derive_looks` states the facing a declaration asks for
-  (the constraint form); :func:`apply_looks` writes it into a shot as ``scale_x`` sets. The pupils' offset and a look at
-  something off screen is judged across the cut instead (:func:`offscreen_look_findings`).
+  (the constraint form); :func:`apply_looks` writes it into a shot as ``scale_x`` sets.
+  A prop the shot opens with in someone's hold (``overrides.held_by``) stands where its
+  holder does. A look at something off screen is judged across the cut instead
+  (:func:`offscreen_look_findings`).
+* **The pupils** (:func:`pupil_findings`, an#882): authored gaze (an ``expression``'s
+  ``gaze_x``) of a character that declares ``looks_at`` should point to the target's side
+  of the screen, mirroring included. This one judges a ``front`` view too, where gaze is
+  all that directs the eyes.
   A ``looks_at`` naming no entity of ANY shot of the scene is reported as a likely
   typo (:func:`unknown_look_findings`, an#882): off screen is fine, off the scene
   is not a place.
@@ -48,20 +54,33 @@ from __future__ import annotations
 
 import difflib
 from dataclasses import dataclass
-from typing import Any, Callable, Collection, Optional, Sequence
+from typing import Any, Callable, Collection, Mapping, Optional, Sequence
 
 from an.ir.validate import rig_document
+from an.ir.compose import iter_actions
+from an.ir.holds import GROUND, HOLD_ACTION_KINDS, SURFACE
+from an.stage.hold import ON_OVERRIDE
+from an.stage.solve import WORLD_REF
 from cutan.characters.checks import _turns_of
 from cutan.characters.schema import DIRECTIONAL_VIEWS
 from cutan.characters.play import art_facing, entity_faces, facing_at
 from cutan.characters.schema import DFLT_VIEW, CharacterDescriptor
+from cutan.expression.binding import ExpressionResolutionError, binding_for
+from cutan.expression.provider import DefaultExpressionProvider
 
 #: The ``overrides`` key that declares who a character looks at (catalogue C5).
 LOOKS_AT_KEY: str = "looks_at"
 #: What a character faces when nothing set it: the rig's rest (``scale_x`` > 0; the
 #: factory draws its profile facing the viewer's right).
 REST_DIRECTION: str = "right"
-#: The views that show a direction on screen; any other view is not judged.
+#: A gaze shallower than this (axis units, -1 to 1) points nowhere in particular.
+MIN_GAZE: float = 0.2
+#: The share of a shot the pupils must point away before it is more than a glance.
+MIN_AWAY_SHARE: float = 0.5
+#: The views in which no pupil shows.
+EYELESS_VIEWS: frozenset[str] = frozenset({"back"})
+#: How often authored gaze is sampled over a shot (Hz).
+_GAZE_SAMPLE_FPS: int = 12
 _OPPOSITE = {"left": "right", "right": "left"}
 
 
@@ -170,9 +189,8 @@ def apply_looks(shot: Any, *, override: bool = False) -> Any:
     from an.ir.schema import SetAction
 
     placed = [
-        Presence(e.id, x=float(e.stage.at[0]), looks_at=_declared_look(e))
+        Presence(e.id, x=_target_x(e, shot), looks_at=_declared_look(e))
         for e in shot.entities
-        if e.stage is not None and e.stage.at
     ]
     wanted = derive_looks(placed)
     art = {
@@ -230,6 +248,117 @@ def look_findings(present: Sequence[Presence]) -> list[EyelineFinding]:
             )
         )
     return out
+
+
+def pupil_findings(
+    present: Sequence[Presence],
+    gaze: Mapping[str, Sequence[float]],
+    *,
+    min_gaze: float = MIN_GAZE,
+    min_away_share: float = MIN_AWAY_SHARE,
+) -> list[EyelineFinding]:
+    """Authored pupils that point away from what the character says it looks at (an#882).
+
+    ``gaze`` maps an entity to its horizontal pupil offsets ON SCREEN, sampled evenly
+    over the shot (positive: the viewer's right; mirroring already applied). Offsets
+    shallower than ``min_gaze`` look nowhere in particular. Warned only when the eyes
+    never point to the target's side and point away for more than ``min_away_share``
+    of the shot: a glance elsewhere is acting, not a mistake.
+
+    >>> p = [Presence("ana", x=-1.0, looks_at="ben"), Presence("ben", x=1.0)]
+    >>> [f.entity for f in pupil_findings(p, {"ana": [0.0, -0.8, -0.8]})]
+    ['ana']
+    >>> pupil_findings(p, {"ana": [-0.8, 0.8]}), pupil_findings(p, {"ana": [0, 0, -0.8]})
+    ([], [])
+    """
+    wanted = derive_looks(present)
+    looks = {p.entity: p.looks_at for p in present}
+    out = []
+    for entity, offsets in gaze.items():
+        toward = wanted.get(entity)
+        if toward is None or not offsets:
+            continue
+        sides = ["right" if v > 0 else "left" for v in offsets if abs(v) >= min_gaze]
+        if toward in sides or len(sides) <= min_away_share * len(offsets):
+            continue
+        out.append(
+            EyelineFinding(
+                entity,
+                f"{entity!r} looks at {looks[entity]!r} (`looks_at`), who stands to its "
+                f"{toward}, but its pupils (`gaze_x`) point {_OPPOSITE[toward]} on "
+                "screen: flip the sign of `gaze_x` (a negative `scale_x` mirrors the "
+                "eyes too).",
+            )
+        )
+    return out
+
+
+def _gaze_gain_sign(descriptor: Optional[CharacterDescriptor]) -> int:
+    """``+1``/``-1`` as the rig's pupils follow ``gaze_x``; ``0`` when nothing does
+    (no descriptor, no pupil layer, or a binding the compiler refuses)."""
+    if descriptor is None:
+        return 0
+    try:
+        bindings = binding_for(descriptor)
+    except ExpressionResolutionError:  # the expression check reports it
+        return 0
+    for b in bindings:
+        if (b.axis, getattr(b, "property", None)) == ("gaze_x", "x") and b.gain:
+            return 1 if b.gain > 0 else -1
+    return 0
+
+
+def _screen_gaze(
+    shot: Any,
+    entity_id: str,
+    events: Any,
+    *,
+    gain_sign: int,
+    rest_view: str,
+) -> list[float]:
+    """The authored ``gaze_x`` of ``entity_id`` over ``shot``, as seen on screen.
+    The ambient saccades are not in it: only what the author asked for is judged."""
+    curves = DefaultExpressionProvider().curves(shot, entity_id, fps=_GAZE_SAMPLE_FPS)
+    samples = next((c.samples for c in curves if c.axis == "gaze_x"), ())
+    out = []
+    for i, value in enumerate(samples):
+        # No `faces`: the direction is then the plain sign of `scale_x`, the mirroring.
+        facing = facing_at(events, entity_id, i / _GAZE_SAMPLE_FPS)
+        if (facing.view or rest_view) in EYELESS_VIEWS:
+            continue
+        mirror = -1 if facing.direction == "left" else 1
+        out.append(value * gain_sign * mirror)
+    return out
+
+
+def _target_x(entity: Any, shot: Any) -> Optional[float]:
+    """Where ``entity`` of ``shot`` stands as something to look at, or ``None`` when
+    that is not knowable for the whole shot.
+
+    Its own ``at``; its holder's when the shot opens with it in someone's hold
+    (``overrides.held_by``). Not knowable: a hold verb moves it during the shot, or
+    ``held_by`` puts it somewhere other than its ``at`` (``ground@x``, ``world@x,y``,
+    a body's surface).
+    """
+    if any(
+        str(getattr(node, field, "")).partition("@")[0] == entity.id
+        for action in shot.actions
+        for node in iter_actions(action)
+        if getattr(node, "kind", None) in HOLD_ACTION_KINDS
+        for field in ("item", "take", "give")  # a `swap` names two
+    ):
+        return None
+    ref = (getattr(entity, "overrides", None) or {}).get(ON_OVERRIDE)
+    placed = entity
+    if ref is not None and ref != GROUND:
+        point, _, socket = str(ref).partition("@")
+        holder = point.split("/", 1)[0]
+        if holder in (GROUND, WORLD_REF) or socket.partition("@")[0] == SURFACE:
+            return None
+        placed = next((e for e in shot.entities if e.id == holder), None)
+    if placed is None or placed.stage is None or not placed.stage.at:
+        return None
+    return float(placed.stage.at[0])
 
 
 def unknown_look_findings(
@@ -401,30 +530,31 @@ def check_eyeline(
     chars = [[e for e in shot.entities if e.kind == "character"] for shot in shots]
     lines = [list(dialogue_layout(shot)) for shot in shots]
 
-    def rest_view_of(entity: Any) -> str:
+    def descriptor_of(entity: Any) -> Optional[CharacterDescriptor]:
         doc = rig_document(entity, ctx.stores)
         try:
-            return (
-                CharacterDescriptor.model_validate(doc).rest_view if doc else DFLT_VIEW
-            )
-        except Exception:  # noqa: BLE001 - a malformed descriptor is the play check's to report
-            return DFLT_VIEW
-
-    def faces_of(entity: Any) -> Any:
-        doc = rig_document(entity, ctx.stores)
-        try:
-            desc = CharacterDescriptor.model_validate(doc) if doc else None
-            return entity_faces(entity, desc)  # overrides.faces wins (cutan#227)
+            return CharacterDescriptor.model_validate(doc) if doc else None
         except Exception:  # noqa: BLE001 - a malformed descriptor is the play check's to report
             return None
 
+    def rest_view_of(entity: Any) -> str:
+        desc = descriptor_of(entity)
+        return desc.rest_view if desc else DFLT_VIEW
+
+    def faces_of(entity: Any) -> Any:
+        return entity_faces(
+            entity, descriptor_of(entity)
+        )  # overrides.faces wins (cutan#227)
+
     def props_of(i: int) -> list[Presence]:
-        """Placed non-character entities: a look target, never a looker or a listener."""
-        return [
-            Presence(e.id, x=float(e.stage.at[0]))
+        """Non-character entities that have a place (:func:`_target_x`): a look target,
+        never a looker or a listener."""
+        places = (
+            (e.id, _target_x(e, shots[i]))
             for e in shots[i].entities
-            if e.kind != "character" and e.stage is not None and e.stage.at
-        ]
+            if e.kind != "character"
+        )
+        return [Presence(name, x=x) for name, x in places if x is not None]
 
     def present_at(i: int, t: float, speaker: str) -> list[Presence]:
         return [
@@ -449,6 +579,7 @@ def check_eyeline(
             for f in shot_findings(present_at(i, end, line.speaker)):
                 if f.entity in at_start:  # wrong all through the line
                     ctx.report.add("warning", f"timeline/{i}/dialogue/{k}", f.message)
+    turned_away: list[set[str]] = [set() for _ in shots]
     for i in range(len(shots)):
         if not any(_declared_look(e) for e in chars[i]):
             continue
@@ -458,7 +589,28 @@ def check_eyeline(
         }
         for f in look_findings(present_at(i, duration, "") + props_of(i)):
             if f.entity in at_start:  # wrong all through the shot
+                turned_away[i].add(f.entity)
                 ctx.report.add("warning", f"timeline/{i}/entities", f.message)
+    for i, shot in enumerate(shots):
+        gaze = {}
+        for e in chars[i]:
+            # A facing already reported is the thing to fix first: turning the
+            # character turns its eyes, so advising both would undo itself.
+            if not _declared_look(e) or e.id in turned_away[i]:
+                continue
+            gain_sign = _gaze_gain_sign(descriptor_of(e))
+            if gain_sign:
+                gaze[e.id] = _screen_gaze(
+                    shot,
+                    e.id,
+                    resolved[i][0].events,
+                    gain_sign=gain_sign,
+                    rest_view=rest_view_of(e),
+                )
+        if not gaze:
+            continue
+        for f in pupil_findings(present_at(i, 0.0, "") + props_of(i), gaze):
+            ctx.report.add("warning", f"timeline/{i}/entities", f.message)
     known = {e.id for shot in shots for e in shot.entities}
     for i in range(len(shots)):
         declared = [(e.id, _declared_look(e)) for e in chars[i] if _declared_look(e)]
@@ -492,12 +644,15 @@ __all__ = [
     "REST_DIRECTION",
     "EyelineFinding",
     "LOOKS_AT_KEY",
+    "MIN_AWAY_SHARE",
+    "MIN_GAZE",
     "Presence",
     "apply_looks",
     "cut_findings",
     "derive_looks",
     "facing_toward",
     "look_findings",
+    "pupil_findings",
     "offscreen_look_findings",
     "shot_findings",
     "unknown_look_findings",
