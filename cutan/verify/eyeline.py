@@ -600,13 +600,16 @@ def check_eyeline(
                 continue
             gain_sign = _gaze_gain_sign(descriptor_of(e))
             if gain_sign:
-                gaze[e.id] = _screen_gaze(
-                    shot,
-                    e.id,
-                    resolved[i][0].events,
-                    gain_sign=gain_sign,
-                    rest_view=rest_view_of(e),
-                )
+                try:
+                    gaze[e.id] = _screen_gaze(
+                        shot,
+                        e.id,
+                        resolved[i][0].events,
+                        gain_sign=gain_sign,
+                        rest_view=rest_view_of(e),
+                    )
+                except ValueError:  # e.g. an unknown preset: reported by its own check
+                    continue
         if not gaze:
             continue
         for f in pupil_findings(present_at(i, 0.0, "") + props_of(i), gaze):
