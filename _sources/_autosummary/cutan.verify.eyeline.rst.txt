@@ -10,6 +10,8 @@ cutan.verify.eyeline
    
       LOOKS_AT_KEY
       REST_DIRECTION
+      MIN_GAZE
+      MIN_AWAY_SHARE
    
    .. rubric:: Functions
 
@@ -21,6 +23,7 @@ cutan.verify.eyeline
       derive_looks
       facing_toward
       look_findings
+      pupil_findings
       offscreen_look_findings
       shot_findings
       unknown_look_findings

@@ -14,8 +14,14 @@ carries ([`cutan.characters.play.facing_at()`](cutan.characters.play.html.md#cut
   is on, whoever speaks. `looks_at` is the constraint’s declaration; the check
   compares the facing with the target’s `at`; the target may be a placed prop, not
   only a character, and [`derive_looks()`](#cutan.verify.eyeline.derive_looks) states the facing a declaration asks for
-  (the constraint form); [`apply_looks()`](#cutan.verify.eyeline.apply_looks) writes it into a shot as `scale_x` sets. The pupils’ offset and a look at
-  something off screen is judged across the cut instead ([`offscreen_look_findings()`](#cutan.verify.eyeline.offscreen_look_findings)).
+  (the constraint form); [`apply_looks()`](#cutan.verify.eyeline.apply_looks) writes it into a shot as `scale_x` sets.
+  A prop the shot opens with in someone’s hold (`overrides.held_by`) stands where its
+  holder does. A look at something off screen is judged across the cut instead
+  ([`offscreen_look_findings()`](#cutan.verify.eyeline.offscreen_look_findings)).
+* **The pupils** ([`pupil_findings()`](#cutan.verify.eyeline.pupil_findings), an#882): authored gaze (an `expression`’s
+  `gaze_x`) of a character that declares `looks_at` should point to the target’s side
+  of the screen, mirroring included. This one judges a `front` view too, where gaze is
+  all that directs the eyes.
   A `looks_at` naming no entity of ANY shot of the scene is reported as a likely
   typo ([`unknown_look_findings()`](#cutan.verify.eyeline.unknown_look_findings), an#882): off screen is fine, off the scene
   is not a place.
@@ -52,6 +58,8 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 | [`LOOKS_AT_KEY`](#cutan.verify.eyeline.LOOKS_AT_KEY)   | The `overrides` key that declares who a character looks at (catalogue C5).               |
 |-----------------------------------------------------------------|------------------------------------------------------------------------------------------|
 | [`REST_DIRECTION`](#cutan.verify.eyeline.REST_DIRECTION) | the rig's rest (`scale_x` > 0; the factory draws its profile facing the viewer's right). |
+| [`MIN_GAZE`](#cutan.verify.eyeline.MIN_GAZE)       | A gaze shallower than this (axis units, -1 to 1) points nowhere in particular.           |
+| [`MIN_AWAY_SHARE`](#cutan.verify.eyeline.MIN_AWAY_SHARE) | The share of a shot the pupils must point away before it is more than a glance.          |
 
 ### Functions
 
@@ -62,6 +70,7 @@ faces wrongly at both: a turn toward the listener during the line is the author�
 | [`derive_looks`](#cutan.verify.eyeline.derive_looks)(present)                              | The facing each declared look implies: `{looker: "left" | "right"}` (an#882).                                                                                                                                                             |
 | [`facing_toward`](#cutan.verify.eyeline.facing_toward)(x, target_x)                         | The direction a character at `x` faces to look at something at `target_x`.                                                                                                                                                                |
 | [`look_findings`](#cutan.verify.eyeline.look_findings)(present)                             | An entity facing away from the one it declares it looks at.                                                                                                                                                                               |
+| [`pupil_findings`](#cutan.verify.eyeline.pupil_findings)(present, gaze, \*[, min_gaze, ...]) | Authored pupils that point away from what the character says it looks at (an#882).                                                                                                                                                        |
 | [`offscreen_look_findings`](#cutan.verify.eyeline.offscreen_look_findings)(before, after)             | A look off screen that the next shot does not answer (an#882).                                                                                                                                                                            |
 | [`shot_findings`](#cutan.verify.eyeline.shot_findings)(present)                             | A speaker facing away from the one other character in the shot.                                                                                                                                                                           |
 | [`unknown_look_findings`](#cutan.verify.eyeline.unknown_look_findings)(declared, known)             | A `looks_at` that names no entity anywhere in the scene (an#882): a mistyped id, since a look at something off screen still names an entity some shot shows.                                                                              |
@@ -81,6 +90,14 @@ One thing to warn about: which entity, and what is wrong with its facing.
 ### cutan.verify.eyeline.LOOKS_AT_KEY *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'looks_at'*
 
 The `overrides` key that declares who a character looks at (catalogue C5).
+
+### cutan.verify.eyeline.MIN_AWAY_SHARE *: [float](https://docs.python.org/3/builtins/functions.html#float)* *= 0.5*
+
+The share of a shot the pupils must point away before it is more than a glance.
+
+### cutan.verify.eyeline.MIN_GAZE *: [float](https://docs.python.org/3/builtins/functions.html#float)* *= 0.2*
+
+A gaze shallower than this (axis units, -1 to 1) points nowhere in particular.
 
 ### *class* cutan.verify.eyeline.Presence(entity, direction=None, x=None, speaks=False, looks_at=None)
 
@@ -206,6 +223,27 @@ directions are known; a look at an entity no later shot shows is not judged.
 ['ben']
 >>> offscreen_look_findings(a, [Presence("ben", "left")])
 []
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]
+
+### cutan.verify.eyeline.pupil_findings(present, gaze, , min_gaze=0.2, min_away_share=0.5)
+
+Authored pupils that point away from what the character says it looks at (an#882).
+
+`gaze` maps an entity to its horizontal pupil offsets ON SCREEN, sampled evenly
+over the shot (positive: the viewer’s right; mirroring already applied). Offsets
+shallower than `min_gaze` look nowhere in particular. Warned only when the eyes
+never point to the target’s side and point away for more than `min_away_share`
+of the shot: a glance elsewhere is acting, not a mistake.
+
+```pycon
+>>> p = [Presence("ana", x=-1.0, looks_at="ben"), Presence("ben", x=1.0)]
+>>> [f.entity for f in pupil_findings(p, {"ana": [0.0, -0.8, -0.8]})]
+['ana']
+>>> pupil_findings(p, {"ana": [-0.8, 0.8]}), pupil_findings(p, {"ana": [0, 0, -0.8]})
+([], [])
 ```
 
 * **Return type:**
