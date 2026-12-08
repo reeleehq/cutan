@@ -307,12 +307,20 @@ factory draws its profile facing the viewer’s right).</p>
 <dd><p><code class="docutils literal notranslate"><span class="pre">shot</span></code> with the facing each declared look asks for set: the <em>applying</em> step (an#882).</p>
 <p><a class="reference internal" href="#cutan.verify.eyeline.derive_looks" title="cutan.verify.eyeline.derive_looks"><code class="xref py py-func docutils literal notranslate"><span class="pre">derive_looks()</span></code></a> states the facing; this writes it. For every character of <code class="docutils literal notranslate"><span class="pre">shot</span></code>
 whose <code class="docutils literal notranslate"><span class="pre">overrides.looks_at</span></code> names a placed entity of the shot (at a different <code class="docutils literal notranslate"><span class="pre">x</span></code>) it
-appends a <code class="docutils literal notranslate"><span class="pre">SetAction</span></code> of <code class="docutils literal notranslate"><span class="pre">scale_x</span></code> at 0 (<code class="docutils literal notranslate"><span class="pre">+1</span></code> when the art faces the wanted way,
-<code class="docutils literal notranslate"><span class="pre">-1</span></code> when it faces the other: the art faces <code class="docutils literal notranslate"><span class="pre">overrides.faces</span></code> when that is a single
-facing, else right, the factory’s drawing; the character’s descriptor is not read here).
-A character whose actions already set <code class="docutils literal notranslate"><span class="pre">scale_x</span></code> keeps the author’s facing unless
-<code class="docutils literal notranslate"><span class="pre">override</span></code> is true, which drops those sets and writes the derived one. A shot with no
-declared look comes back unchanged (the same object).</p>
+appends a <code class="docutils literal notranslate"><span class="pre">SetAction</span></code> of <code class="docutils literal notranslate"><span class="pre">scale_x</span></code> at 0. A <code class="docutils literal notranslate"><span class="pre">set</span></code> of <code class="docutils literal notranslate"><span class="pre">scale_x</span></code> in a shot’s own
+actions is absolute in <code class="docutils literal notranslate"><span class="pre">an</span></code> (it replaces the placement’s scale), so the value is the
+character’s <code class="docutils literal notranslate"><span class="pre">stage.scale</span></code> signed: positive when the art faces the wanted way, negative
+when it faces the other (the art faces <code class="docutils literal notranslate"><span class="pre">overrides.faces</span></code> when that is a single facing,
+else right, the factory’s drawing; the character’s descriptor is not read here). Only
+characters look; a prop can be a target, never a looker.</p>
+<p>A character whose actions already move <code class="docutils literal notranslate"><span class="pre">scale_x</span></code> keeps the author’s facing. With
+<code class="docutils literal notranslate"><span class="pre">override</span></code> true, the derived set replaces the author’s only when every <code class="docutils literal notranslate"><span class="pre">scale_x</span></code> the
+author wrote for that character is a plain top-level <code class="docutils literal notranslate"><span class="pre">set</span></code> at 0; any other form (a
+tween, a later or event-timed <code class="docutils literal notranslate"><span class="pre">set</span></code>, or one nested in a composite such as the
+<code class="docutils literal notranslate"><span class="pre">parallel</span></code> a turn emits) means the author animates the facing, and the character is
+left as written. A world-framed shot (one with a <code class="docutils literal notranslate"><span class="pre">viewpoint</span></code>) is returned unchanged:
+its members’ size comes from the world, which this cannot see. A shot with no declared
+look comes back unchanged (the same object).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
@@ -508,7 +516,7 @@ The nearest known id, if one is close, is offered.</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=b06a6486"></script>
+<script src="../_static/documentation_options.js?v=8792eeec"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
