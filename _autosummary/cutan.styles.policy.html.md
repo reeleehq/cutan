@@ -22,7 +22,7 @@ shot, then the style, then the aspect’s default chain. Where each lives:
   `policy` field), the document a scene names in `meta.style_pack`. A
   snapshot, like every copy of a spec: the pack records the spec’s digest;
 - **the shot**: its `policy` field (`Shot.policy`, declared by `an`
-  since thorwhalen/an#348), written in its `yaml shot` block, in
+  since reeleehq/an#348), written in its `yaml shot` block, in
   `ir/scene.json` or in Python.
 
 Where a character’s DECLARED `gait`/`speech` sits is the core matcher’s one

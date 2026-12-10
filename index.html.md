@@ -2,7 +2,7 @@
 
 # cutan
 
-Cut-out animation for [`an`](https://github.com/thorwhalen/an): rigged characters, faces and expressions, lip-sync, swap sets and views, impacts, and cut-out styles, as a genre package on the `an` core.
+Cut-out animation for [`an`](https://github.com/reeleehq/an): rigged characters, faces and expressions, lip-sync, swap sets and views, impacts, and cut-out styles, as a genre package on the `an` core.
 
 ```bash
 pip install "an[cutout]"      # an + the stage + cutan
