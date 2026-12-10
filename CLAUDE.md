@@ -1,6 +1,6 @@
 # Working in the cutan repo
 
-`cutan` is the cut-out animation genre of [`an`](https://github.com/thorwhalen/an), split out of it per ADR 0001 (an#225, epic an#231). It depends on `an`; `an` never imports it (except through the registered hooks, `an.genres`).
+`cutan` is the cut-out animation genre of [`an`](https://github.com/reeleehq/an), split out of it per ADR 0001 (an#225, epic an#231). It depends on `an`; `an` never imports it (except through the registered hooks, `an.genres`).
 
 ## Read first
 
