@@ -45,9 +45,9 @@ dependencies = [
 cutout_animation = "cutan.genre:CUTOUT"
 
 [project.urls]
-Homepage = "https://github.com/thorwhalen/cutan"
-Repository = "https://github.com/thorwhalen/cutan"
-Documentation = "https://thorwhalen.github.io/cutan"
+Homepage = "https://github.com/reeleehq/cutan"
+Repository = "https://github.com/reeleehq/cutan"
+Documentation = "https://reeleehq.github.io/cutan"
 
 [project.optional-dependencies]
 # cutan.projects_store with CUTAN_PROJECTS_BACKEND=s3 (cutan#88). Imported lazily.
