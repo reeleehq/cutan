@@ -88,7 +88,7 @@ list of `[time_s, value]` pairs evaluated in order.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* cutan.characters.Attachment(, path, anchor=(0.5, 0.5), x=0.0, y=0.0, width=None, height=None, source=None, \*\*extra_data)
+### *class* cutan.characters.Attachment(`*`, path, anchor=(0.5, 0.5), x=0.0, y=0.0, width=None, height=None, source=None, \*\*extra_data)
 
 Bases: `RigModel`
 
@@ -144,7 +144,7 @@ parts share one `head` bone and still land in different places — before
 this field they all stacked on the bone, because the descriptor had no
 way to say otherwise and the compiler used hardcoded literals instead.
 
-### *class* cutan.characters.Bone(, name, parent=None, x=0.0, y=0.0, rotation_deg=0.0, scale_x=1.0, scale_y=1.0, pivot=None, limits=None, \*\*extra_data)
+### *class* cutan.characters.Bone(`*`, name, parent=None, x=0.0, y=0.0, rotation_deg=0.0, scale_x=1.0, scale_y=1.0, pivot=None, limits=None, \*\*extra_data)
 
 Bases: `RigModel`
 
@@ -405,7 +405,7 @@ A named outfit/variant: maps slot → {attachment_name → Attachment}.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* cutan.characters.Slot(, name, bone, draw_order=0, attachment=None, \*\*extra_data)
+### *class* cutan.characters.Slot(`*`, name, bone, draw_order=0, attachment=None, \*\*extra_data)
 
 Bases: `RigModel`
 
@@ -426,7 +426,7 @@ via animation tracks targeting `slot:<name>.attachment`.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### cutan.characters.blink_animation(, closure_s=0.13, duration_s=0.18, eye_l_slot='left_eye', eye_r_slot='right_eye', open_attachment_l='open', closed_attachment_l='closed', open_attachment_r='open', closed_attachment_r='closed', name='blink')
+### cutan.characters.blink_animation(`*`, closure_s=0.13, duration_s=0.18, eye_l_slot='left_eye', eye_r_slot='right_eye', open_attachment_l='open', closed_attachment_l='closed', open_attachment_r='open', closed_attachment_r='closed', name='blink')
 
 Step-animation that snaps both eye slots closed → open.
 
@@ -441,7 +441,7 @@ the slot/attachment defaults were the stale pre-0.2.0 spellings
 * **Return type:**
   [`IdleAnimation`](cutan.characters.schema.html.md#cutan.characters.schema.IdleAnimation)
 
-### cutan.characters.breath_animation(, period_s=4.0, amplitude_px=2.0, head_tilt_deg=0.5, include_weight_shift=True, weight_shift_amplitude_px=1.5, weight_shift_period_s=6.0, name='idle_breath')
+### cutan.characters.breath_animation(`*`, period_s=4.0, amplitude_px=2.0, head_tilt_deg=0.5, include_weight_shift=True, weight_shift_amplitude_px=1.5, weight_shift_period_s=6.0, name='idle_breath')
 
 Sine-wave breath on torso Y + head rotation; optional weight shift.
 
@@ -455,7 +455,7 @@ sub-track period, so the overall loop closes cleanly.
 * **Return type:**
   [`IdleAnimation`](cutan.characters.schema.html.md#cutan.characters.schema.IdleAnimation)
 
-### cutan.characters.compare_silhouettes(a, b, , size=(256, 256))
+### cutan.characters.compare_silhouettes(a, b, `*`, size=(256, 256))
 
 Return IoU between two silhouette PNGs (0..1; lower = more distinct).
 
@@ -471,7 +471,7 @@ pixels is computed.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### cutan.characters.extract_part(source, part_id, , crop_viewbox=True, padding=8.0)
+### cutan.characters.extract_part(source, part_id, `*`, crop_viewbox=True, padding=8.0)
 
 Emit a standalone SVG tree containing only the group with the given id.
 
@@ -497,7 +497,7 @@ If no match is found, raises [`KeyError`](https://docs.python.org/3/builtins/exc
 * **Return type:**
   [`ElementTree`](https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.ElementTree)
 
-### cutan.characters.extract_pivots(source, , skeleton_id='skeleton')
+### cutan.characters.extract_pivots(source, `*`, skeleton_id='skeleton')
 
 Return `{name: (cx, cy)}` for every named `<circle>` under skeleton.
 
@@ -509,7 +509,7 @@ the art (the SVG’s viewBox).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### cutan.characters.fetch_dicebear(seed, , style='lorelei', api_version='9.x', timeout_s=10.0, extra_params=None)
+### cutan.characters.fetch_dicebear(seed, `*`, style='lorelei', api_version='9.x', timeout_s=10.0, extra_params=None)
 
 Fetch an avatar SVG from DiceBear’s HTTP API.
 
@@ -528,7 +528,7 @@ Pass `extra_params` to forward style-specific options (e.g.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.characters.generate_default_mouths(, canvas=(256, 128), palette=None, shapes=('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'), smile=0.0, form=None)
+### cutan.characters.generate_default_mouths(`*`, canvas=(256, 128), palette=None, shapes=('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'), smile=0.0, form=None)
 
 Return `{"mouth_<letter>[_<form>]": <svg-string>, ...}` for every shape.
 
@@ -543,7 +543,7 @@ True
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### cutan.characters.new_character(out_dir, , name, seed=None, style='lorelei', voice_ref=None, use_dicebear=True, acknowledge_attribution=False, overwrite=False, mouth_variants=None, gaze=True, palette=None, build='regular', head_scale=1.0, hat='none', sash=False, views=True, hair_style='peak', hair_length='short', feet_origin=False, clothing_pattern=None)
+### cutan.characters.new_character(out_dir, `*`, name, seed=None, style='lorelei', voice_ref=None, use_dicebear=True, acknowledge_attribution=False, overwrite=False, mouth_variants=None, gaze=True, palette=None, build='regular', head_scale=1.0, hat='none', sash=False, views=True, hair_style='peak', hair_length='short', feet_origin=False, clothing_pattern=None)
 
 Build a complete character on disk.
 
@@ -630,7 +630,7 @@ Raises [`FileExistsError`](https://docs.python.org/3/builtins/exceptions.html#Fi
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### cutan.characters.normalize_svg(source, , fallback_viewbox='0 0 1024 1024')
+### cutan.characters.normalize_svg(source, `*`, fallback_viewbox='0 0 1024 1024')
 
 Promote Inkscape labels to ids and ensure a viewBox is set.
 
@@ -640,7 +640,7 @@ no-op on the second pass.
 * **Return type:**
   [`ElementTree`](https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.ElementTree)
 
-### cutan.characters.promote(project_dir, entity, as_, , source_svg=None, voice_ref=None, use_dicebear=True, overwrite=False)
+### cutan.characters.promote(project_dir, entity, as_, `*`, source_svg=None, voice_ref=None, use_dicebear=True, overwrite=False)
 
 Promote `entity` from `project_dir`’s inline assets into the mall.
 
@@ -679,7 +679,7 @@ issue (Inkscape bug #243383); the workaround is to promote at parse time.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cutan.characters.record_character(char_dir, , name=None, out_mp4=None, duration_s=8.0, size=(640, 480))
+### cutan.characters.record_character(char_dir, `*`, name=None, out_mp4=None, duration_s=8.0, size=(640, 480))
 
 Render preview.html for the character at `char_dir` and record it.
 
@@ -689,7 +689,7 @@ The preview HTML is generated/refreshed via the same writer used by
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### cutan.characters.record_preview_to_mp4(preview_html, out_mp4, , duration_s=8.0, size=(640, 480), fps=30, crf=23)
+### cutan.characters.record_preview_to_mp4(preview_html, out_mp4, `*`, duration_s=8.0, size=(640, 480), fps=30, crf=23)
 
 Record `preview_html` to `out_mp4` for `duration_s` seconds.
 
@@ -710,7 +710,7 @@ required by the renderer) must be installed.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### cutan.characters.render_silhouette(svg_source, out_png, , size=(256, 256), background='#ffffff')
+### cutan.characters.render_silhouette(svg_source, out_png, `*`, size=(256, 256), background='#ffffff')
 
 Render an SVG to a binary silhouette PNG (black on white).
 
@@ -723,7 +723,7 @@ background with the given color.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### cutan.characters.validate_character(char_dir, , name=None)
+### cutan.characters.validate_character(char_dir, `*`, name=None)
 
 Check an art package against the contract, offline.
 
@@ -745,7 +745,7 @@ True
 * **Return type:**
   `VerificationReport`
 
-### cutan.characters.write_default_mouths(out_dir, , canvas=(256, 128), palette=None, shapes=('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'), variants=None)
+### cutan.characters.write_default_mouths(out_dir, `*`, canvas=(256, 128), palette=None, shapes=('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'), variants=None)
 
 Write the default mouth SVGs into `out_dir` (created if missing),
 plus one `mouth_<shape>_<form>.svg` per shape for every `variants`

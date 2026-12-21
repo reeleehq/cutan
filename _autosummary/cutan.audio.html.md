@@ -52,7 +52,7 @@ may re-make a missing track in memory (an#311, cutan#29).
 * **Type:**
   A pure function of the transcript, and nothing is billed
 
-### *class* cutan.audio.RhubarbLipSync(, binary_path=None, language='en', recognizer=None, timeout_s=60.0)
+### *class* cutan.audio.RhubarbLipSync(`*`, binary_path=None, language='en', recognizer=None, timeout_s=60.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -85,7 +85,7 @@ binary says so in [`check_available()`](#cutan.audio.RhubarbLipSync.check_availa
 
 Whether the chosen recognizer reads a transcript at all.
 
-### *class* cutan.audio.StaticWordTimings(words, , label='static')
+### *class* cutan.audio.StaticWordTimings(words, `*`, label='static')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -123,7 +123,7 @@ True
 
 Whisper aligns from words, so the track carries them (an#96).
 
-### *class* cutan.audio.WordTimingsLipSync(provider, , char_to_viseme=None, convention='rhubarb', rest_viseme='X', min_gap_for_rest=0.2)
+### *class* cutan.audio.WordTimingsLipSync(provider, `*`, char_to_viseme=None, convention='rhubarb', rest_viseme='X', min_gap_for_rest=0.2)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -165,7 +165,7 @@ The deterministic char-to-viseme provider (the default).
 * **Return type:**
   [`OfflineLipSync`](cutan.audio.offline_lipsync.html.md#cutan.audio.offline_lipsync.OfflineLipSync)
 
-### cutan.audio.rhubarb_factory(, language='en', \*\*\_)
+### cutan.audio.rhubarb_factory(`*`, language='en', \*\*\_)
 
 Rhubarb Lip Sync (needs the `rhubarb` binary); `language` picks its recognizer.
 

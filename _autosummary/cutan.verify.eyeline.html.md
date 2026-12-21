@@ -122,7 +122,7 @@ factory draws its profile facing the viewer’s right).
 * **Type:**
   What a character faces when nothing set it
 
-### cutan.verify.eyeline.apply_looks(shot, , override=False)
+### cutan.verify.eyeline.apply_looks(shot, `*`, override=False)
 
 `shot` with the facing each declared look asks for set: the *applying* step (an#882).
 
@@ -237,7 +237,7 @@ directions are known; a look at an entity no later shot shows is not judged.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`EyelineFinding`](#cutan.verify.eyeline.EyelineFinding)]
 
-### cutan.verify.eyeline.pupil_findings(present, gaze, , min_gaze=0.2, min_away_share=0.5)
+### cutan.verify.eyeline.pupil_findings(present, gaze, `*`, min_gaze=0.2, min_away_share=0.5)
 
 Authored pupils that point away from what the character says it looks at (an#882).
 

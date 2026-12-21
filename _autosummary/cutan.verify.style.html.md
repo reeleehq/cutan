@@ -149,7 +149,7 @@ static date card is 90% identical frames on its own).
 `{"mouth": cadence, "body": cadence}` when the lint had the project to
 find the mouths in (cutan#80, [`cutan.verify.regions`](cutan.verify.regions.html.md#module-cutan.verify.regions)); else `None`.
 
-### *class* cutan.verify.style.StyleLintVerifier(spec_or_targets, , miss_severity='warning')
+### *class* cutan.verify.style.StyleLintVerifier(spec_or_targets, `*`, miss_severity='warning')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -177,7 +177,7 @@ The statistics [`METRICS`](#cutan.verify.style.METRICS) names, measured on one c
 * **Type:**
   Where the cuts came from
 
-### cutan.verify.style.check_targets(metrics, targets, , miss_severity='warning', live=None)
+### cutan.verify.style.check_targets(metrics, targets, `*`, miss_severity='warning', live=None)
 
 One `Finding` per target the metrics miss; `[]` when all hit.
 
@@ -234,7 +234,7 @@ always the shipped spec; `./name` or `name.yaml` is a file).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cutan.verify.style.measure_shots(frames, , fps, shot_durations=None, shot_ids=None, min_changed_pixels=8)
+### cutan.verify.style.measure_shots(frames, `*`, fps, shot_durations=None, shot_ids=None, min_changed_pixels=8)
 
 Per-shot cadence ([`SHOT_METRICS`](#cutan.verify.style.SHOT_METRICS)) of `frames`, one row per shot.
 
@@ -256,7 +256,7 @@ and measures as all-identical.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ShotMetrics`](#cutan.verify.style.ShotMetrics)]
 
-### cutan.verify.style.measure_style(frames, , fps, shot_durations=None, min_changed_pixels=8)
+### cutan.verify.style.measure_style(frames, `*`, fps, shot_durations=None, min_changed_pixels=8)
 
 Measure the [`METRICS`](#cutan.verify.style.METRICS) on `frames`, an `(n, h, w, 3)` uint8 RGB array.
 
@@ -277,7 +277,7 @@ frame-wide estimator alone, which the targets were first measured with).
 * **Return type:**
   [`StyleMetrics`](#cutan.verify.style.StyleMetrics)
 
-### cutan.verify.style.measure_video(mp4, , shot_durations=None, width=320, height=180)
+### cutan.verify.style.measure_video(mp4, `*`, shot_durations=None, width=320, height=180)
 
 Decode `mp4` at the research’s scale and [`measure_style()`](#cutan.verify.style.measure_style) it.
 
@@ -292,7 +292,7 @@ beside `<project>/ir/scene.json` — or `None` for any other video.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.verify.style.style_lint(mp4, spec_or_targets, , shot_durations=None, scene=None, miss_severity='warning')
+### cutan.verify.style.style_lint(mp4, spec_or_targets, `*`, shot_durations=None, scene=None, miss_severity='warning')
 
 Measure `mp4` and compare it to a style spec’s `targets`.
 

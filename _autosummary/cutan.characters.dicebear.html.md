@@ -61,7 +61,7 @@ characters and would put a torso on a torso. It is also by the same artist as
 All 27 styles stay requestable; only the default moves. See
 `cutan/characters/licenses.py` for the per-style table.
 
-### cutan.characters.dicebear.fetch_dicebear(seed, , style='lorelei', api_version='9.x', timeout_s=10.0, extra_params=None)
+### cutan.characters.dicebear.fetch_dicebear(seed, `*`, style='lorelei', api_version='9.x', timeout_s=10.0, extra_params=None)
 
 Fetch an avatar SVG from DiceBear’s HTTP API.
 
@@ -80,7 +80,7 @@ Pass `extra_params` to forward style-specific options (e.g.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.characters.dicebear.wrap_dicebear_for_an(avatar_svg, , name, canvas_size=1024, head_size=600)
+### cutan.characters.dicebear.wrap_dicebear_for_an(avatar_svg, `*`, name, canvas_size=1024, head_size=600)
 
 Wrap a DiceBear avatar SVG into the canonical `an` cutout layout.
 

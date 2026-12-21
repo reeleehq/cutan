@@ -174,7 +174,7 @@ The path of the factory’s brow on `side` (`l` or `r`) in its canvas.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.characters.brows.brow_range(, head_scale=1.0, views=('front', 'three_quarter', 'side'), presets=None)
+### cutan.characters.brows.brow_range(`*`, head_scale=1.0, views=('front', 'three_quarter', 'side'), presets=None)
 
 `{view: {column: top}}`: the highest the brows’ ink reaches, per head-unit column.
 
@@ -220,7 +220,7 @@ that does not resolve moves nothing (`an validate` reports it).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### cutan.characters.brows.seat_above_brows(fragments, , head_scale=1.0, clearance=1.0, crown_min_y=0.5, min_flatten=0.6)
+### cutan.characters.brows.seat_above_brows(fragments, `*`, head_scale=1.0, clearance=1.0, crown_min_y=0.5, min_flatten=0.6)
 
 Seat a hat, drawn as `{view: svg fragment}` in head units, above the brows’ range.
 
@@ -233,7 +233,7 @@ overlaps the range (it never claims a clearance it did not measure).
 * **Return type:**
   [`Seat`](#cutan.characters.brows.Seat)
 
-### cutan.characters.brows.seat_overlap(fragments, seat, , head_scale=1.0)
+### cutan.characters.brows.seat_overlap(fragments, seat, `*`, head_scale=1.0)
 
 How far a hat, drawn as `{view: svg fragment}` and worn at `seat` (a
 transform [`seat_above_brows()`](#cutan.characters.brows.seat_above_brows) wrote, `None`: where it is drawn),

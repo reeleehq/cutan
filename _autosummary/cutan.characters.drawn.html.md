@@ -46,7 +46,7 @@ Write `data` to `path`, logging its digest if a [`drawing()`](#cutan.characters.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.characters.drawn.write_derived_text(path, source, text, , encoding='utf-8')
+### cutan.characters.drawn.write_derived_text(path, source, text, `*`, encoding='utf-8')
 
 Write `text`, derived from `source` — the bytes just read back from `path`.
 
@@ -69,7 +69,7 @@ False
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.characters.drawn.write_text(path, text, , encoding='utf-8')
+### cutan.characters.drawn.write_text(path, text, `*`, encoding='utf-8')
 
 Write `text` as `Path.write_text` does (newlines as the platform writes them), logged.
 

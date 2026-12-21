@@ -47,7 +47,7 @@ gives the 4 s breath the numbers describe.
 | [`evaluate_track`](#cutan.characters.idle.evaluate_track)(track, t, duration)                  | Evaluate a single animation track at time `t`.                      |
 | [`random_blink_schedule`](#cutan.characters.idle.random_blink_schedule)(duration_s, \*[, ...])        | Return a sorted list of blink start times across `duration_s`.      |
 
-### cutan.characters.idle.blink_animation(, closure_s=0.13, duration_s=0.18, eye_l_slot='left_eye', eye_r_slot='right_eye', open_attachment_l='open', closed_attachment_l='closed', open_attachment_r='open', closed_attachment_r='closed', name='blink')
+### cutan.characters.idle.blink_animation(`*`, closure_s=0.13, duration_s=0.18, eye_l_slot='left_eye', eye_r_slot='right_eye', open_attachment_l='open', closed_attachment_l='closed', open_attachment_r='open', closed_attachment_r='closed', name='blink')
 
 Step-animation that snaps both eye slots closed → open.
 
@@ -62,7 +62,7 @@ the slot/attachment defaults were the stale pre-0.2.0 spellings
 * **Return type:**
   [`IdleAnimation`](cutan.characters.schema.html.md#cutan.characters.schema.IdleAnimation)
 
-### cutan.characters.idle.breath_animation(, period_s=4.0, amplitude_px=2.0, head_tilt_deg=0.5, include_weight_shift=True, weight_shift_amplitude_px=1.5, weight_shift_period_s=6.0, name='idle_breath')
+### cutan.characters.idle.breath_animation(`*`, period_s=4.0, amplitude_px=2.0, head_tilt_deg=0.5, include_weight_shift=True, weight_shift_amplitude_px=1.5, weight_shift_period_s=6.0, name='idle_breath')
 
 Sine-wave breath on torso Y + head rotation; optional weight shift.
 
@@ -95,7 +95,7 @@ For linear: linear interpolation between bracketing frames.
 * **Return type:**
   [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-### cutan.characters.idle.random_blink_schedule(duration_s, , min_gap_s=3.0, max_gap_s=8.0, seed=None)
+### cutan.characters.idle.random_blink_schedule(duration_s, `*`, min_gap_s=3.0, max_gap_s=8.0, seed=None)
 
 Return a sorted list of blink start times across `duration_s`.
 

@@ -49,7 +49,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A soft shadow of the frame on the wall: its alpha, offset, blurred, at `opacity`.
 
-### cutan.carve.framing.framed(picture, frame, , opening, source=None, ours=False, frame_ours=False, moulding_scale=1.0, shadow=None, picture_part='picture', frame_part='frame', shadow_part='shadow')
+### cutan.carve.framing.framed(picture, frame, `*`, opening, source=None, ours=False, frame_ours=False, moulding_scale=1.0, shadow=None, picture_part='picture', frame_part='frame', shadow_part='shadow')
 
 `picture` inside `frame`, the frame 9-sliced to the picture’s size, as a part set.
 

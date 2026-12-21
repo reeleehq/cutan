@@ -129,7 +129,7 @@ One impact’s own timings (seconds): the `fall` into it, the air
 variability, drawn per stroke). Each is the longest it may take: a fast
 tempo still shortens it to fit.
 
-### cutan.impacts.stroke.build_stroke(events, , kind='surface', duration, rise=0.18, fall=0.18, brake=0.03, rest_height=1.0, timings=None)
+### cutan.impacts.stroke.build_stroke(events, `*`, kind='surface', duration, rise=0.18, fall=0.18, brake=0.03, rest_height=1.0, timings=None)
 
 Chain rise / hold / fall segments through every executed impact.
 

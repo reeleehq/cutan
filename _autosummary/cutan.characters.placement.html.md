@@ -63,7 +63,7 @@ more than one, carries it.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cutan.characters.placement.place_attachment(char_dir, attachment, , world)
+### cutan.characters.placement.place_attachment(char_dir, attachment, `*`, world)
 
 Set `attachment`’s `x`/`y` so its anchor is drawn at `world` (view_box
 units from the rig’s origin, as [`rest_anchor()`](#cutan.characters.placement.rest_anchor) gives it); return where it

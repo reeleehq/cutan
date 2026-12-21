@@ -86,7 +86,7 @@ browser we control — but a portability one: each of these makes a part render
 differently, or not at all, depending on the rasteriser, and a part that
 depends on script execution is not a drawing.
 
-### cutan.characters.validate.format_report(report, , name)
+### cutan.characters.validate.format_report(report, `*`, name)
 
 A short human-readable rendering, for the CLI.
 
@@ -107,7 +107,7 @@ validator cannot disagree.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.characters.validate.validate_character(char_dir, , name=None)
+### cutan.characters.validate.validate_character(char_dir, `*`, name=None)
 
 Check an art package against the contract, offline.
 

@@ -108,7 +108,7 @@ since the folder last synced, so they were not pushed: pull first.
 
 The record’s path inside a project folder ([`cutan.PROJECT_STORE_RECORD`](cutan.html.md#cutan.PROJECT_STORE_RECORD)).
 
-### cutan.projects_store.materialize_project(project_id, , settings=None, store=None, cache=None)
+### cutan.projects_store.materialize_project(project_id, `*`, settings=None, store=None, cache=None)
 
 A real folder holding `project_id`’s files.
 
@@ -122,7 +122,7 @@ overwritten, so push a folder’s changes before pulling into it.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### cutan.projects_store.new_project_dir(project_id, , default=None, settings=None, store=None, cache=None)
+### cutan.projects_store.new_project_dir(project_id, `*`, default=None, settings=None, store=None, cache=None)
 
 Where `an init <id> --id --genre cutout_animation` creates the project.
 
@@ -147,7 +147,7 @@ from a folder elsewhere lands whole.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
-### cutan.projects_store.prune_project(project_id, , exclude=('artifacts/render_reports/', 'artifacts/probes/', 'artifacts/voice_options/\*.lock'), settings=None, store=None, dry_run=False)
+### cutan.projects_store.prune_project(project_id, `*`, exclude=('artifacts/render_reports/', 'artifacts/probes/', 'artifacts/voice_options/\*.lock'), settings=None, store=None, dry_run=False)
 
 Delete the store’s copies of the files `exclude` covers (cutan#155); return
 their project-relative paths, sorted.
@@ -175,7 +175,7 @@ nothing is pruned.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### cutan.projects_store.push_project(project_id, , folder=None, settings=None, store=None, delete_missing=False, exclude=('.git/', '.an/render_work/', '.\*.tmp', 'artifacts/shot_cache/', 'artifacts/shots/', 'artifacts/render_reports/', 'artifacts/probes/', 'artifacts/voice_options/\*.lock'), force=False, cache=None)
+### cutan.projects_store.push_project(project_id, `*`, folder=None, settings=None, store=None, delete_missing=False, exclude=('.git/', '.an/render_work/', '.\*.tmp', 'artifacts/shot_cache/', 'artifacts/shots/', 'artifacts/render_reports/', 'artifacts/probes/', 'artifacts/voice_options/\*.lock'), force=False, cache=None)
 
 Write `folder`’s files to the store under `project_id/`: the inverse of
 [`materialize_project()`](#cutan.projects_store.materialize_project) (cutan#91).

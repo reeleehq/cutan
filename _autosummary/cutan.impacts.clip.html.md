@@ -133,7 +133,7 @@ Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueEr
 
 A clip spec that cannot describe a clip.
 
-### cutan.impacts.clip.impact_set_specs(, base=ImpactClipSpec(object='stick', kind='surface', tempo=((0.0, 96.0), (24.0, 132.0)), beats=24, subdivision=1, pattern=(1.0, 0.6, 0.8, 0.6), lead_in=0.5, tail=0.5, jitter_sd=0.012, jitter_rho=0.3, jitter_bias=0.0, rise=0.18, fall=0.18, brake=0.03, rise_sd=0.0, fall_sd=0.0, brake_sd=0.0, arc_radius=None, show_surface=None, fps=30.0, exposure=0.0, exposure_samples=None, timestamp_jitter_sd=0.0, timestamp_noise_sd=0.0, phase=0.0, timestamps='nominal', width=640, height=360, trajectory_hz=1000.0, seed=0), objects=('stick', 'ball'), kinds=('surface', 'air'), fps=(24, 30, 60), exposures=(0.0, 0.5), timestamp_jitter_sds=(0.0,), seeds=(0,))
+### cutan.impacts.clip.impact_set_specs(`*`, base=ImpactClipSpec(object='stick', kind='surface', tempo=((0.0, 96.0), (24.0, 132.0)), beats=24, subdivision=1, pattern=(1.0, 0.6, 0.8, 0.6), lead_in=0.5, tail=0.5, jitter_sd=0.012, jitter_rho=0.3, jitter_bias=0.0, rise=0.18, fall=0.18, brake=0.03, rise_sd=0.0, fall_sd=0.0, brake_sd=0.0, arc_radius=None, show_surface=None, fps=30.0, exposure=0.0, exposure_samples=None, timestamp_jitter_sd=0.0, timestamp_noise_sd=0.0, phase=0.0, timestamps='nominal', width=640, height=360, trajectory_hz=1000.0, seed=0), objects=('stick', 'ball'), kinds=('surface', 'air'), fps=(24, 30, 60), exposures=(0.0, 0.5), timestamp_jitter_sds=(0.0,), seeds=(0,))
 
 The cartesian product of the given axes over `base`.
 
@@ -154,7 +154,7 @@ Resolve `spec` into events, a stroke, frames and a Scene IR. No I/O.
 * **Return type:**
   [`ImpactPlan`](#cutan.impacts.clip.ImpactPlan)
 
-### cutan.impacts.clip.write_impact_clip(spec, out_dir, , render=True, clip_dir=None)
+### cutan.impacts.clip.write_impact_clip(spec, out_dir, `*`, render=True, clip_dir=None)
 
 Write one clip into `out_dir / (clip_dir or spec.clip_id)`; return that dir.
 
@@ -165,7 +165,7 @@ document, not from the pixels.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### cutan.impacts.clip.write_impact_set(out_dir, specs=None, , render=True, progress=None)
+### cutan.impacts.clip.write_impact_set(out_dir, specs=None, `*`, render=True, progress=None)
 
 Write every clip in `specs` (default: [`impact_set_specs()`](#cutan.impacts.clip.impact_set_specs)) plus `index.json`.
 

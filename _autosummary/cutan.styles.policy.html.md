@@ -76,14 +76,14 @@ Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueEr
 
 A policy block names an aspect or a method that does not exist, or is malformed.
 
-### cutan.styles.policy.check_policy(policy, , where='policy')
+### cutan.styles.policy.check_policy(policy, `*`, where='policy')
 
 `policy` parsed into an `an.semantic.Policy`, or [`PolicyError`](#cutan.styles.policy.PolicyError) naming `where`.
 
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### cutan.styles.policy.layered_policy(, shot=None, style_pack=None)
+### cutan.styles.policy.layered_policy(`*`, shot=None, style_pack=None)
 
 The policy in force: `shot` over `style_pack` (each checked).
 
@@ -94,7 +94,7 @@ author’s explicit request is not here: the matcher puts it first
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### cutan.styles.policy.policy_in_force(ctx, , shot=None, index=None)
+### cutan.styles.policy.policy_in_force(ctx, `*`, shot=None, index=None)
 
 The policy the compiler will resolve a shot’s aspects under: its
 `policy` over the scene’s style pack’s ([`layered_policy()`](#cutan.styles.policy.layered_policy)), once per

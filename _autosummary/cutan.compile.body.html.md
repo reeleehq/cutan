@@ -65,7 +65,7 @@ be followed by a pin: a hard pin holds the point exactly, so a mismatch beyond
 this would drag the prop off its derived place (and, with several sockets,
 fight the others and be given up). Such a prop is placed once, as before.
 
-### cutan.compile.body.body_attachment_pins(shot, prop_entity, mall, , placed=None)
+### cutan.compile.body.body_attachment_pins(shot, prop_entity, mall, `*`, placed=None)
 
 The `pin` actions that keep a body-attached prop’s sockets on its character’s bones.
 
@@ -93,7 +93,7 @@ art, crossed limbs) is left as it is: `cutout.body_attachment` says why.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### cutan.compile.body.why_not_followed(shot, prop_entity, mall, , placed=None)
+### cutan.compile.body.why_not_followed(shot, prop_entity, mall, `*`, placed=None)
 
 Why a body-attached prop that moves with its character is NOT given pins
 (’’ when it is followed, or when there is nothing to follow). For `an

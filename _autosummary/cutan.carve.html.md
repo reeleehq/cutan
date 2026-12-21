@@ -282,7 +282,7 @@ for strategies that take coordinates (a polygon, a GrabCut box).
 [(20.0, 20.0)]
 ```
 
-### *class* cutan.carve.InsightFaceLocator(, model='buffalo_l', min_score=0.4, det_size=960)
+### *class* cutan.carve.InsightFaceLocator(`*`, model='buffalo_l', min_score=0.4, det_size=960)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -311,7 +311,7 @@ strategy’s name under `"matte"` and its constructor’s arguments (never
 the image), plain JSON. It is also data a carve can be replayed from:
 `as_matte(m.recipe())` builds the same matte.
 
-#### otherwise(other, , min_coverage=0.01)
+#### otherwise(other, `*`, min_coverage=0.01)
 
 This matte, or `other` when this one keeps less than `min_coverage`
 of the image (the head carver’s retry with another model on an empty matte).
@@ -397,7 +397,7 @@ drawing carved at the same source resolution draws at the same size; give
 it when the state was carved from a frame at another resolution or zoom.
 A bare [`Carving`](#cutan.carve.Carving) in `states=` is `PropState(art)`.
 
-### *class* cutan.carve.RealESRGAN(model='realesr-animevideov3', , path=None, overlap=16, session=None, providers=('CPUExecutionProvider',), download=True, sha256=None)
+### *class* cutan.carve.RealESRGAN(model='realesr-animevideov3', `*`, path=None, overlap=16, session=None, providers=('CPUExecutionProvider',), download=True, sha256=None)
 
 Bases: [`SuperRes`](cutan.carve.superres.html.md#cutan.carve.superres.SuperRes)
 
@@ -454,7 +454,7 @@ Bases: [`Matte`](cutan.carve.mattes.html.md#cutan.carve.mattes.Matte)
 model is downloaded by rembg on first use and its session kept for the
 process.
 
-### *class* cutan.carve.Resample(factor=2, , method='cubic')
+### *class* cutan.carve.Resample(factor=2, `*`, method='cubic')
 
 Bases: [`SuperRes`](cutan.carve.superres.html.md#cutan.carve.superres.SuperRes)
 
@@ -479,7 +479,7 @@ The strategy’s name under `"superres"` and its settings, plain JSON.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cutan.carve.add_landmark(folder, name, at, , bone='root', frame='part', replace=False)
+### cutan.carve.add_landmark(folder, name, at, `*`, bone='root', frame='part', replace=False)
 
 Add the named point `name` under `bone` of the prop written in `folder`.
 
@@ -558,7 +558,7 @@ ValueError: no super-resolution strategy 'magic'; the strategies are: realesr-an
 * **Return type:**
   [`SuperRes`](cutan.carve.superres.html.md#cutan.carve.superres.SuperRes) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.carve.border_colours(rgb, , max_colours=3, min_share=0.08, bits=4)
+### cutan.carve.border_colours(rgb, `*`, max_colours=3, min_share=0.08, bits=4)
 
 The dominant colours of the image’s border: the backdrop of a flat frame.
 
@@ -575,7 +575,7 @@ gives one colour, the median of its pixels.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
-### cutan.carve.carve(image, , matte='flat_colour', crop=None, box=None, point=None, keep='point', fill_holes=True, detach=0, choke=0, feather=0.6, despill=1, upscale=1, superres=None, pad=4, source=None)
+### cutan.carve.carve(image, `*`, matte='flat_colour', crop=None, box=None, point=None, keep='point', fill_holes=True, detach=0, choke=0, feather=0.6, despill=1, upscale=1, superres=None, pad=4, source=None)
 
 Cut a part out of `image`; every coordinate is in the source image’s pixels.
 
@@ -634,7 +634,7 @@ True
 * **Return type:**
   [`Carving`](cutan.carve.core.html.md#cutan.carve.core.Carving)
 
-### cutan.carve.carve_head(image, , face=None, locate=None, pick='largest', matte='flat_colour', cut='auto', neck=None, neck_soft=0.05, pad_x=1.05, pad_top=1.25, pad_bottom=1.0, upscale=None, superres=None, keep='point', fill_holes=True, detach=0, choke=0, feather=0.6, despill=1, canvas=512, face_h=270.0, centre=(256.0, 300.0), margin=6, view=None, source=None)
+### cutan.carve.carve_head(image, `*`, face=None, locate=None, pick='largest', matte='flat_colour', cut='auto', neck=None, neck_soft=0.05, pad_x=1.05, pad_top=1.25, pad_bottom=1.0, upscale=None, superres=None, keep='point', fill_holes=True, detach=0, choke=0, feather=0.6, despill=1, canvas=512, face_h=270.0, centre=(256.0, 300.0), margin=6, view=None, source=None)
 
 A head cut out at the neck and normalised onto a `canvas`-px square.
 
@@ -678,7 +678,7 @@ neck point, the head’s bounding box, the landmarks, all on the canvas.
 * **Return type:**
   [`Carving`](cutan.carve.core.html.md#cutan.carve.core.Carving)
 
-### cutan.carve.check_requirements(, verbose=True)
+### cutan.carve.check_requirements(`*`, verbose=True)
 
 Which optional dependencies of carving are installed (printing how to get the rest).
 
@@ -690,7 +690,7 @@ Which optional dependencies of carving are installed (printing how to get the re
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
 
-### cutan.carve.frame_source(url, , license, t=None, author=None, author_url=None, title=None, provider=None, attribution=None, note=None, cacheable=True, \*\*extra)
+### cutan.carve.frame_source(url, `*`, license, t=None, author=None, author_url=None, title=None, provider=None, attribution=None, note=None, cacheable=True, \*\*extra)
 
 The provenance of a part carved from `url` (a video at time `t`, or an image).
 
@@ -722,7 +722,7 @@ in `extra.file`, no path anywhere; a `data:` URI is refused. `t`,
 * **Return type:**
   `AssetSource`
 
-### cutan.carve.framed(picture, frame, , opening, source=None, ours=False, frame_ours=False, moulding_scale=1.0, shadow=None, picture_part='picture', frame_part='frame', shadow_part='shadow')
+### cutan.carve.framed(picture, frame, `*`, opening, source=None, ours=False, frame_ours=False, moulding_scale=1.0, shadow=None, picture_part='picture', frame_part='frame', shadow_part='shadow')
 
 `picture` inside `frame`, the frame 9-sliced to the picture’s size, as a part set.
 
@@ -746,7 +746,7 @@ The set’s carving is the whole composite (the parts in place), with the frame�
 the prop’s own: write it with [`write_prop()`](#cutan.carve.write_prop), whose `landmarks` are then
 in the **composite’s** pixels, not a source’s (a hook at `(width / 2, 0)`).
 
-### cutan.carve.grab_frame(video, t, , ffmpeg='ffmpeg')
+### cutan.carve.grab_frame(video, t, `*`, ffmpeg='ffmpeg')
 
 The frame of `video` at `t` seconds, as RGB (needs the `ffmpeg` binary).
 
@@ -765,7 +765,7 @@ An `HxWx3` `uint8` RGB array from a path, a PIL image or an array.
 * **Return type:**
   `ndarray`
 
-### cutan.carve.neck_cut(shape, face, , cut='auto', neck=None, soft=0.05, offset=(0.0, 0.0), scale=1.0)
+### cutan.carve.neck_cut(shape, face, `*`, cut='auto', neck=None, soft=0.05, offset=(0.0, 0.0), scale=1.0)
 
 A `shape` mask, 1 above the neck cut and 0 below, with a soft edge.
 
@@ -811,7 +811,7 @@ inside, which is not kept).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[`Image`, [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
-### cutan.carve.paint_out(carving, region, , grow=2, radius=7, keep_edge=3)
+### cutan.carve.paint_out(carving, region, `*`, grow=2, radius=7, keep_edge=3)
 
 `carving` with `region` painted over from its surroundings.
 
@@ -845,7 +845,7 @@ One face of several: `largest`, `leftmost`, `rightmost` or `best` (score).
 * **Return type:**
   [`Face`](cutan.carve.head.html.md#cutan.carve.head.Face)
 
-### cutan.carve.plate(frames, , backdrop=None, subject=None, align_box=None, align_tolerance=9.0, reference=0, grow=7, fill='inpaint', crop=None, point=None, min_frames=3, source=None)
+### cutan.carve.plate(frames, `*`, backdrop=None, subject=None, align_box=None, align_tolerance=9.0, reference=0, grow=7, fill='inpaint', crop=None, point=None, min_frames=3, source=None)
 
 The backdrop behind whatever moves in front of it in `frames` (see the module docstring).
 
@@ -873,7 +873,7 @@ The backdrop behind whatever moves in front of it in `frames` (see the module do
 * **Return type:**
   [`Carving`](cutan.carve.core.html.md#cutan.carve.core.Carving)
 
-### cutan.carve.register_matte(cls, , name=None)
+### cutan.carve.register_matte(cls, `*`, name=None)
 
 Make a third-party strategy nameable (`matte="<name>"`) and its recipes
 replayable: `register_matte(SamMatte)` (or as a class decorator). The name
@@ -890,7 +890,7 @@ Make `factory(**settings)` the strategy `name` (what its recipes replay by).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.carve.split_parts(carving, parts, , paint_out=True, inpaint_radius=4, pad=2)
+### cutan.carve.split_parts(carving, parts, `*`, paint_out=True, inpaint_radius=4, pad=2)
 
 Lift `parts` (`{name: PartSpec}`, in draw order) off `carving`.
 
@@ -908,7 +908,7 @@ super-resolved carving (`carving.scale` 4) scale them by it.
 * **Return type:**
   [`PartSet`](cutan.carve.parts.html.md#cutan.carve.parts.PartSet)
 
-### cutan.carve.write_prop(carved, folder, , name=None, unit=None, max_side=None, display_name=None, source=None, ours=False, relicense=None, landmarks=None, states=None, state='default', state_set='state', overwrite=False)
+### cutan.carve.write_prop(carved, folder, `*`, name=None, unit=None, max_side=None, display_name=None, source=None, ours=False, relicense=None, landmarks=None, states=None, state='default', state_set='state', overwrite=False)
 
 Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor.
 

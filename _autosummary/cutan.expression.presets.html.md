@@ -77,7 +77,7 @@ The `viseme@<form>` a preset prefers, or `None` for the neutral set.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.expression.presets.preset_axes(preset, , axes=None, intensity=1.0)
+### cutan.expression.presets.preset_axes(preset, `*`, axes=None, intensity=1.0)
 
 The numeric axis offsets an expression asks for: the preset’s, with
 `axes` layered over them, scaled by `intensity` and clamped. Only

@@ -91,7 +91,7 @@ it genuinely produces a modified work.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.characters.licenses.dicebear_source(style, , seed)
+### cutan.characters.licenses.dicebear_source(style, `*`, seed)
 
 Build the provenance record for a DiceBear avatar.
 

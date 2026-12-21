@@ -121,7 +121,7 @@ Seconds from beat 0 to `beat` (`beat >= 0`).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### cutan.impacts.performance.gaussian_humanizer(sd=0.0, , rho=0.0, bias=0.0)
+### cutan.impacts.performance.gaussian_humanizer(sd=0.0, `*`, rho=0.0, bias=0.0)
 
 Offsets from an AR(1) Gaussian process: `o[k] = bias + rho*(o[k-1]-bias) + e`.
 
@@ -144,7 +144,7 @@ the timing wanders, not how far. `rho = 0` is independent jitter;
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`object`](https://docs.python.org/3/builtins/functions.html#object)], [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### cutan.impacts.performance.perform(tempo=100.0, , beats=16, subdivision=1, pattern=(1.0,), lead_in=0.5, humanizer=None, seed=0)
+### cutan.impacts.performance.perform(tempo=100.0, `*`, beats=16, subdivision=1, pattern=(1.0,), lead_in=0.5, humanizer=None, seed=0)
 
 The impacts of `beats` beats of `pattern`, on `tempo`’s grid.
 

@@ -115,7 +115,7 @@ Per-shape dominance for Rhubarb’s letters. Order sourced, values ours.
 
 Below this dominance a cue is “weak” for [`suppress_weak()`](#cutan.compile.coarticulate.suppress_weak).
 
-### cutan.compile.coarticulate.close_after_speech(keys, , speech_end, rest='X')
+### cutan.compile.coarticulate.close_after_speech(keys, `*`, speech_end, rest='X')
 
 Rest once speech is over: at `speech_end`, or just after the last
 shape when a shape is keyed at or after it — never before a shape.
@@ -149,7 +149,7 @@ A 25 ms last word whose second shape starts after it ends:
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Cue`](#cutan.compile.coarticulate.Cue)]
 
-### cutan.compile.coarticulate.coarticulate(keys, , fps, end=None, min_hold_s=0.14, lead_s=0.08333333333333333, decay_s=0.12, rest='X', speech_end=None)
+### cutan.compile.coarticulate.coarticulate(keys, `*`, fps, end=None, min_hold_s=0.14, lead_s=0.08333333333333333, decay_s=0.12, rest='X', speech_end=None)
 
 All the passes, in the order the module docstring gives.
 
@@ -196,7 +196,7 @@ ValueError: min_hold_s must be > 0, got 0
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Cue`](#cutan.compile.coarticulate.Cue)]
 
-### cutan.compile.coarticulate.condense(keys, , min_hold_s, end=None)
+### cutan.compile.coarticulate.condense(keys, `*`, min_hold_s, end=None)
 
 Enforce a minimum hold by voting, never by dropping.
 
@@ -268,7 +268,7 @@ A winner equal to the shape already showing is merged:
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Cue`](#cutan.compile.coarticulate.Cue)]
 
-### cutan.compile.coarticulate.decay(keys, , decay_s, rest='X', end=None)
+### cutan.compile.coarticulate.decay(keys, `*`, decay_s, rest='X', end=None)
 
 Give a shape `decay_s` to close: a rest arriving sooner than that after
 the shape before it is pushed out to `decay_s`, never past the next cue
@@ -284,7 +284,7 @@ and never past `end` (a rest pushed to `end` is where the line closes).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Cue`](#cutan.compile.coarticulate.Cue)]
 
-### cutan.compile.coarticulate.lead(keys, , lead_s)
+### cutan.compile.coarticulate.lead(keys, `*`, lead_s)
 
 Anticipation: every cue moves `lead_s` earlier, clamped at 0.
 
@@ -314,7 +314,7 @@ Drop a cue whose shape is the one already showing.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Cue`](#cutan.compile.coarticulate.Cue)]
 
-### cutan.compile.coarticulate.suppress_weak(keys, , max_weak_s, end=None)
+### cutan.compile.coarticulate.suppress_weak(keys, `*`, max_weak_s, end=None)
 
 Drop a weak (low-dominance) cue that would show for less than `max_weak_s`.
 

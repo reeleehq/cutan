@@ -68,7 +68,7 @@ middle, so the line curves: a `viseme@happy` rest mouth is a closed smile,
 `viseme@sad` a frown. At `DEFAULT_MOUTH_VARIANTS`’ 0.35 the corners of
 the idle line rise about a sixth of its half width.
 
-### cutan.characters.mouth_set.generate_default_mouths(, canvas=(256, 128), palette=None, shapes=('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'), smile=0.0, form=None)
+### cutan.characters.mouth_set.generate_default_mouths(`*`, canvas=(256, 128), palette=None, shapes=('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'), smile=0.0, form=None)
 
 Return `{"mouth_<letter>[_<form>]": <svg-string>, ...}` for every shape.
 
@@ -95,7 +95,7 @@ The attachment (and file stem) of one mouth drawing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.characters.mouth_set.write_default_mouths(out_dir, , canvas=(256, 128), palette=None, shapes=('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'), variants=None)
+### cutan.characters.mouth_set.write_default_mouths(out_dir, `*`, canvas=(256, 128), palette=None, shapes=('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'), variants=None)
 
 Write the default mouth SVGs into `out_dir` (created if missing),
 plus one `mouth_<shape>_<form>.svg` per shape for every `variants`

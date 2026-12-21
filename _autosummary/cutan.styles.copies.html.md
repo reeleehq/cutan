@@ -51,7 +51,7 @@ file), as a copy records it; no `sha256` for an in-memory mapping.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cutan.styles.copies.stale_copy_problem(doc, , what)
+### cutan.styles.copies.stale_copy_problem(doc, `*`, what)
 
 Why `doc` (a copy that recorded its spec) is stale, or `None`: the
 shipped spec it names has changed since the copy was made.

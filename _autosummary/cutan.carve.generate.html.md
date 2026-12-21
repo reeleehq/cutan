@@ -199,7 +199,7 @@ How a provider id reads in a sentence; any other reads as written.
 
 Where each generated image’s provenance is written, beside the images.
 
-### cutan.carve.generate.art_source(spec, generator, facts=None, , disclosure='Images generated with {provider} {model}')
+### cutan.carve.generate.art_source(spec, generator, facts=None, `*`, disclosure='Images generated with {provider} {model}')
 
 The provenance of `spec`’s image as `generator` made it; `facts` are
 what the provider said about this image ([`Generated`](#cutan.carve.generate.Generated)): the model it
@@ -250,7 +250,7 @@ Scale `image` to cover `size` (w, h), then centre-crop to it.
 * **Return type:**
   `Image`
 
-### cutan.carve.generate.generate_art(spec, , out_dir, generator=None, only=None, keep_raw=False, overwrite=False)
+### cutan.carve.generate.generate_art(spec, `*`, out_dir, generator=None, only=None, keep_raw=False, overwrite=False)
 
 Generate, key, fit and write each image of `spec` into `out_dir`.
 

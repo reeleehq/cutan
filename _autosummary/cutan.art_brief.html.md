@@ -126,7 +126,7 @@ The checker’s note on a pack whose drawings are all hand-written SVG.
 
 Art that touches a body says where the camera is relative to the character.
 
-### cutan.art_brief.art_guidance(, style=None)
+### cutan.art_brief.art_guidance(`*`, style=None)
 
 Everything a writer’s Claude needs to ask for real art, as JSON-ready data.
 
@@ -143,7 +143,7 @@ A prompt is `prompt_recipe`: the subject, the kind’s `framing`, the `look`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### cutan.art_brief.image_prompt(kind, subject, , style=None, tool=None)
+### cutan.art_brief.image_prompt(kind, subject, `*`, style=None, tool=None)
 
 A prompt to paste into an image generator for one piece of art.
 

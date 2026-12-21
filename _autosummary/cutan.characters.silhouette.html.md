@@ -40,7 +40,7 @@ Square frame the stage draws each figure in, and the output size, in px.
 
 Luminance below which a pixel of the tinted render is the figure.
 
-### cutan.characters.silhouette.compare_silhouettes(a, b, , size=(256, 256))
+### cutan.characters.silhouette.compare_silhouettes(a, b, `*`, size=(256, 256))
 
 Return IoU between two silhouette PNGs (0..1; lower = more distinct).
 
@@ -56,7 +56,7 @@ pixels is computed.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### cutan.characters.silhouette.render_character_silhouettes(char_dirs, out_dir, , size=512)
+### cutan.characters.silhouette.render_character_silhouettes(char_dirs, out_dir, `*`, size=512)
 
 Silhouettes of characters AS THE STAGE DRAWS THEM: `{name: png}`.
 
@@ -74,7 +74,7 @@ under `out_dir`, never into a character’s folder.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
-### cutan.characters.silhouette.render_silhouette(svg_source, out_png, , size=(256, 256), background='#ffffff')
+### cutan.characters.silhouette.render_silhouette(svg_source, out_png, `*`, size=(256, 256), background='#ffffff')
 
 Render an SVG to a binary silhouette PNG (black on white).
 

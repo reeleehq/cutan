@@ -84,7 +84,7 @@ illustrator’s skeleton uses (`upper_arm`, `fore`, `thigh`, `calf`).
 * **Type:**
   The part types a bone name stands for, in the order they are tried
 
-### cutan.characters.limits.apply_limits(bones, , table=None, overwrite=False)
+### cutan.characters.limits.apply_limits(bones, `*`, table=None, overwrite=False)
 
 Write each typed bone’s range onto `bones` (in place); returns the names written.
 
@@ -104,7 +104,7 @@ A bone that already has `limits` is the artist’s and is kept, unless
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### cutan.characters.limits.limits_for(bone, , table=None)
+### cutan.characters.limits.limits_for(bone, `*`, table=None)
 
 The range of a bone by its name, mirrored for the left side; `None` for a bone with no type.
 

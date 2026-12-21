@@ -101,7 +101,7 @@ which `viseme@<form>` set the mouth’s key indexes.
 * **Type:**
   The selection axis
 
-### cutan.expression.axes.brow_key(height, angle, , available)
+### cutan.expression.axes.brow_key(height, angle, `*`, available)
 
 The brow key one side’s height and angle select, degraded to the art declared.
 
@@ -138,7 +138,7 @@ ValueError: unknown expression axis 'eyebrow' (known: brow_angle_l, ...)
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### cutan.expression.axes.lid_key(value, , available)
+### cutan.expression.axes.lid_key(value, `*`, available)
 
 The eyelid key a lid state selects, degraded to the art the rig declares.
 

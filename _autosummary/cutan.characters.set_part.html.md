@@ -56,7 +56,7 @@ Raises [`SetPartError`](#cutan.characters.set_part.SetPartError) when it names n
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.characters.set_part.replace_part_art(char_dir, old_rel, picture, , anchor=None, source=None, width=None)
+### cutan.characters.set_part.replace_part_art(char_dir, old_rel, picture, `*`, anchor=None, source=None, width=None)
 
 Draw every attachment that used `old_rel` (`parts/head.svg`) with `picture`.
 
@@ -73,7 +73,7 @@ a path leaves the character’s folder.
 * **Return type:**
   [`PartReplacement`](#cutan.characters.set_part.PartReplacement)
 
-### cutan.characters.set_part.set_part(char_dir, attachment, picture, , anchor=None, source=None, width=None)
+### cutan.characters.set_part.set_part(char_dir, attachment, picture, `*`, anchor=None, source=None, width=None)
 
 Replace the drawing of `attachment` (see [`part_path()`](#cutan.characters.set_part.part_path)) with
 `picture`; `anchor`, `source` and `width` as [`replace_part_art()`](#cutan.characters.set_part.replace_part_art).

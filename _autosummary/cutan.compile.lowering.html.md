@@ -57,7 +57,7 @@ The `play` action kind, as the stage compiler lowers it (an#7, an#166, an#220).
 
 The clip of one descriptor `play` (the presets were expanded already).
 
-#### expand(flat_list, , products=None, \*\*kw)
+#### expand(flat_list, `*`, products=None, \*\*kw)
 
 Replace each `play` of a motion preset by the tweens and sets it stands
 for, a walk’s gait under the scene’s policy (`products`, an#348).
@@ -65,7 +65,7 @@ for, a walk’s gait under the scene’s policy (`products`, an#348).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-#### extent_resolver(vocab, , products=None)
+#### extent_resolver(vocab, `*`, products=None)
 
 `play -> seconds` for a play that names no duration, read off its
 descriptor — and, for a walk, off the gait and scale the expansion will
@@ -75,7 +75,7 @@ under the scene’s policy the policy pass left in `products` (an#348).
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-#### view_of(entity_swaps, vocab, , duration)
+#### view_of(entity_swaps, vocab, `*`, duration)
 
 `flat -> the view its entity is in then`, for characters with per-view face sets.
 

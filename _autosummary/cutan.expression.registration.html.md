@@ -83,7 +83,7 @@ frame lands on it with `blend=0` — cut the blend for a flash.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### cutan.expression.registration.expression(target, preset=None, , axes=None, intensity=1.0, duration=None, blend=0.15)
+### cutan.expression.registration.expression(target, preset=None, `*`, axes=None, intensity=1.0, duration=None, blend=0.15)
 
 Hold a facial expression on an entity (an#98).
 
@@ -136,7 +136,7 @@ else.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cutan.expression.registration.read_expression_md(item, , index)
+### cutan.expression.registration.read_expression_md(item, `*`, index)
 
 `{kind: expression, target, [preset], [axes], [intensity], [duration], [blend]}`.
 

@@ -192,7 +192,7 @@ up”, hence `-travel` on the left and `+travel` on the right.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ChannelBinding`](cutan.expression.binding.html.md#cutan.expression.binding.ChannelBinding), [`SetBinding`](cutan.expression.binding.html.md#cutan.expression.binding.SetBinding)]]
 
-### cutan.expression.expression_problems(desc, , preset, axes=(), who)
+### cutan.expression.expression_problems(desc, `*`, preset, axes=(), who)
 
 Every reason an expression cannot resolve on `desc` — empty means it can.
 
@@ -239,7 +239,7 @@ The preset names, in declaration order.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### cutan.expression.lid_key(value, , available)
+### cutan.expression.lid_key(value, `*`, available)
 
 The eyelid key a lid state selects, degraded to the art the rig declares.
 
@@ -262,7 +262,7 @@ The `viseme@<form>` a preset prefers, or `None` for the neutral set.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.expression.preset_axes(preset, , axes=None, intensity=1.0)
+### cutan.expression.preset_axes(preset, `*`, axes=None, intensity=1.0)
 
 The numeric axis offsets an expression asks for: the preset’s, with
 `axes` layered over them, scaled by `intensity` and clamped. Only
@@ -274,7 +274,7 @@ error, the compiler refuses it.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### cutan.expression.resolve_mouth_set(desc, preset, , keys_used, who=None)
+### cutan.expression.resolve_mouth_set(desc, preset, `*`, keys_used, who=None)
 
 Which mouth set a line under `preset` uses — the one chain, shared.
 

@@ -51,7 +51,7 @@ actions:
 
 The style whose `joints` block holds the tables.
 
-### cutan.marionette.marionette_joints(character, bar, , rig=None, style='marionette', strings=None)
+### cutan.marionette.marionette_joints(character, bar, `*`, rig=None, style='marionette', strings=None)
 
 The `joints:` of a shot that hangs `character` from `bar`.
 
@@ -73,7 +73,7 @@ puppet with its knees untied). Each joint is a plain mapping a shot’s
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-### cutan.marionette.write_control_bar(props_dir, name='control_bar', , width_px=140.0, colour='#6b4e2e')
+### cutan.marionette.write_control_bar(props_dir, name='control_bar', `*`, width_px=140.0, colour='#6b4e2e')
 
 Write a control bar prop `width_px` wide at `stage.scale: 1`; returns its folder.
 

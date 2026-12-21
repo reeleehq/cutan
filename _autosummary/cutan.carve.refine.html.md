@@ -46,7 +46,7 @@ Pull the matte’s edge in by `px` pixels (a smooth, distance-based erosion).
 * **Return type:**
   `ndarray`
 
-### cutan.carve.refine.despill(rgb, alpha, rim, , solid=None)
+### cutan.carve.refine.despill(rgb, alpha, rim, `*`, solid=None)
 
 Re-paint the edge’s colours from the subject’s interior; `(rgb, repainted share)`.
 
@@ -74,7 +74,7 @@ repainted real content.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[`ndarray`, [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### cutan.carve.refine.detach_bridges(mask, radius, , point=None)
+### cutan.carve.refine.detach_bridges(mask, radius, `*`, point=None)
 
 Cut away what hangs on the main body by a neck narrower than `2 * radius` px.
 
@@ -115,7 +115,7 @@ True
 * **Return type:**
   `ndarray`
 
-### cutan.carve.refine.keep_components(mask, , point=None, keep='point', min_share=0.02, gap=6)
+### cutan.carve.refine.keep_components(mask, `*`, point=None, keep='point', min_share=0.02, gap=6)
 
 The components of the boolean `mask` to keep.
 

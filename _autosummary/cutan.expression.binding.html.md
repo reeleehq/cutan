@@ -145,7 +145,7 @@ up”, hence `-travel` on the left and `+travel` on the right.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ChannelBinding`](#cutan.expression.binding.ChannelBinding), [`SetBinding`](#cutan.expression.binding.SetBinding)]]
 
-### cutan.expression.binding.expression_problems(desc, , preset, axes=(), who)
+### cutan.expression.binding.expression_problems(desc, `*`, preset, axes=(), who)
 
 Every reason an expression cannot resolve on `desc` — empty means it can.
 
@@ -162,7 +162,7 @@ True
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### cutan.expression.binding.lid_rung_problems(desc, preset, , axes=None, intensity=1.0, who=None)
+### cutan.expression.binding.lid_rung_problems(desc, preset, `*`, axes=None, intensity=1.0, who=None)
 
 What an expression’s lids ask for that `desc`’s eyelid art cannot show
 (an#272): a rig whose `eyelid` set draws `OPEN` and `CLOSED` picks a
@@ -183,7 +183,7 @@ a baked face.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### cutan.expression.binding.missing_mouth_form(desc, preset, , who=None)
+### cutan.expression.binding.missing_mouth_form(desc, preset, `*`, who=None)
 
 Why `preset`’s mouth form will not show on `desc` — the descriptor
 declares no `viseme@<form>` set, so the mouth stays on the neutral chart,
@@ -205,7 +205,7 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.expression.binding.preset_axes(preset, , axes=None, intensity=1.0)
+### cutan.expression.binding.preset_axes(preset, `*`, axes=None, intensity=1.0)
 
 The numeric axis offsets an expression asks for: the preset’s, with
 `axes` layered over them, scaled by `intensity` and clamped. Only
@@ -217,7 +217,7 @@ error, the compiler refuses it.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### cutan.expression.binding.resolve_mouth_set(desc, preset, , keys_used, who=None)
+### cutan.expression.binding.resolve_mouth_set(desc, preset, `*`, keys_used, who=None)
 
 Which mouth set a line under `preset` uses — the one chain, shared.
 

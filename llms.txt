@@ -2,18 +2,17 @@
 
 > Cut-out animation for an: rigged characters, faces, lip-sync and styles, as a genre package on the an core.
 
-
 ## Pages
 
-- [cutan](index.html.md): Cut-out animation for &#96;an&#96;: rigged characters, faces and expressions, lip-sync, swap sets and views,...
-- [API reference](api.html.md): | &#96;cutan&#96;   | cutan: cut-out animation, as a genre package on the &#96;an&#96; core.   |
-- [cutan](_autosummary/cutan.html.md): cutan: cut-out animation, as a genre package on the &#96;an&#96; core.
+- [cutan](index.html.md): Cut-out animation for an: rigged characters, faces and expressions, lip-sync, swap sets and views, i...
+- [API reference](api.html.md): | cutan | cutan: cut-out animation, as a genre package on the an core. |
+- [cutan](_autosummary/cutan.html.md): cutan: cut-out animation, as a genre package on the an core.
 - [cutan.art_brief](_autosummary/cutan.art_brief.html.md): What art a cut-out film needs, and how to ask an image generator for it.
-- [cutan.art_cli](_autosummary/cutan.art_cli.html.md): &#96;an art ...&#96; — art from an image model, keyed and fitted for a cut-out art package (cutan#100).
+- [cutan.art_cli](_autosummary/cutan.art_cli.html.md): an art ... — art from an image model, keyed and fitted for a cut-out art package (cutan#100).
 - [cutan.audio](_autosummary/cutan.audio.html.md): The cut-out genre’s lip-sync providers: letters, Rhubarb and word timings to mouth shapes.
 - [cutan.audio.injectable_lipsync](_autosummary/cutan.audio.injectable_lipsync.html.md): Lip-sync provider that consumes pre-computed word timings.
 - [cutan.audio.offline_lipsync](_autosummary/cutan.audio.offline_lipsync.html.md): OfflineLipSync — deterministic transcript → viseme track. No network, no binary.
-- [cutan.audio.phones](_autosummary/cutan.audio.phones.html.md): Phones to mouth shapes: the core’s tables (&#96;an.audio.phones&#96;), and this genre’s art direction.
+- [cutan.audio.phones](_autosummary/cutan.audio.phones.html.md): Phones to mouth shapes: the core’s tables (an.audio.phones), and this genre’s art direction.
 - [cutan.audio.rhubarb_lipsync](_autosummary/cutan.audio.rhubarb_lipsync.html.md): RhubarbLipSync — calls the rhubarb-lip-sync binary for phoneme-aligned visemes.
 - [cutan.audio.whisper_lipsync](_autosummary/cutan.audio.whisper_lipsync.html.md): WhisperLipSync — faster-whisper word timestamps → viseme keyframes.
 - [cutan.bench](_autosummary/cutan.bench.html.md): The cut-out genre’s bench corpus: eight scenes that use characters, and their goldens.
@@ -28,39 +27,39 @@
 - [cutan.carve.mattes](_autosummary/cutan.carve.mattes.html.md): Matte strategies: which pixels of an image are the subject.
 - [cutan.carve.parts](_autosummary/cutan.carve.parts.html.md): Split a carved prop into moving parts, each with a declared pivot.
 - [cutan.carve.prop](_autosummary/cutan.carve.prop.html.md): Write a carving (or a carving split into parts) as a library-ready prop folder.
-- [cutan.carve.provenance](_autosummary/cutan.carve.provenance.html.md): Where carved pixels came from: an &#96;AssetSource&#96; for a frame of a video or an image.
+- [cutan.carve.provenance](_autosummary/cutan.carve.provenance.html.md): Where carved pixels came from: an AssetSource for a frame of a video or an image.
 - [cutan.carve.refine](_autosummary/cutan.carve.refine.html.md): Clean a raw matte into a cut-out’s alpha: keep the subject, close it, edge it, de-spill it.
 - [cutan.carve.sheet](_autosummary/cutan.carve.sheet.html.md): A reference sheet becomes an art package: carve each region, set it on the rig (cutan#128).
 - [cutan.carve.superres](_autosummary/cutan.carve.superres.html.md): Super-resolution strategies: more pixels for a part carved from a low-resolution frame (cutan#110).
 - [cutan.characters](_autosummary/cutan.characters.html.md): Character art system: Spine-shaped descriptor + SVG sidecars.
-- [cutan.characters.brows](_autosummary/cutan.characters.brows.html.md): Brow acting: where the brows can go, what may not draw there, and the &#96;face.brows&#96; capability.
+- [cutan.characters.brows](_autosummary/cutan.characters.brows.html.md): Brow acting: where the brows can go, what may not draw there, and the face.brows capability.
 - [cutan.characters.carved_arms](_autosummary/cutan.characters.carved_arms.html.md): Split a carved character’s one-stroke raster arms at the elbow (cutan#208).
-- [cutan.characters.cast](_autosummary/cutan.characters.cast.html.md): A cast as data: &#96;cast.yaml&#96;, one entry per character, read by the factory (cutan#87).
-- [cutan.characters.checks](_autosummary/cutan.characters.checks.html.md): The cut-out genre’s semantic checks: &#96;play&#96;, &#96;expression&#96;, turns, views and character refs.
+- [cutan.characters.cast](_autosummary/cutan.characters.cast.html.md): A cast as data: cast.yaml, one entry per character, read by the factory (cutan#87).
+- [cutan.characters.checks](_autosummary/cutan.characters.checks.html.md): The cut-out genre’s semantic checks: play, expression, turns, views and character refs.
 - [cutan.characters.cli](_autosummary/cutan.characters.cli.html.md): User-facing character CLI subcommands.
 - [cutan.characters.colour_roles](_autosummary/cutan.characters.colour_roles.html.md): Colour roles: which colour literal in which part is skin, clothing, hair…
-- [cutan.characters.descriptor_io](_autosummary/cutan.characters.descriptor_io.html.md): Read, check and write a character’s &#96;character.json&#96; (cutan#129).
+- [cutan.characters.descriptor_io](_autosummary/cutan.characters.descriptor_io.html.md): Read, check and write a character’s character.json (cutan#129).
 - [cutan.characters.dicebear](_autosummary/cutan.characters.dicebear.html.md): DiceBear HTTP API client + best-effort post-processing.
 - [cutan.characters.drawn](_autosummary/cutan.characters.drawn.html.md): What the character factory wrote, as it wrote it: the in-memory log behind its record of drawn bytes...
 - [cutan.characters.factory](_autosummary/cutan.characters.factory.html.md): High-level entry points: build and inspect a character.
-- [cutan.characters.feet](_autosummary/cutan.characters.feet.html.md): A character’s feet as named points: &#96;paul@foot_l&#96; (an#519, cutan#201).
+- [cutan.characters.feet](_autosummary/cutan.characters.feet.html.md): A character’s feet as named points: paul@foot_l (an#519, cutan#201).
 - [cutan.characters.framing](_autosummary/cutan.characters.framing.html.md): Shot sizes from a character’s own rig: where a close-up and a medium shot cut THIS build (cutan#106)...
-- [cutan.characters.hands](_autosummary/cutan.characters.hands.html.md): A character’s hands as named points: &#96;ned@hand_r&#96; (an#502, reeleehq/cutan#104).
+- [cutan.characters.hands](_autosummary/cutan.characters.hands.html.md): A character’s hands as named points: ned@hand_r (an#502, reeleehq/cutan#104).
 - [cutan.characters.idle](_autosummary/cutan.characters.idle.html.md): Idle animation factories: breath, blink, weight-shift.
 - [cutan.characters.licenses](_autosummary/cutan.characters.licenses.html.md): DiceBear per-style licences, as data.
 - [cutan.characters.lids](_autosummary/cutan.characters.lids.html.md): A HALF eyelid drawing, made from a character’s own OPEN and CLOSED lid art (cutan#65).
 - [cutan.characters.limits](_autosummary/cutan.characters.limits.html.md): Hinge limits per part type: how far a cut-out figure’s joints may turn (cutan#104).
 - [cutan.characters.methods](_autosummary/cutan.characters.methods.html.md): The cut-out genre’s methods and aspects, and their compile-time resolution (ADR 0002).
 - [cutan.characters.mouth_set](_autosummary/cutan.characters.mouth_set.html.md): Generate the 9-shape default mouth set as parametric SVGs.
-- [cutan.characters.patterns](_autosummary/cutan.characters.patterns.html.md): Clothing prints for the factory’s figures (cutan#94): an SVG &#96;&lt;pattern&gt;&#96; over the clothing fill.
+- [cutan.characters.patterns](_autosummary/cutan.characters.patterns.html.md): Clothing prints for the factory’s figures (cutan#94): an SVG &lt;pattern&gt; over the clothing fill.
 - [cutan.characters.placement](_autosummary/cutan.characters.placement.html.md): Where an attachment’s anchor is drawn at rest, and placing it somewhere else.
-- [cutan.characters.play](_autosummary/cutan.characters.play.html.md): Resolve a &#96;play&#96; against a character descriptor — the renderer-free half (an#7).
+- [cutan.characters.play](_autosummary/cutan.characters.play.html.md): Resolve a play against a character descriptor — the renderer-free half (an#7).
 - [cutan.characters.record](_autosummary/cutan.characters.record.html.md): Record a character’s preview HTML to an mp4.
-- [cutan.characters.registration](_autosummary/cutan.characters.registration.html.md): The character side of the cut-out genre, as declarations: &#96;play&#96; and &#96;character&#96;.
+- [cutan.characters.registration](_autosummary/cutan.characters.registration.html.md): The character side of the cut-out genre, as declarations: play and character.
 - [cutan.characters.schema](_autosummary/cutan.characters.schema.html.md): Character descriptor schema (Spine-shaped, Pydantic v2).
 - [cutan.characters.set_part](_autosummary/cutan.characters.set_part.html.md): Replace a factory part’s drawing with a picture (cutan#92).
 - [cutan.characters.silhouette](_autosummary/cutan.characters.silhouette.html.md): Silhouette rendering and comparison for the silhouette test.
-- [cutan.characters.svg_utils](_autosummary/cutan.characters.svg_utils.html.md): SVG manipulation: namespace-aware DOM helpers using stdlib &#96;xml.etree&#96;.
+- [cutan.characters.svg_utils](_autosummary/cutan.characters.svg_utils.html.md): SVG manipulation: namespace-aware DOM helpers using stdlib xml.etree.
 - [cutan.characters.validate](_autosummary/cutan.characters.validate.html.md): Whether an art package is one the compiler can actually render.
 - [cutan.characters.views](_autosummary/cutan.characters.views.html.md): The rig view a character shows from where the camera sees it (cutan#173 part 1).
 - [cutan.characters.vocabulary](_autosummary/cutan.characters.vocabulary.html.md): The cut-out genre’s vocabulary entries: motion presets, expression presets, IR-field notes.
@@ -70,30 +69,30 @@
 - [cutan.compile.gaze](_autosummary/cutan.compile.gaze.html.md): Ambient saccades for a cutout rig’s pupils: a seeded generator (an#99, epic #9 Wave 6).
 - [cutan.compile.lowering](_autosummary/cutan.compile.lowering.html.md): How the stage compiler lowers the cut-out genre’s actions, and reads a character’s swap sets.
 - [cutan.compile.passes](_autosummary/cutan.compile.passes.html.md): The cut-out passes over the stage compiler, and the helpers only they use.
-- [cutan.conftest](_autosummary/cutan.conftest.html.md): Doctest collection for &#96;cutan&#96;: &#96;nw&#96; is an optional dependency of &#96;cutan.nw&#96; only.
+- [cutan.conftest](_autosummary/cutan.conftest.html.md): Doctest collection for cutan: nw is an optional dependency of cutan.nw only.
 - [cutan.expression](_autosummary/cutan.expression.html.md): Facial expression for the cutout face (an#98, epic #9 Wave 6).
 - [cutan.expression.axes](_autosummary/cutan.expression.axes.html.md): The facial expression axes: what a cutout face can be asked to do (an#98).
 - [cutan.expression.binding](_autosummary/cutan.expression.binding.html.md): How the axes reach a character: the binding and the mouth-set resolver (an#98).
 - [cutan.expression.blendshapes](_autosummary/cutan.expression.blendshapes.html.md): The 52-coefficient blendshape vocabulary, as an import/export mapping (an#98).
 - [cutan.expression.presets](_autosummary/cutan.expression.presets.html.md): Expression presets: our art direction on the axes (an#98).
 - [cutan.expression.provider](_autosummary/cutan.expression.provider.html.md): The expression provider: authored leaves + dialogue sugar → per-axis curves (an#98).
-- [cutan.expression.registration](_autosummary/cutan.expression.registration.html.md): The face side of the cut-out genre, as declarations: &#96;expression&#96; and &#96;&#91;emotion&#93;&#96;.
+- [cutan.expression.registration](_autosummary/cutan.expression.registration.html.md): The face side of the cut-out genre, as declarations: expression and &#91;emotion&#93;.
 - [cutan.genre](_autosummary/cutan.genre.html.md): The cut-out animation genre, declared as one object.
 - [cutan.impacts](_autosummary/cutan.impacts.html.md): Synthetic impact clips with exact ground truth, for scoring sub-frame timing.
-- [cutan.impacts.cli](_autosummary/cutan.impacts.cli.html.md): &#96;an impacts ...&#96; — the impact harness from the shell.
+- [cutan.impacts.cli](_autosummary/cutan.impacts.cli.html.md): an impacts ... — the impact harness from the shell.
 - [cutan.impacts.clip](_autosummary/cutan.impacts.clip.html.md): One impact clip, end to end: spec -&gt; scene -&gt; ground truth -&gt; (video) -&gt; files.
-- [cutan.impacts.objects](_autosummary/cutan.impacts.objects.html.md): The things that strike: a stick and a ball, as ordinary &#96;an&#96; props.
+- [cutan.impacts.objects](_autosummary/cutan.impacts.objects.html.md): The things that strike: a stick and a ball, as ordinary an props.
 - [cutan.impacts.performance](_autosummary/cutan.impacts.performance.html.md): The performance: a tempo grid, and when each impact was intended and executed.
-- [cutan.impacts.stroke](_autosummary/cutan.impacts.stroke.html.md): The stroke: impact events -&gt; one continuous height curve &#96;h(t)&#96;.
+- [cutan.impacts.stroke](_autosummary/cutan.impacts.stroke.html.md): The stroke: impact events -&gt; one continuous height curve h(t).
 - [cutan.impacts.truth](_autosummary/cutan.impacts.truth.html.md): Ground truth: what was intended, what was executed, and what each frame shows.
 - [cutan.library](_autosummary/cutan.library.html.md): The character analyser: legs, arms, views and mouth chart, derived from the rig.
 - [cutan.marionette](_autosummary/cutan.marionette.html.md): The marionette style’s joints: a control bar, strings, hips (cutan#104).
 - [cutan.motion](_autosummary/cutan.motion.html.md): The cut-out genre’s motion presets: moves that name a rig’s parts or swap its views.
 - [cutan.pack](_autosummary/cutan.pack.html.md): Check a cut-out production pack with cutan’s own validators (cutan#87).
-- [cutan.pack_cli](_autosummary/cutan.pack_cli.html.md): &#96;an pack ...&#96; — a production pack into a project (cutan#87).
-- [cutan.projects_cli](_autosummary/cutan.projects_cli.html.md): &#96;an projects ...&#96; — a store-backed project from the shell (cutan#91).
+- [cutan.pack_cli](_autosummary/cutan.pack_cli.html.md): an pack ... — a production pack into a project (cutan#87).
+- [cutan.projects_cli](_autosummary/cutan.projects_cli.html.md): an projects ... — a store-backed project from the shell (cutan#91).
 - [cutan.projects_store](_autosummary/cutan.projects_store.html.md): Where a cutan project’s files are read from and written to: a disk folder or S3, by configuration.
-- [cutan.runtime](_autosummary/cutan.runtime.html.md): JavaScript the cut-out genre adds to the stage runtime (&#96;visuals.js&#96;: the mouth and eye).
+- [cutan.runtime](_autosummary/cutan.runtime.html.md): JavaScript the cut-out genre adds to the stage runtime (visuals.js: the mouth and eye).
 - [cutan.styles](_autosummary/cutan.styles.html.md): The named cut-out style specs, shipped as package data (cutan#4).
 - [cutan.styles.copies](_autosummary/cutan.styles.copies.html.md): Copies of a style spec, and whether they are stale (cutan#19).
 - [cutan.styles.policy](_autosummary/cutan.styles.policy.html.md): A style’s policy: per-aspect method orders the compiler applies (ADR 0002 decision 4, cutan#9).
@@ -104,8 +103,8 @@
 - [cutan.verify.eyeline](_autosummary/cutan.verify.eyeline.html.md): The eyeline lint: do two characters in an exchange look at each other?
 - [cutan.verify.regions](_autosummary/cutan.verify.regions.html.md): Mouth and body cadence apart: “mouths on ones, bodies on twos” made measurable (cutan#80).
 - [cutan.verify.style](_autosummary/cutan.verify.style.html.md): Style lint: measure a render’s cadence, cut rate and palette, and compare them to a style’s targets.
-- [For AI agents](ai-agents.html.md): &#96;cutan&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-10 18:04 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [For AI agents](ai-agents.html.md): cutan ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 14:33 UTC from commit 8fb77ab on branch main, for cutan 0...
 
 ## Optional
 

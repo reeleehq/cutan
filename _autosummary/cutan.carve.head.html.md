@@ -91,7 +91,7 @@ the head part’s origin.
 
 Height the face box is scaled to, px.
 
-### *class* cutan.carve.head.InsightFaceLocator(, model='buffalo_l', min_score=0.4, det_size=960)
+### *class* cutan.carve.head.InsightFaceLocator(`*`, model='buffalo_l', min_score=0.4, det_size=960)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -100,7 +100,7 @@ Faces and their jaw contours from `insightface` (106 landmarks; 0–32 are the j
 `min_score` drops weak detections; the model (`buffalo_l`) is fetched
 by insightface on first use and kept for the process.
 
-### cutan.carve.head.neck_cut(shape, face, , cut='auto', neck=None, soft=0.05, offset=(0.0, 0.0), scale=1.0)
+### cutan.carve.head.neck_cut(shape, face, `*`, cut='auto', neck=None, soft=0.05, offset=(0.0, 0.0), scale=1.0)
 
 A `shape` mask, 1 above the neck cut and 0 below, with a soft edge.
 

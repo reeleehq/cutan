@@ -78,7 +78,7 @@ carving px the mask is widened by before lifting (anti-aliased strokes).
 px of the pivot (a colour key also matches specks elsewhere: a tick’s grey
 edge).
 
-### cutan.carve.parts.split_parts(carving, parts, , paint_out=True, inpaint_radius=4, pad=2)
+### cutan.carve.parts.split_parts(carving, parts, `*`, paint_out=True, inpaint_radius=4, pad=2)
 
 Lift `parts` (`{name: PartSpec}`, in draw order) off `carving`.
 

@@ -117,7 +117,7 @@ literals and its ink), so a role swap never rewrites the print.
 * **Return type:**
   [`ClothingPattern`](#cutan.characters.patterns.ClothingPattern)
 
-### cutan.characters.patterns.painted_fill(shape_attrs, , fill, pattern)
+### cutan.characters.patterns.painted_fill(shape_attrs, `*`, fill, pattern)
 
 A clothing shape’s paint, without its outline: the base `fill`, then the
 print over it (the definition, the fill, the overlay), the one order every

@@ -31,7 +31,7 @@ How far a painted region is widened, to take the soft edge of what it covers.
 
 How far the inpainting looks for the colour to continue.
 
-### cutan.carve.derive.paint_out(carving, region, , grow=2, radius=7, keep_edge=3)
+### cutan.carve.derive.paint_out(carving, region, `*`, grow=2, radius=7, keep_edge=3)
 
 `carving` with `region` painted over from its surroundings.
 

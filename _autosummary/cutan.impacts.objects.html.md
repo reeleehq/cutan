@@ -101,7 +101,7 @@ One animated property, AFFINE in stroke height `h`.
 (radians, or pixels). Affine is the whole contract — it is what makes an
 eased tween of the property exactly the same easing of `h`.
 
-### cutan.impacts.objects.ball(, radius=18.0, x=0.0, floor_y=90.0, drop=170.0, arc_radius=None, color='#111827', surface_color='#9ca3af', surface_size=(160.0, 24.0))
+### cutan.impacts.objects.ball(`*`, radius=18.0, x=0.0, floor_y=90.0, drop=170.0, arc_radius=None, color='#111827', surface_color='#9ca3af', surface_size=(160.0, 24.0))
 
 A ball moving onto a floor whose top is at `floor_y`.
 
@@ -140,7 +140,7 @@ KeyError: "no impact object 'hammer'; known: ['ball', 'stick']"
 * **Return type:**
   [`ImpactObject`](#cutan.impacts.objects.ImpactObject)
 
-### cutan.impacts.objects.stick(, length=200.0, thickness=12.0, pivot=(-120.0, -30.0), contact_angle=0.35, swing=0.95, color='#111827', surface_color='#9ca3af', surface_size=(140.0, 24.0))
+### cutan.impacts.objects.stick(`*`, length=200.0, thickness=12.0, pivot=(-120.0, -30.0), contact_angle=0.35, swing=0.95, color='#111827', surface_color='#9ca3af', surface_size=(140.0, 24.0))
 
 A drumstick rotating about `pivot` (its butt — the hand).
 

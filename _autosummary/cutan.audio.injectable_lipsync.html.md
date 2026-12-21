@@ -37,13 +37,13 @@ track = lipsync.align(audio_clip, "hello world")
 |------------------------------------------------------------------------------------------|--------------------------------------------------------|
 | [`WordTimingsLipSync`](#cutan.audio.injectable_lipsync.WordTimingsLipSync)(provider, \*[, ...]) | `LipSyncProvider` driven by a `WordTimingProvider`.    |
 
-### *class* cutan.audio.injectable_lipsync.StaticWordTimings(words, , label='static')
+### *class* cutan.audio.injectable_lipsync.StaticWordTimings(words, `*`, label='static')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A `WordTimingProvider` over a fixed list of timings.
 
-### *class* cutan.audio.injectable_lipsync.WordTimingsLipSync(provider, , char_to_viseme=None, convention='rhubarb', rest_viseme='X', min_gap_for_rest=0.2)
+### *class* cutan.audio.injectable_lipsync.WordTimingsLipSync(provider, `*`, char_to_viseme=None, convention='rhubarb', rest_viseme='X', min_gap_for_rest=0.2)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

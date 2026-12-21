@@ -135,7 +135,7 @@ cutan.characters.cast.CastError: cast.yaml 'Teo': not a character name (lowercas
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`CastStep`](#cutan.characters.cast.CastStep)]
 
-### cutan.characters.cast.run_cast(cast, , out_dir='')
+### cutan.characters.cast.run_cast(cast, `*`, out_dir='')
 
 Run a cast’s steps through the factory’s own commands, in this process;
 `(ok, one message per step)`. Stops at the first step that fails, since

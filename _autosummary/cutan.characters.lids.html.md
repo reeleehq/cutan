@@ -50,7 +50,7 @@ The attachment name the HALF key points at.
 
 The provider of the source a derived half lid carries.
 
-### cutan.characters.lids.add_half_lid(char_dir, , fraction=0.5, overwrite=False)
+### cutan.characters.lids.add_half_lid(char_dir, `*`, fraction=0.5, overwrite=False)
 
 Give the character at `char_dir` a `HALF` eyelid drawing; return its descriptor path.
 
@@ -64,7 +64,7 @@ unless `overwrite`: that drawing is an illustrator’s.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### cutan.characters.lids.half_lid_svg(open_svg, closed_svg, , fraction=0.5)
+### cutan.characters.lids.half_lid_svg(open_svg, closed_svg, `*`, fraction=0.5)
 
 The HALF drawing: `closed_svg` clipped to its top `fraction`, under
 `open_svg`. Both must share a view box (else `HalfLidError`).

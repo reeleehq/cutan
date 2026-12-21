@@ -112,7 +112,7 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 The ground truth and the thing it describes disagree.
 
-### cutan.impacts.truth.ground_truth(, scene, obj, stroke, events, frames, header)
+### cutan.impacts.truth.ground_truth(`*`, scene, obj, stroke, events, frames, header)
 
 The truth document for one clip (see the module docstring for its schema).
 
@@ -122,7 +122,7 @@ function owns `objects`, `events` and `frames`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cutan.impacts.truth.keypoint_lines(truth, , digits=4)
+### cutan.impacts.truth.keypoint_lines(truth, `*`, digits=4)
 
 One observation per frame, in thoremin’s recorder shape.
 
@@ -133,7 +133,7 @@ points are what the frame shows; nothing else from the truth leaks in.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-### cutan.impacts.truth.trajectory_rows(, scene, obj, stroke, hz, digits=6)
+### cutan.impacts.truth.trajectory_rows(`*`, scene, obj, stroke, hz, digits=6)
 
 The dense continuous trajectory: a header row, then one row per `1/hz` s.
 

@@ -31,7 +31,7 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 Raised when preview recording fails.
 
-### cutan.characters.record.record_character(char_dir, , name=None, out_mp4=None, duration_s=8.0, size=(640, 480))
+### cutan.characters.record.record_character(char_dir, `*`, name=None, out_mp4=None, duration_s=8.0, size=(640, 480))
 
 Render preview.html for the character at `char_dir` and record it.
 
@@ -41,7 +41,7 @@ The preview HTML is generated/refreshed via the same writer used by
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### cutan.characters.record.record_preview_to_mp4(preview_html, out_mp4, , duration_s=8.0, size=(640, 480), fps=30, crf=23)
+### cutan.characters.record.record_preview_to_mp4(preview_html, out_mp4, `*`, duration_s=8.0, size=(640, 480), fps=30, crf=23)
 
 Record `preview_html` to `out_mp4` for `duration_s` seconds.
 

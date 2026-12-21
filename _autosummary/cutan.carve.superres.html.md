@@ -71,7 +71,7 @@ A model file a strategy downloads once and checks by hash.
 
 The fixed input size the graph was exported with (square), or `None`.
 
-### *class* cutan.carve.superres.RealESRGAN(model='realesr-animevideov3', , path=None, overlap=16, session=None, providers=('CPUExecutionProvider',), download=True, sha256=None)
+### *class* cutan.carve.superres.RealESRGAN(model='realesr-animevideov3', `*`, path=None, overlap=16, session=None, providers=('CPUExecutionProvider',), download=True, sha256=None)
 
 Bases: [`SuperRes`](#cutan.carve.superres.SuperRes)
 
@@ -117,7 +117,7 @@ The name, the settings and the model’s hash (what made these pixels).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### *class* cutan.carve.superres.Resample(factor=2, , method='cubic')
+### *class* cutan.carve.superres.Resample(factor=2, `*`, method='cubic')
 
 Bases: [`SuperRes`](#cutan.carve.superres.SuperRes)
 

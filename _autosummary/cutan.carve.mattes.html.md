@@ -147,7 +147,7 @@ strategy’s name under `"matte"` and its constructor’s arguments (never
 the image), plain JSON. It is also data a carve can be replayed from:
 `as_matte(m.recipe())` builds the same matte.
 
-#### otherwise(other, , min_coverage=0.01)
+#### otherwise(other, `*`, min_coverage=0.01)
 
 This matte, or `other` when this one keeps less than `min_coverage`
 of the image (the head carver’s retry with another model on an empty matte).
@@ -202,7 +202,7 @@ ValueError: no matte strategy 'rainbow'; the strategies are: chroma, flat_colour
 * **Return type:**
   [`Matte`](#cutan.carve.mattes.Matte)
 
-### cutan.carve.mattes.border_colours(rgb, , max_colours=3, min_share=0.08, bits=4)
+### cutan.carve.mattes.border_colours(rgb, `*`, max_colours=3, min_share=0.08, bits=4)
 
 The dominant colours of the image’s border: the backdrop of a flat frame.
 
@@ -219,7 +219,7 @@ gives one colour, the median of its pixels.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
-### cutan.carve.mattes.register_matte(cls, , name=None)
+### cutan.carve.mattes.register_matte(cls, `*`, name=None)
 
 Make a third-party strategy nameable (`matte="<name>"`) and its recipes
 replayable: `register_matte(SamMatte)` (or as a class decorator). The name

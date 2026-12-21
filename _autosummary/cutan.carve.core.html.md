@@ -99,7 +99,7 @@ The finishing defaults [`carve()`](#cutan.carve.core.carve) and [`carve_head()`]
 so the two cannot drift): keep the component under the point, fill what the
 subject encloses, detach nothing, no choke, a 0.6 px feather, de-spill 1 px.
 
-### cutan.carve.core.carve(image, , matte='flat_colour', crop=None, box=None, point=None, keep='point', fill_holes=True, detach=0, choke=0, feather=0.6, despill=1, upscale=1, superres=None, pad=4, source=None)
+### cutan.carve.core.carve(image, `*`, matte='flat_colour', crop=None, box=None, point=None, keep='point', fill_holes=True, detach=0, choke=0, feather=0.6, despill=1, upscale=1, superres=None, pad=4, source=None)
 
 Cut a part out of `image`; every coordinate is in the source image’s pixels.
 
@@ -158,7 +158,7 @@ True
 * **Return type:**
   [`Carving`](#cutan.carve.core.Carving)
 
-### cutan.carve.core.carve_head(image, , face=None, locate=None, pick='largest', matte='flat_colour', cut='auto', neck=None, neck_soft=0.05, pad_x=1.05, pad_top=1.25, pad_bottom=1.0, upscale=None, superres=None, keep='point', fill_holes=True, detach=0, choke=0, feather=0.6, despill=1, canvas=512, face_h=270.0, centre=(256.0, 300.0), margin=6, view=None, source=None)
+### cutan.carve.core.carve_head(image, `*`, face=None, locate=None, pick='largest', matte='flat_colour', cut='auto', neck=None, neck_soft=0.05, pad_x=1.05, pad_top=1.25, pad_bottom=1.0, upscale=None, superres=None, keep='point', fill_holes=True, detach=0, choke=0, feather=0.6, despill=1, canvas=512, face_h=270.0, centre=(256.0, 300.0), margin=6, view=None, source=None)
 
 A head cut out at the neck and normalised onto a `canvas`-px square.
 
@@ -202,7 +202,7 @@ neck point, the head’s bounding box, the landmarks, all on the canvas.
 * **Return type:**
   [`Carving`](#cutan.carve.core.Carving)
 
-### cutan.carve.core.grab_frame(video, t, , ffmpeg='ffmpeg')
+### cutan.carve.core.grab_frame(video, t, `*`, ffmpeg='ffmpeg')
 
 The frame of `video` at `t` seconds, as RGB (needs the `ffmpeg` binary).
 

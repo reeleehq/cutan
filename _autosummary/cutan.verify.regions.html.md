@@ -78,7 +78,7 @@ their swap channels (a change of value is a mouth step).
 per frame, `{mouth node path: its swap channels' values}` for each mouth
 drawn in the frame (an off-screen mouth is not drawn)
 
-### cutan.verify.regions.mouth_track(project, , n, fps, size, render_size, grow=1.0, grow_max_px=8)
+### cutan.verify.regions.mouth_track(project, `*`, n, fps, size, render_size, grow=1.0, grow_max_px=8)
 
 Where the mouths are, and what they show, in each of the film’s `n`
 frames, at the decode `size` (w, h) of a render at `render_size` (w, h).
@@ -96,7 +96,7 @@ One line for the lint’s report: the mouth’s and the body’s cadence.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.verify.regions.split_cadence(frames, track, , fps, cut_steps=(), min_changed_pixels=8)
+### cutan.verify.regions.split_cadence(frames, track, `*`, fps, cut_steps=(), min_changed_pixels=8)
 
 `{"mouth": cadence, "body": cadence}` of `frames` (`(n, h, w, 3)`),
 in the lint’s own statistics (`cutan.verify.style.cadence_of()`). A mouth

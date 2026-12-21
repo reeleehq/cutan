@@ -95,7 +95,7 @@ The bone every carved prop hangs from, at the carving’s anchor.
 
 The swap set a prop’s `states=` are written as (`property: state` in a scene).
 
-### cutan.carve.prop.add_landmark(folder, name, at, , bone='root', frame='part', replace=False)
+### cutan.carve.prop.add_landmark(folder, name, at, `*`, bone='root', frame='part', replace=False)
 
 Add the named point `name` under `bone` of the prop written in `folder`.
 
@@ -133,7 +133,7 @@ valid prop.
 * **Return type:**
   `PropDescriptor`
 
-### cutan.carve.prop.write_prop(carved, folder, , name=None, unit=None, max_side=None, display_name=None, source=None, ours=False, relicense=None, landmarks=None, states=None, state='default', state_set='state', overwrite=False)
+### cutan.carve.prop.write_prop(carved, folder, `*`, name=None, unit=None, max_side=None, display_name=None, source=None, ours=False, relicense=None, landmarks=None, states=None, state='default', state_set='state', overwrite=False)
 
 Write `carved` to `folder` as `prop.json` + `parts/*.png`; return the descriptor.
 

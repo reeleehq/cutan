@@ -107,7 +107,7 @@ The entity’s blink phase in [0, 1): the runtime’s rule, ported exactly.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### cutan.compile.passes.preset_context_of(vocab, , policy=None)
+### cutan.compile.passes.preset_context_of(vocab, `*`, policy=None)
 
 `(entity_id, play) -> PresetContext` for the extent resolver
 (`cutan.characters.play.play_extent_for()`): exactly the `gait` and

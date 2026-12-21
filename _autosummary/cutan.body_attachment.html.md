@@ -155,7 +155,7 @@ The geometry cannot be computed for a reason that is a limit of this
 check, not a fault of the art (a nested slot, a posed bone, unmeasurable art,
 a mirrored or rotated character): reported as `info`.
 
-### *class* cutan.body_attachment.Socket(, bone, at, slot=None, \*\*extra_data)
+### *class* cutan.body_attachment.Socket(`*`, bone, at, slot=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -262,7 +262,7 @@ has it, else its `stage` placement, then any `set` at the start.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.body_attachment.fit_placement(sockets, targets, , scale=1.0)
+### cutan.body_attachment.fit_placement(sockets, targets, `*`, scale=1.0)
 
 The `(offset, scale)` that best maps `sockets` onto `targets`:
 `targets ≈ offset + scale * sockets` (least squares, uniform scale, no
@@ -283,7 +283,7 @@ A non-positive scale means the limbs are crossed.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)], [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### cutan.body_attachment.place_body_prop(prop_desc, character_desc, , character_at, character_scale=1.0, art_size)
+### cutan.body_attachment.place_body_prop(prop_desc, character_desc, `*`, character_at, character_scale=1.0, art_size)
 
 Where to put a body-depicting prop so its sockets meet the character’s bones.
 
@@ -344,7 +344,7 @@ the entity’s node has `pose` (`x`, `y`, `scale_x`, `scale_y`,
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### cutan.body_attachment.socket_rig_point(prop_desc, socket, , art_size)
+### cutan.body_attachment.socket_rig_point(prop_desc, socket, `*`, art_size)
 
 The socket’s `at` as a point of the prop’s rig (view_box units).
 
@@ -367,7 +367,7 @@ missing slot or art, unmeasurable art, a nested slot, a posed bone.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### cutan.body_attachment.solve_placement(prop, char, ba, , art_size, character_pose)
+### cutan.body_attachment.solve_placement(prop, char, ba, `*`, art_size, character_pose)
 
 The placement the declaration gives for a character at `character_pose`
 (unmirrored, unrotated: [`NotChecked`](#cutan.body_attachment.NotChecked) otherwise):

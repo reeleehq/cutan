@@ -261,7 +261,7 @@ The `(name, attachment)` a slot draws by default, or `None`.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Attachment`](cutan.characters.html.md#cutan.characters.Attachment)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.characters.play.expand_preset_play(action, , start, rest_of, parts_of=None)
+### cutan.characters.play.expand_preset_play(action, `*`, start, rest_of, parts_of=None)
 
 A preset `play` as the flat tweens and settling `set``s it stands
 for, at absolute times from ``start` (an#166).
@@ -292,7 +292,7 @@ A preset that moves several nodes of the entity (it takes `parts`,
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### cutan.characters.play.facing_at(events, entity, t, , view_set='view', faces=None)
+### cutan.characters.play.facing_at(events, entity, t, `*`, view_set='view', faces=None)
 
 What `entity` shows at time `t`: the latest `view_set` swap set
 on the entity and the sign of the latest `scale_x` it was given, at or
@@ -319,7 +319,7 @@ Facing(view='side', direction='left')
 * **Return type:**
   [`Facing`](#cutan.characters.play.Facing)
 
-### cutan.characters.play.play_problems(desc, animation, , art_exists=None, args=None, duration=None, speed=1.0, loop=None)
+### cutan.characters.play.play_problems(desc, animation, `*`, art_exists=None, args=None, duration=None, speed=1.0, loop=None)
 
 Every reason `play(<entity>, animation, ...)` cannot resolve — empty
 when it can. THE verdict `an validate` reports and the compiler raises
@@ -362,7 +362,7 @@ restated per preset, so a preset added later needs no entry here.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.characters.play.preset_moved_nodes(action_target, animation, args=None, , parts=None)
+### cutan.characters.play.preset_moved_nodes(action_target, animation, args=None, `*`, parts=None)
 
 Every node path a preset play moves. `parts` (the entity’s built part
 paths, relative to it) is what a multi-node preset chooses its limbs from;
@@ -401,7 +401,7 @@ the figure’s scale, so the extent must see them too (cutan#12).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### cutan.characters.play.preset_problems(animation, , args=None, duration=None, speed=1.0, loop=None)
+### cutan.characters.play.preset_problems(animation, `*`, args=None, duration=None, speed=1.0, loop=None)
 
 Why a `play` of the motion preset `animation` cannot expand.
 
@@ -464,7 +464,7 @@ hierarchy to the nearest ancestor’s primary slot instead.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### cutan.characters.play.resolve_part_arg(animation, args=None, , parts=None)
+### cutan.characters.play.resolve_part_arg(animation, args=None, `*`, parts=None)
 
 `args` with a one-part preset’s `part` named by its SLOT resolved to
 its node path among the entity’s built `parts` (an#340).
@@ -484,7 +484,7 @@ reported unbuilt as before).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### cutan.characters.play.resolve_play(desc, animation, , art_exists=None)
+### cutan.characters.play.resolve_play(desc, animation, `*`, art_exists=None)
 
 Resolve `animation` of `desc` into renderer-ready tracks, or raise
 [`PlayResolutionError`](#cutan.characters.play.PlayResolutionError) listing every problem found.
@@ -497,7 +497,7 @@ without a filesystem root).
 * **Return type:**
   [`ResolvedPlay`](#cutan.characters.play.ResolvedPlay)
 
-### cutan.characters.play.resolve_turns(flat_list, , descriptor_of, rest_of, faces_of=None)
+### cutan.characters.play.resolve_turns(flat_list, `*`, descriptor_of, rest_of, faces_of=None)
 
 Fill in each turn’s `from_direction` from the timeline before it
 (an#203): a `play` of `turn` on an entity that does not pass one

@@ -33,7 +33,7 @@ Plain declarations: importing this module registers nothing.
 | [`PlayAction`](#cutan.characters.registration.PlayAction)(\*[, name, kind, duration, speed, ...])   | Play a named animation of the target entity's descriptor (an#7).   |
 |-------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
 
-### *class* cutan.characters.registration.PlayAction(, name=None, kind='play', target, animation, duration=None, speed=1.0, loop=None, args=None, \*\*extra_data)
+### *class* cutan.characters.registration.PlayAction(`*`, name=None, kind='play', target, animation, duration=None, speed=1.0, loop=None, args=None, \*\*extra_data)
 
 Bases: `ExtensionAction`
 
@@ -109,7 +109,7 @@ The one resolver is `cutan.characters.play.play_extent()`; this is it with
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### cutan.characters.registration.play(target, animation, , duration=None, speed=1.0, loop=None, args=None)
+### cutan.characters.registration.play(target, animation, `*`, duration=None, speed=1.0, loop=None, args=None)
 
 Play a named animation of the target entity’s descriptor (an#7).
 
@@ -165,7 +165,7 @@ length ([`default_play_extent()`](#cutan.characters.registration.default_play_ex
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### cutan.characters.registration.read_play_md(item, , index)
+### cutan.characters.registration.read_play_md(item, `*`, index)
 
 `{kind: play, target, animation, [duration], [speed], [loop], [args]}`.
 

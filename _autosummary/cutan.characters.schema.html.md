@@ -436,7 +436,7 @@ The transform properties a [`SlotPose`](#cutan.characters.schema.SlotPose) sets,
 OFFSET added to the rest (in view_box units, so scaled by the rig), an
 ANGLE added to it (radians, never scaled) or a FACTOR on it.
 
-### *class* cutan.characters.schema.SlotPose(, x=0.0, y=0.0, scale_x=1.0, scale_y=1.0, alpha=1.0, rotation=0.0, \*\*extra_data)
+### *class* cutan.characters.schema.SlotPose(`*`, x=0.0, y=0.0, scale_x=1.0, scale_y=1.0, alpha=1.0, rotation=0.0, \*\*extra_data)
 
 Bases: `RigModel`
 
@@ -489,7 +489,7 @@ a special case in control flow (an#87): the compiler projects EVERY
 `asset_sets` channel onto the slots whose attachments its keys name, and
 the runtime applies any projected channel the same way.
 
-### cutan.characters.schema.bones_from_pivots(pivots, , bones=None, limits=None)
+### cutan.characters.schema.bones_from_pivots(pivots, `*`, bones=None, limits=None)
 
 Re-place a bone rig onto an illustrator’s own joint coordinates.
 
@@ -548,7 +548,7 @@ The name of `set_name`’s variant for `view` (an#220).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.characters.schema.view_variant_sets(desc, , view_set='view')
+### cutan.characters.schema.view_variant_sets(desc, `*`, view_set='view')
 
 `{base set: {view: variant set name}}` — every per-view face set the
 descriptor declares (an#220): a set named `<base>@<view>` where `<base>`

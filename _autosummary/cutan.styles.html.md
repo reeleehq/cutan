@@ -112,7 +112,7 @@ No style spec of that name ships with `cutan`.
 A `KeyError` (so a mapping or a `ChainMap` of spec sources falls through
 it), and so also a `LookupError`.
 
-### cutan.styles.check_policy(policy, , where='policy')
+### cutan.styles.check_policy(policy, `*`, where='policy')
 
 `policy` parsed into an `an.semantic.Policy`, or [`PolicyError`](#cutan.styles.PolicyError) naming `where`.
 
@@ -128,7 +128,7 @@ spec they record (cutan#19). Once per validation.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.styles.layered_policy(, shot=None, style_pack=None)
+### cutan.styles.layered_policy(`*`, shot=None, style_pack=None)
 
 The policy in force: `shot` over `style_pack` (each checked).
 

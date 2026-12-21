@@ -91,7 +91,7 @@ The questions for a prop declared in `view`: a mapping’s entry for it
 * **Return type:**
   [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Question`](#cutan.verify.critic.Question)]
 
-### cutan.verify.critic.checklist_prompt(checklist, , prop, character)
+### cutan.verify.critic.checklist_prompt(checklist, `*`, prop, character)
 
 The prompt asking `checklist` about `prop` held by `character`.
 
@@ -103,7 +103,7 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cutan.verify.critic.critique_body_props(project, , judge=None, checklists={'\*': (Question(text='Does every sleeve or forearm touching the {prop} continue towards a shoulder of {character}, the person visible in the picture?', expected='yes'), Question(text="Do any forearms enter the picture from its bottom edge, as if they were the camera's own arms?", expected='no')), 'first_person': (Question(text="Do the forearms holding the {prop} enter the picture from its bottom edge, as if they were the camera's own arms?", expected='yes'), Question(text='Is the face of the person holding the {prop} visible in the picture?', expected='no')), 'front': (Question(text='Does every sleeve or forearm touching the {prop} continue towards a shoulder of {character}, the person visible in the picture?', expected='yes'), Question(text="Do any forearms enter the picture from its bottom edge, as if they were the camera's own arms?", expected='no'), Question(text="Are the hands on the {prop} seen from the same side as {character}'s face (both from the front)?", expected='yes'))}, at=(0.5,), frames=None, model=None)
+### cutan.verify.critic.critique_body_props(project, `*`, judge=None, checklists={'\*': (Question(text='Does every sleeve or forearm touching the {prop} continue towards a shoulder of {character}, the person visible in the picture?', expected='yes'), Question(text="Do any forearms enter the picture from its bottom edge, as if they were the camera's own arms?", expected='no')), 'first_person': (Question(text="Do the forearms holding the {prop} enter the picture from its bottom edge, as if they were the camera's own arms?", expected='yes'), Question(text='Is the face of the person holding the {prop} visible in the picture?', expected='no')), 'front': (Question(text='Does every sleeve or forearm touching the {prop} continue towards a shoulder of {character}, the person visible in the picture?', expected='yes'), Question(text="Do any forearms enter the picture from its bottom edge, as if they were the camera's own arms?", expected='no'), Question(text="Are the hands on the {prop} seen from the same side as {character}'s face (both from the front)?", expected='yes'))}, at=(0.5,), frames=None, model=None)
 
 Ask each body-depicting prop of `project`’s shots its view’s checklist.
 
@@ -132,7 +132,7 @@ off screen by design, so it is).
 * **Return type:**
   [`CritiqueReport`](#cutan.verify.critic.CritiqueReport)
 
-### cutan.verify.critic.critique_far_plates(project, , judge=None, checklist=(Question(text='Does the picture show the ground or a road close to the viewer?', expected='no'), Question(text="Are there trees, poles, fences, signs or buildings near the viewer: large, or cut off by the picture's edges?", expected='no'), Question(text='Is everything shown far away: sky, horizon, distant hills or mountains?', expected='yes')), model=None, max_side=1024)
+### cutan.verify.critic.critique_far_plates(project, `*`, judge=None, checklist=(Question(text='Does the picture show the ground or a road close to the viewer?', expected='no'), Question(text="Are there trees, poles, fences, signs or buildings near the viewer: large, or cut off by the picture's edges?", expected='no'), Question(text='Is everything shown far away: sky, horizon, distant hills or mountains?', expected='yes')), model=None, max_side=1024)
 
 Ask whether each plane at infinity of `project`’s world holds anything near
 (cutan#166): a tree baked into a plate stands still while the streams move.

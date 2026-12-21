@@ -156,7 +156,7 @@ The [`Recipe`](#cutan.carve.sheet.Recipe) of a recipe document.
 * **Return type:**
   [`Recipe`](#cutan.carve.sheet.Recipe)
 
-### cutan.carve.sheet.sheet_to_package(sheet, parts, char_dir, , source=None, ours=False, unit=None, work_dir=None)
+### cutan.carve.sheet.sheet_to_package(sheet, parts, char_dir, `*`, source=None, ours=False, unit=None, work_dir=None)
 
 Carve `parts` out of `sheet` and draw them on the factory character at `char_dir`.
 

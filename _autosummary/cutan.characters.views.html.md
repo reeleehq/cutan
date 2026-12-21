@@ -68,7 +68,7 @@ True
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cutan.characters.views.view_for_yaw(relative_yaw, , available=('front', 'three_quarter', 'side', 'back'), ranges=((22.5, 'front'), (67.5, 'three_quarter'), (112.5, 'side'), (180.0, 'back')))
+### cutan.characters.views.view_for_yaw(relative_yaw, `*`, available=('front', 'three_quarter', 'side', 'back'), ranges=((22.5, 'front'), (67.5, 'three_quarter'), (112.5, 'side'), (180.0, 'back')))
 
 The view for a camera at `relative_yaw` degrees about a character, among
 the `available` ones; `None` when it draws none of them.

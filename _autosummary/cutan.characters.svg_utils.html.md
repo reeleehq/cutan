@@ -42,7 +42,7 @@ True
 | [`promote_inkscape_labels_to_ids`](#cutan.characters.svg_utils.promote_inkscape_labels_to_ids)(tree)          | Copy `inkscape:label` to `id` on each group missing an id.                |
 | [`write_svg`](#cutan.characters.svg_utils.write_svg)(tree_or_element[, path])            | Serialize an `ElementTree` or `Element` to bytes (and optionally disk).   |
 
-### cutan.characters.svg_utils.extract_part(source, part_id, , crop_viewbox=True, padding=8.0)
+### cutan.characters.svg_utils.extract_part(source, part_id, `*`, crop_viewbox=True, padding=8.0)
 
 Emit a standalone SVG tree containing only the group with the given id.
 
@@ -68,7 +68,7 @@ If no match is found, raises [`KeyError`](https://docs.python.org/3/builtins/exc
 * **Return type:**
   [`ElementTree`](https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.ElementTree)
 
-### cutan.characters.svg_utils.extract_pivots(source, , skeleton_id='skeleton')
+### cutan.characters.svg_utils.extract_pivots(source, `*`, skeleton_id='skeleton')
 
 Return `{name: (cx, cy)}` for every named `<circle>` under skeleton.
 
@@ -80,7 +80,7 @@ the art (the SVG’s viewBox).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### cutan.characters.svg_utils.normalize_svg(source, , fallback_viewbox='0 0 1024 1024')
+### cutan.characters.svg_utils.normalize_svg(source, `*`, fallback_viewbox='0 0 1024 1024')
 
 Promote Inkscape labels to ids and ensure a viewBox is set.
 

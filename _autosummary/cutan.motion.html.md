@@ -120,7 +120,7 @@ built-in placeholder draws arms and no legs: it glides).
 * **Type:**
   Leg and arm node names a walk looks for, in order
 
-### cutan.motion.face_toward(shot, who, other, , view='side', from_direction=None, duration=0.3, mall=None, faces=None)
+### cutan.motion.face_toward(shot, who, other, `*`, view='side', from_direction=None, duration=0.3, mall=None, faces=None)
 
 [`turn()`](#cutan.motion.turn) `who` to `view`, facing `other` — the direction read
 off the stage, so a profile looks at the other character wherever the
@@ -139,7 +139,7 @@ layout put them.
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[`SetAction`, `TweenAction`, `SequenceAction`, `ParallelAction`, `DelayAction`, `LoopAction`, `ExtensionAction`]
 
-### cutan.motion.gait_params(gait, , scale=1.0, \*\*given)
+### cutan.motion.gait_params(gait, `*`, scale=1.0, \*\*given)
 
 The parameters a `gait` walks with: `given` where not `None`, else its default.
 
@@ -159,7 +159,7 @@ already scaled with it) never scale.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### cutan.motion.nod(target, , part='head', angle=0.18, duration=0.5, count=2, rest=None)
+### cutan.motion.nod(target, `*`, part='head', angle=0.18, duration=0.5, count=2, rest=None)
 
 Dip the head `count` times (a rotation of `<target>/<part>`).
 
@@ -174,7 +174,7 @@ its pivot; `rest` is the HEAD’s rest, not the entity’s.
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[`SetAction`, `TweenAction`, `SequenceAction`, `ParallelAction`, `DelayAction`, `LoopAction`, `ExtensionAction`]
 
-### cutan.motion.point(target, , angle=-1.3, raise_duration=0.25, hold=0.6, easing=(0.34, 1.56, 0.64, 1.0), rest=None)
+### cutan.motion.point(target, `*`, angle=-1.3, raise_duration=0.25, hold=0.6, easing=(0.34, 1.56, 0.64, 1.0), rest=None)
 
 Swing an arm out to point, hold it, and lower it again.
 
@@ -190,7 +190,7 @@ on the viewer’s left, pass a positive `angle` to point outward).
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[`SetAction`, `TweenAction`, `SequenceAction`, `ParallelAction`, `DelayAction`, `LoopAction`, `ExtensionAction`]
 
-### cutan.motion.speech_pulse(target, , beats=(0.0,), strength=0.06, part='head', attack=0.06, release=0.1, rest=None)
+### cutan.motion.speech_pulse(target, `*`, beats=(0.0,), strength=0.06, part='head', attack=0.06, release=0.1, rest=None)
 
 Pulse a part on each syllable: speech carried without a mouth (an#248).
 
@@ -213,7 +213,7 @@ speech aspect does) each pulse rides whatever the head is doing.
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[`SetAction`, `TweenAction`, `SequenceAction`, `ParallelAction`, `DelayAction`, `LoopAction`, `ExtensionAction`]
 
-### cutan.motion.trip(target, , recover=True, toward=None, pitch=0.45, pitch_s=0.22, hold_s=0.08, recover_s=0.3, fall_s=0.5, bounce=0.06, toe=None, ground=None, arm_lift=1.1, arms=None, parts=None, rest=None, scale=None)
+### cutan.motion.trip(target, `*`, recover=True, toward=None, pitch=0.45, pitch_s=0.22, hold_s=0.08, recover_s=0.3, fall_s=0.5, bounce=0.06, toe=None, ground=None, arm_lift=1.1, arms=None, parts=None, rest=None, scale=None)
 
 A trip (cutan#203): the foot is caught, and the body pitches forward about
 the planted foot’s toe, arms reaching out; it catches itself and comes back
@@ -264,7 +264,7 @@ way it faces (the sign of its rest `scale_x`). `arms`: the two arm nodes
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[`SetAction`, `TweenAction`, `SequenceAction`, `ParallelAction`, `DelayAction`, `LoopAction`, `ExtensionAction`]
 
-### cutan.motion.turn(target, , to='back', direction='right', from_direction=None, duration=0.3, view_set='view', rest=None, step_hz=None, faces=None, from_view=None)
+### cutan.motion.turn(target, `*`, to='back', direction='right', from_direction=None, duration=0.3, view_set='view', rest=None, step_hz=None, faces=None, from_view=None)
 
 Turn a character to the view `to` — the classic cut-out turn (an#197).
 
@@ -317,7 +317,7 @@ turn is the style’s HARD SWAP instead: at its midpoint the view changes and
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[`SetAction`, `TweenAction`, `SequenceAction`, `ParallelAction`, `DelayAction`, `LoopAction`, `ExtensionAction`]
 
-### cutan.motion.waddle(target, , steps=4, step_duration=0.3, angle=0.1, lift=6.0, travel=0.0, rest=None)
+### cutan.motion.waddle(target, `*`, steps=4, step_duration=0.3, angle=0.1, lift=6.0, travel=0.0, rest=None)
 
 A walk cycle for a rig with no legs to animate: rock and bob per step.
 
@@ -337,7 +337,7 @@ so it is the one that needs `rest` in a multi-character shot.
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[`SetAction`, `TweenAction`, `SequenceAction`, `ParallelAction`, `DelayAction`, `LoopAction`, `ExtensionAction`]
 
-### cutan.motion.walk(target, , to_x=None, distance=None, direction=None, steps=None, step_s=None, step_length=None, stride=None, lift=None, bob=None, arm_swing=None, rock=None, hem_tilt=None, hop_height=None, lean=None, view=None, gait=None, legs=None, arms=None, parts=None, rest=None, scale=None)
+### cutan.motion.walk(target, `*`, to_x=None, distance=None, direction=None, steps=None, step_s=None, step_length=None, stride=None, lift=None, bob=None, arm_swing=None, rock=None, hem_tilt=None, hop_height=None, lean=None, view=None, gait=None, legs=None, arms=None, parts=None, rest=None, scale=None)
 
 Walk: the body travels on `x` while the gait moves it — legs that
 alternate, a hop, a bounce, a glide (an#214, an#224).

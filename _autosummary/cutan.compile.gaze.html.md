@@ -72,7 +72,7 @@ True
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cutan.compile.gaze.saccade_track(entity_id, , duration, fps, blink_windows=None, amplitude=1.0)
+### cutan.compile.gaze.saccade_track(entity_id, `*`, duration, fps, blink_windows=None, amplitude=1.0)
 
 Step keyframes on frame times, seeded by `entity_id`.
 

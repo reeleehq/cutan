@@ -33,7 +33,7 @@ What to add to “names no declared asset set” for a missing `view` set.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### *static* whole_entity(action, desc, prop, keys, entity_id, , where, report, art_exists)
+#### *static* whole_entity(action, desc, prop, keys, entity_id, `*`, where, report, art_exists)
 
 A swap on the character ITSELF is judged slot by slot (an#197, an#201).
 

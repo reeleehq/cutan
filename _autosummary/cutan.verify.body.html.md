@@ -73,7 +73,7 @@ Lint-only (no solver term): the placement is derived from the character in
 every shot, so a drift can only come from a hand placement. The persisted
 name is the check’s, unchanged.
 
-### cutan.verify.body.body_attachment_findings(shot, stores, , poses=None, path='', records=None, index=None)
+### cutan.verify.body.body_attachment_findings(shot, stores, `*`, poses=None, path='', records=None, index=None)
 
 `[(severity, ir path, message)]` for every body-depicting prop in `shot`.
 
@@ -125,7 +125,7 @@ tolerances.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### cutan.verify.body.view_swap_findings(shot, stores, , path='')
+### cutan.verify.body.view_swap_findings(shot, stores, `*`, path='')
 
 A character that changes view after the shot’s start while a prop drawn
 from its former view stays on (cutan#98): the art no longer shows the body

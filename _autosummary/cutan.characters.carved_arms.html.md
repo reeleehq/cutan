@@ -94,7 +94,7 @@ False
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### cutan.characters.carved_arms.split_carved_arms(char_dir, , elbow_at=0.5)
+### cutan.characters.carved_arms.split_carved_arms(char_dir, `*`, elbow_at=0.5)
 
 Split a carved character’s raster one-stroke arms at the elbow (see the module docstring).
 

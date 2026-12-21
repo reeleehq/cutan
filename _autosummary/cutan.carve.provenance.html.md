@@ -18,7 +18,7 @@ and credits, and an absolute path is private information.
 |-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
 | [`youtube_id`](#cutan.carve.provenance.youtube_id)(url)                                    | The video id of a YouTube URL, else `None`.                                      |
 
-### cutan.carve.provenance.frame_source(url, , license, t=None, author=None, author_url=None, title=None, provider=None, attribution=None, note=None, cacheable=True, \*\*extra)
+### cutan.carve.provenance.frame_source(url, `*`, license, t=None, author=None, author_url=None, title=None, provider=None, attribution=None, note=None, cacheable=True, \*\*extra)
 
 The provenance of a part carved from `url` (a video at time `t`, or an image).
 

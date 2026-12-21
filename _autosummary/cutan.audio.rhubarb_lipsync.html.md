@@ -46,7 +46,7 @@ stale `phonetic` track replays.
 
 The languages `pocketSphinx` (CMU Sphinx US English acoustic model) covers.
 
-### *class* cutan.audio.rhubarb_lipsync.RhubarbLipSync(, binary_path=None, language='en', recognizer=None, timeout_s=60.0)
+### *class* cutan.audio.rhubarb_lipsync.RhubarbLipSync(`*`, binary_path=None, language='en', recognizer=None, timeout_s=60.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
