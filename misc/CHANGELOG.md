@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-21
-- **The character analyser composes the rig's hinges** (cutan#246, cutan#121; an API level 22): `character_affordances` adds `rig.joints` and `rig.limits` from `an.stage.rig.rig_joint_affordances`, art-aware like `limbs.*` (a part with no art does not turn), so `an character capabilities` says a character is limited or has turning hands. `CHARACTER_ANALYSER_VERSION` 0.5.0 (stored library snapshots are re-analysed); `REQUIRED_AN_API_LEVEL` 22.
+- **The character analyser composes the rig's hinges** (cutan#246, cutan#121; an API level 22): `character_affordances` adds `rig.joints` and `rig.limits` from `an.stage.rig.rig_joint_affordances`, art-aware like `limbs.*` (a part with no art does not turn), so `an character capabilities` says which parts turn about a hinge and which are limited. `CHARACTER_ANALYSER_VERSION` 0.5.0 (stored library snapshots are re-analysed); `REQUIRED_AN_API_LEVEL` 22.
 
 ## 2026-11-10
 - **An elbow on a carved rig's one-stroke arms** (cutan#208): `cutan.characters.carved_arms.split_carved_arms(char_dir, elbow_at=0.5)`, which `an character add-forearms <name>` runs when the arms are raster drawings, cuts each stroke across at the elbow (upper part on `arm_*`, a `forearm_*` slot hinged on the stroke's centre line, an ink cap on both halves), adds a slotless `hand_*` bone at the stroke's end and nests the rig by bones; a bone whose drawing a swap pose shows while it hides the part that bone would now draw inside (a drawn face whose pose hides `head`) is moved to that part's parent at the same place, and reported. `held_by: stu@hand_r` then holds at the end of the drawn forearm and follows its bend (needs an#816). Opt-in, idempotent.

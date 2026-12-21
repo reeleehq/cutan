@@ -150,4 +150,6 @@ def test_the_character_analyser_composes_rig_joints_art_aware():
     limited = character_affordances(doc, art=_drawn(desc))
     assert limited[RIG_LIMITS]["ranges"] == {"arm_l": [-90.0, 45.0]}
     art = {p: v for p, v in _drawn(desc).items() if "arm_l" not in p}
-    assert RIG_LIMITS not in character_affordances(doc, art=art)
+    undrawn = character_affordances(doc, art=art)
+    assert RIG_LIMITS not in undrawn
+    assert "arm_l" not in undrawn[RIG_JOINTS]["keys"]
