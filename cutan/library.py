@@ -54,7 +54,8 @@ __all__ = [
 #: Bump when the derivation can answer differently for the same input.
 #: 0.2.0: ``face.brows`` (an#252). 0.3.0: a factory head's brow cover is
 #: derived from its knobs and recorded seat, ``occluded`` only an override (an#284). 0.4.0: ``rig.hierarchy`` (an#340).
-CHARACTER_ANALYSER_VERSION: str = "0.4.0"
+#: 0.5.0: ``rig.joints`` and ``rig.limits`` (cutan#121, cutan#246), art-aware.
+CHARACTER_ANALYSER_VERSION: str = "0.5.0"
 #: The chart name of the nine Rhubarb mouth shapes (A–H, X) — ``an``'s default.
 MOUTH_CHART_RHUBARB: str = "rhubarb9"
 #: The chart name of any other viseme set.
@@ -208,6 +209,10 @@ def character_affordances(
     >>> doc = CharacterDescriptor(name="blob").model_dump(mode="json")
     >>> sorted(character_affordances(doc, art={}))   # a descriptor with no art
     ['swap.view']
+
+    A hinge is a fact of the rig, but a part with no art does not turn: a
+    ``blob`` with ``art={}`` affords no ``rig.joints``/``rig.limits`` (its
+    parts have no art), where a drawn rig does (see the rig-chain tests).
     """
     from cutan.characters.schema import (
         DEFAULT_VISEME_MAP,
@@ -282,11 +287,13 @@ def character_affordances(
     if brows is not None:
         out[FACE_BROWS.name] = brows
 
-    # The rig's structure (an#340): a nested chain, derived by the stage's own
-    # rule, the one the core's `prop` analyser uses too.
-    from an.stage.rig import rig_affordances
+    # The rig's structure (an#340) and its hinges (cutan#121): derived by the
+    # stage's own rules, the ones the core's `prop` analyser uses too. The
+    # hinges are art-aware like `limbs.*`: a part with no art does not turn.
+    from an.stage.rig import rig_affordances, rig_joint_affordances
 
     out.update(rig_affordances(desc))
+    out.update(rig_joint_affordances(desc, built=set(drawn)))
     return out
 
 
