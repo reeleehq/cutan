@@ -120,3 +120,34 @@ def test_the_character_analyser_composes_rig_hierarchy():
     # head's own bone add no depth.
     assert profile[RIG_HIERARCHY]["count"] == 2
     assert {"torso", "head", "arm_l"} <= set(profile[RIG_HIERARCHY]["keys"])
+
+
+def _drawn(desc: CharacterDescriptor) -> dict:
+    """The art files a descriptor's attachments point at (all present)."""
+    return {
+        att.path: {}
+        for skin in desc.skins.values()
+        for atts in skin.slots.values()
+        for att in atts.values()
+    }
+
+
+def test_the_character_analyser_composes_rig_joints_art_aware():
+    from an.stage.rig import RIG_JOINTS, RIG_LIMITS
+
+    desc = CharacterDescriptor(name="c")
+    doc = desc.model_dump(mode="json")
+    # A blob with no art: its parts have no art, so nothing turns (cutan#246).
+    assert RIG_JOINTS not in character_affordances(doc, art={})
+    profile = character_affordances(doc, art=_drawn(desc))
+    assert {"head", "arm_l", "arm_r"} <= set(profile[RIG_JOINTS]["keys"])
+    assert RIG_LIMITS not in profile  # no bone declares a range
+    # A bone with a range is a limited hinge, and only while its part is drawn.
+    for bone in desc.bones:
+        if bone.name == "arm_l":
+            bone.limits = (-90.0, 45.0)
+    doc = desc.model_dump(mode="json")
+    limited = character_affordances(doc, art=_drawn(desc))
+    assert limited[RIG_LIMITS]["ranges"] == {"arm_l": [-90.0, 45.0]}
+    art = {p: v for p, v in _drawn(desc).items() if "arm_l" not in p}
+    assert RIG_LIMITS not in character_affordances(doc, art=art)
