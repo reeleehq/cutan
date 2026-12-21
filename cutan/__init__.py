@@ -78,7 +78,8 @@ PROJECT_STORE_RECORD: str = ".an/projects_store.json"
 #: Level 17: ``an.ir.world.planes_at_infinity`` (an#735), the far-plate critic's set (cutan#177).
 #: Level 18: ``EntityKind.contacts`` (an#519), a character's feet for the support check (cutan#201).
 #: Level 20: ``EntityKind.view_for`` and ``WorldMember.facing`` (an#734), the rig view from the camera's yaw (cutan#173).
-REQUIRED_AN_API_LEVEL: int = 20
+#: Level 22: ``an.stage.rig.rig_joint_affordances`` and ``rig.joints`` / ``rig.limits`` (cutan#121, cutan#246).
+REQUIRED_AN_API_LEVEL: int = 22
 
 
 def require_an() -> None:
