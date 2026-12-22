@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22
+- **The character analyser counts a part only when the compiler draws it** (an#913; an API level 23): `limbs.*`, `swap.view`, `face.*` and `rig.joints`/`rig.limits` read `an.stage.rig.built_slots`, so art that only another skin or a swap key carries, a part a baked face suppresses, or a part nested under an undrawn one (`nesting: bones`) no longer counts. `CHARACTER_ANALYSER_VERSION` 0.6.0 (stored library snapshots are re-analysed); `REQUIRED_AN_API_LEVEL` 23.
+
 ## 2026-12-21
 - **The character analyser composes the rig's hinges** (cutan#246, cutan#121; an API level 22): `character_affordances` adds `rig.joints` and `rig.limits` from `an.stage.rig.rig_joint_affordances`, art-aware like `limbs.*` (a part with no art does not turn), so `an character capabilities` says which parts turn about a hinge and which are limited. `CHARACTER_ANALYSER_VERSION` 0.5.0 (stored library snapshots are re-analysed); `REQUIRED_AN_API_LEVEL` 22.
 

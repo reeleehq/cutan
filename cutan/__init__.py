@@ -79,7 +79,8 @@ PROJECT_STORE_RECORD: str = ".an/projects_store.json"
 #: Level 18: ``EntityKind.contacts`` (an#519), a character's feet for the support check (cutan#201).
 #: Level 20: ``EntityKind.view_for`` and ``WorldMember.facing`` (an#734), the rig view from the camera's yaw (cutan#173).
 #: Level 22: ``an.stage.rig.rig_joint_affordances`` and ``rig.joints`` / ``rig.limits`` (cutan#121, cutan#246).
-REQUIRED_AN_API_LEVEL: int = 22
+#: Level 23: ``an.stage.rig.built_slots`` (an#913), the slots the rig builder draws.
+REQUIRED_AN_API_LEVEL: int = 23
 
 
 def require_an() -> None:
