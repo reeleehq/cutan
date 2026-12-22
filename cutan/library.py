@@ -8,9 +8,12 @@ slice: P7's capability registry adopts :func:`character_affordances` as
 Risks): the limb pairs ``walk`` resolves (:data:`cutan.motion.WALK_LEG_NAMES`,
 :data:`cutan.motion.WALK_ARM_NAMES`), the ``view`` and ``viseme`` swap sets
 (``asset_sets``), the declared facts ``rest_view``,
-``face_overlay`` and ``occluded``. And **art must be present**: a slot or swap key counts only
-when an attachment it names has its file among the asset's files — a descriptor
-promising a side view whose drawing is missing does not afford one.
+``face_overlay`` and ``occluded``. And **the part must be drawn**: a slot counts
+only when the rig builder draws it (:func:`an.stage.rig.built_slots`: its default
+attachment in the active skin has its file, a baked face does not suppress it,
+and the slots it nests under are drawn too), and a swap key only when a drawn slot
+has its file in that skin — a descriptor promising a side view whose drawing is
+missing does not afford one.
 
 It is genre code (cut-out characters). It lives here until the genre package
 exists (plan P8) and imports the cut-out modules lazily so ``import an.library``
@@ -55,7 +58,8 @@ __all__ = [
 #: 0.2.0: ``face.brows`` (an#252). 0.3.0: a factory head's brow cover is
 #: derived from its knobs and recorded seat, ``occluded`` only an override (an#284). 0.4.0: ``rig.hierarchy`` (an#340).
 #: 0.5.0: ``rig.joints`` and ``rig.limits`` (cutan#121, cutan#246), art-aware.
-CHARACTER_ANALYSER_VERSION: str = "0.5.0"
+#: 0.6.0: a part counts only when the rig builder draws it (an#913).
+CHARACTER_ANALYSER_VERSION: str = "0.6.0"
 #: The chart name of the nine Rhubarb mouth shapes (A–H, X) — ``an``'s default.
 MOUTH_CHART_RHUBARB: str = "rhubarb9"
 #: The chart name of any other viseme set.
@@ -116,15 +120,23 @@ FACE_BROWS = Capability(
 )
 
 
-def _attachments_with_art(desc: Any, art: Mapping[str, Any]) -> dict[str, set[str]]:
-    """``{slot: {attachment names whose file is present}}`` across every skin."""
-    out: dict[str, set[str]] = {}
-    for skin in desc.skins.values():
-        for slot, attachments in skin.slots.items():
-            for name, att in attachments.items():
-                if att.path in art:
-                    out.setdefault(slot, set()).add(name)
-    return out
+def _drawn_attachments(desc: Any, art: Mapping[str, Any]) -> dict[str, set[str]]:
+    """``{slot: {attachment names whose file is present}}`` for the slots the
+    compiler draws (:func:`an.stage.rig.built_slots`), in the skin it draws."""
+    from an.stage.rig import built_slots
+    from cutan.characters.play import active_skin, suppressed_slots
+
+    skin = active_skin(desc)
+    built = built_slots(
+        desc,
+        has_art=lambda a: a.path in art,
+        skip_slots=suppressed_slots(desc),
+        skin=skin,
+    )
+    return {
+        slot: {name for name, att in skin.slots[slot].items() if att.path in art}
+        for slot in built
+    }
 
 
 def _keys_with_art(
@@ -233,7 +245,7 @@ def character_affordances(
     desc = CharacterDescriptor.model_validate(
         migrate(dict(doc), kind="CharacterDescriptor")
     )
-    drawn = _attachments_with_art(desc, art)
+    drawn = _drawn_attachments(desc, art)
     out: dict[str, dict[str, Any]] = {}
 
     def limb_pair(candidates: tuple[tuple[str, str], ...]) -> tuple[str, str] | None:

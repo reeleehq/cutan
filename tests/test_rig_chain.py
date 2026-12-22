@@ -153,3 +153,79 @@ def test_the_character_analyser_composes_rig_joints_art_aware():
     undrawn = character_affordances(doc, art=art)
     assert RIG_LIMITS not in undrawn
     assert "arm_l" not in undrawn[RIG_JOINTS]["keys"]
+
+
+def _art_without(desc: CharacterDescriptor, *paths: str) -> dict:
+    return {p: v for p, v in _drawn(desc).items() if p not in paths}
+
+
+def _default_path(desc: CharacterDescriptor, slot: str) -> str:
+    name = next(s.attachment for s in desc.slots if s.name == slot)
+    return desc.skins["default"].slots[slot][name].path
+
+
+def test_art_the_builder_does_not_draw_affords_nothing():
+    """an#913: art only in another skin, or only on a swap key, draws no part."""
+    from an.stage.rig import RIG_JOINTS
+
+    desc = CharacterDescriptor(name="c")
+    arm = _default_path(desc, "arm_l")
+    slots = desc.skins["default"].slots["arm_l"]
+    default = next(iter(slots.values()))
+    other = desc.skins["default"].model_copy(deep=True, update={"name": "other"})
+    for att in other.slots["arm_l"].values():
+        att.path = "parts/other_arm.svg"
+    desc.skins["other"] = other
+    slots["raised"] = default.model_copy(update={"path": "parts/raised_arm.svg"})
+    doc = desc.model_dump(mode="json")
+
+    assert "limbs.arms" in character_affordances(doc, art=_drawn(desc))
+    profile = character_affordances(doc, art=_art_without(desc, arm))
+    assert "limbs.arms" not in profile
+    assert "arm_l" not in profile[RIG_JOINTS]["keys"]
+    assert "arm_r" in profile[RIG_JOINTS]["keys"]
+
+
+def test_a_part_nested_under_an_undrawn_one_is_no_joint():
+    """an#913: in `nesting: bones` a forearm goes with its undrawn arm; in
+    `flat` it is drawn on its own."""
+    from an.stage.rig import RIG_JOINTS
+    from cutan.characters.schema import Slot
+
+    for nesting, kept in (("bones", False), ("flat", True)):
+        desc = CharacterDescriptor(name="c")
+        desc.nesting = nesting
+        desc.bones.append(Bone(name="forearm_l", parent="arm_l", y=60))
+        desc.slots.append(Slot(name="forearm_l", bone="forearm_l", attachment="f"))
+        att = next(iter(desc.skins["default"].slots["arm_l"].values()))
+        desc.skins["default"].slots["forearm_l"] = {
+            "f": att.model_copy(update={"path": "parts/forearm_l.svg"})
+        }
+        doc = desc.model_dump(mode="json")
+        assert "forearm_l" in character_affordances(doc, art=_drawn(desc))[RIG_JOINTS]["keys"]
+        art = _art_without(desc, _default_path(desc, "arm_l"))
+        keys = character_affordances(doc, art=art)[RIG_JOINTS]["keys"]
+        assert ("forearm_l" in keys) is kept, nesting
+
+
+def test_swap_keys_count_only_in_the_drawn_skin_and_a_drawn_slot():
+    """an#913: a mouth whose default drawing is missing is not drawn, so its
+    other shapes are no chart; nor are shapes only another skin draws."""
+    desc = CharacterDescriptor(name="c")
+    mouth = desc.skins["default"].slots["mouth"]
+    rest = _default_path(desc, "mouth")
+    doc = desc.model_dump(mode="json")
+    full = character_affordances(doc, art=_drawn(desc))["face.mouth"]
+    assert full["complete"]
+    assert "face.mouth" not in character_affordances(doc, art=_art_without(desc, rest))
+
+    shape = next(a for a in mouth.values() if a.path != rest).path
+    other = desc.skins["default"].model_copy(deep=True, update={"name": "other"})
+    for att in other.slots["mouth"].values():
+        att.path = att.path.replace("parts/", "parts/other_")
+    desc.skins["other"] = other
+    partial = character_affordances(
+        desc.model_dump(mode="json"), art=_art_without(desc, shape)
+    )["face.mouth"]
+    assert not partial["complete"]
+    assert len(partial["shapes"]) < len(full["shapes"])
