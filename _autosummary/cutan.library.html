@@ -145,9 +145,12 @@ slice: P7’s capability registry adopts <a class="reference internal" href="#cu
 Risks): the limb pairs <code class="docutils literal notranslate"><span class="pre">walk</span></code> resolves (<a class="reference internal" href="cutan.motion.html#cutan.motion.WALK_LEG_NAMES" title="cutan.motion.WALK_LEG_NAMES"><code class="xref py py-data docutils literal notranslate"><span class="pre">cutan.motion.WALK_LEG_NAMES</span></code></a>,
 <code class="xref py py-data docutils literal notranslate"><span class="pre">cutan.motion.WALK_ARM_NAMES</span></code>), the <code class="docutils literal notranslate"><span class="pre">view</span></code> and <code class="docutils literal notranslate"><span class="pre">viseme</span></code> swap sets
 (<code class="docutils literal notranslate"><span class="pre">asset_sets</span></code>), the declared facts <code class="docutils literal notranslate"><span class="pre">rest_view</span></code>,
-<code class="docutils literal notranslate"><span class="pre">face_overlay</span></code> and <code class="docutils literal notranslate"><span class="pre">occluded</span></code>. And <strong>art must be present</strong>: a slot or swap key counts only
-when an attachment it names has its file among the asset’s files — a descriptor
-promising a side view whose drawing is missing does not afford one.</p>
+<code class="docutils literal notranslate"><span class="pre">face_overlay</span></code> and <code class="docutils literal notranslate"><span class="pre">occluded</span></code>. And <strong>the part must be drawn</strong>: a slot counts
+only when the rig builder draws it (<code class="xref py py-func docutils literal notranslate"><span class="pre">an.stage.rig.built_slots()</span></code>: its default
+attachment in the active skin has its file, a baked face does not suppress it,
+and the slots it nests under are drawn too), and a swap key only when a drawn slot
+has its file in that skin — a descriptor promising a side view whose drawing is
+missing does not afford one.</p>
 <p>It is genre code (cut-out characters). It lives here until the genre package
 exists (plan P8) and imports the cut-out modules lazily so <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">an.library</span></code>
 stays free of them. <strong>Importing it registers nothing</strong> (P7): the cut-out genre
@@ -219,11 +222,12 @@ range (an#284), or a declared <code class="docutils literal notranslate"><span c
 </table>
 <dl class="py data">
 <dt class="sig sig-object py" id="cutan.library.CHARACTER_ANALYSER_VERSION">
-<span class="sig-prename descclassname"><span class="pre">cutan.library.</span></span><span class="sig-name descname"><span class="pre">CHARACTER_ANALYSER_VERSION</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><span class="pre">str</span><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0.5.0'</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.library.CHARACTER_ANALYSER_VERSION" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.library.CHARACTER_ANALYSER_VERSION'">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cutan.library.</span></span><span class="sig-name descname"><span class="pre">CHARACTER_ANALYSER_VERSION</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><span class="pre">str</span><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0.6.0'</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.library.CHARACTER_ANALYSER_VERSION" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.library.CHARACTER_ANALYSER_VERSION'">¶</a></dt>
 <dd><p>Bump when the derivation can answer differently for the same input.
 0.2.0: <code class="docutils literal notranslate"><span class="pre">face.brows</span></code> (an#252). 0.3.0: a factory head’s brow cover is
 derived from its knobs and recorded seat, <code class="docutils literal notranslate"><span class="pre">occluded</span></code> only an override (an#284). 0.4.0: <code class="docutils literal notranslate"><span class="pre">rig.hierarchy</span></code> (an#340).
-0.5.0: <code class="docutils literal notranslate"><span class="pre">rig.joints</span></code> and <code class="docutils literal notranslate"><span class="pre">rig.limits</span></code> (cutan#121, cutan#246), art-aware.</p>
+0.5.0: <code class="docutils literal notranslate"><span class="pre">rig.joints</span></code> and <code class="docutils literal notranslate"><span class="pre">rig.limits</span></code> (cutan#121, cutan#246), art-aware.
+0.6.0: a part counts only when the rig builder draws it (an#913).</p>
 </dd></dl>
 <dl class="py data">
 <dt class="sig sig-object py" id="cutan.library.CHARACTER_CAPABILITIES">
@@ -316,7 +320,7 @@ are in its <code class="docutils literal notranslate"><span class="pre">override
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=cbf0c937"></script>
+<script src="../_static/documentation_options.js?v=6f884d2e"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

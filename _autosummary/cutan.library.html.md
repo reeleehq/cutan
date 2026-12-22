@@ -10,9 +10,12 @@ slice: P7’s capability registry adopts [`character_affordances()`](#cutan.libr
 Risks): the limb pairs `walk` resolves ([`cutan.motion.WALK_LEG_NAMES`](cutan.motion.html.md#cutan.motion.WALK_LEG_NAMES),
 `cutan.motion.WALK_ARM_NAMES`), the `view` and `viseme` swap sets
 (`asset_sets`), the declared facts `rest_view`,
-`face_overlay` and `occluded`. And **art must be present**: a slot or swap key counts only
-when an attachment it names has its file among the asset’s files — a descriptor
-promising a side view whose drawing is missing does not afford one.
+`face_overlay` and `occluded`. And **the part must be drawn**: a slot counts
+only when the rig builder draws it (`an.stage.rig.built_slots()`: its default
+attachment in the active skin has its file, a baked face does not suppress it,
+and the slots it nests under are drawn too), and a swap key only when a drawn slot
+has its file in that skin — a descriptor promising a side view whose drawing is
+missing does not afford one.
 
 It is genre code (cut-out characters). It lives here until the genre package
 exists (plan P8) and imports the cut-out modules lazily so `import an.library`
@@ -43,12 +46,13 @@ they register with the genre, owned by it, and come out with it.
 | [`character_overrides`](#cutan.library.character_overrides)(doc, art)     | The declared fields that REMOVED a capability (an#381): `occluded` when a declared cover is what keeps `face.brows` from an overlay face whose binding moves brows. |
 | [`renders_as_placeholder`](#cutan.library.renders_as_placeholder)(doc)       | Whether the compiler would draw this character only as its placeholder stand-in.                                                                                    |
 
-### cutan.library.CHARACTER_ANALYSER_VERSION *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= '0.5.0'*
+### cutan.library.CHARACTER_ANALYSER_VERSION *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= '0.6.0'*
 
 Bump when the derivation can answer differently for the same input.
 0.2.0: `face.brows` (an#252). 0.3.0: a factory head’s brow cover is
 derived from its knobs and recorded seat, `occluded` only an override (an#284). 0.4.0: `rig.hierarchy` (an#340).
 0.5.0: `rig.joints` and `rig.limits` (cutan#121, cutan#246), art-aware.
+0.6.0: a part counts only when the rig builder draws it (an#913).
 
 ### cutan.library.CHARACTER_CAPABILITIES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[Capability, ...]* *= (Capability(name='limbs.legs', description='a pair of leg slots with art that a legged walk swings', remedy='add two leg slots named leg_l/leg_r (or left_leg/right_leg) with their art, pivoted at the hip; \`an character new\` builds them (an-art-package skill)', subject='asset', command=None, version='1'), Capability(name='limbs.arms', description='a pair of arm slots with art that a walk swings and gestures move', remedy='add two arm slots named arm_l/arm_r (or left_arm/right_arm) with their art, pivoted at the shoulder (an-art-package skill)', subject='asset', command=None, version='1'), Capability(name='swap.view', description='the turnaround views the character can show (keys); swappable=true when a \`view\` swap set lets it turn', remedy='add turnaround art and list it in the \`view\` swap set: \`an character add-views <dir>\` for an offline character, else draw the views', subject='asset', command='an character add-views', version='1'), Capability(name='face.mouth', description='an overlay mouth with a viseme chart that lip-sync drives (keys: the chart)', remedy="give the character an overlay mouth: a \`mouth\` slot with the viseme set's drawings (\`an character mouths <dir>\` writes the default nine) and face_overlay: true — a face baked into the head art cannot lip-sync", subject='asset', command='an character mouths', version='1'), Capability(name='face.brows', description='two brows on an overlay face that an expression raises, lowers and angles, with nothing recorded over their acting range (slots: the brow slots)', remedy="give the overlay face two brow slots (left_brow/right_brow) with their art, and keep hats off the brows' acting range: a factory hat that cannot sit above them is recorded in character.json's \`occluded\` — \`an character new\` with a larger --head-scale, another --hat or --hat none; for drawn art, redraw the cover above the brows and remove its \`occluded\` entry", subject='asset', command=None, version='1'))*
 
