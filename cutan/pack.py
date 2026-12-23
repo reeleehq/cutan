@@ -161,6 +161,57 @@ for key, doc in voices.items():
         except Exception as e:
             print(f'  [error] voices/{key}.json: {e}')
 """
+#: Run the same way, on the project the pack was copied into, before any `an` step
+#: that uses a font: every `font` an asset document or the scene names (a text prop's,
+#: an entity's override, the captions') is a path inside the pack. Any key called `font`
+#: counts, a free-form one too. The scene, and every scene file its shots continue
+#: from, is read by the engine's own reader and as the JSON it writes, so both see the
+#: same values; one that cannot be read fails here. An asset document that is not JSON
+#: is the later steps' finding. A few findings, cut short, are enough.
+FONT_CHECK = """
+import itertools, json, sys, warnings
+from pathlib import Path
+import an
+from an.continuity import parse_continue
+from an.ir.sync import read_scene
+from an.stores._common import asset_ref_problem
+warnings.simplefilter('ignore')  # `an validate` reports them
+project = Path(sys.argv[1])
+def fonts(doc):
+    if isinstance(doc, dict):
+        if doc.get('font') is not None:
+            yield doc['font']
+        doc = list(doc.values())
+    for item in doc if isinstance(doc, list) else ():
+        yield from fonts(item)
+def problem(font):
+    if not isinstance(font, str):
+        return 'is not a path'
+    return 'is in a home folder (`~`)' if font.startswith('~') else asset_ref_problem(font)
+def findings():
+    for path in sorted((project / 'assets').rglob('*.json')):
+        name = path.relative_to(project).as_posix()
+        try:
+            doc = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        yield from ((name, font) for font in fonts(doc) if problem(font))
+    scenes = {'scene.md': an.load(project, sync=False, check_kinds=False).scene}
+    unread = ['scene.md']
+    while unread:
+        name = unread.pop()
+        yield from ((name, font) for font in fonts(json.loads(scenes[name].model_dump_json())) if problem(font))
+        for shot in scenes[name].timeline:
+            other = parse_continue(shot.continue_from)[0] if shot.continue_from else None
+            if other and other not in scenes:
+                scenes[other] = read_scene(project, other)
+                unread.append(other)
+try:
+    for name, font in itertools.islice(findings(), 5):
+        print(f'  [error] {name}: font {str(font)[:200]!r} {problem(font)}: a font stays inside the pack, and a pack holds no font files, so leave `font` out')
+except Exception as e:
+    print('  [error] the scene cannot be read: ' + ' '.join(str(e).split())[:500])
+"""
 SVG_NS = "{http://www.w3.org/2000/svg}"
 SVG_SHAPES = frozenset(
     {"path", "rect", "circle", "ellipse", "polygon", "polyline", "line", "text", "use"}
@@ -866,6 +917,13 @@ def _build_and_check(
     # `an` syncs scene.md and ir/scene.json by age: make the pack's scene the newer.
     later = (project / "ir" / "scene.json").stat().st_mtime + 2
     os.utime(project / "scene.md", (later, later))
+    fonts_ok = run(
+        [python, *_NO_CWD_PATH, "-c", FONT_CHECK, str(project)],
+        cwd=project,
+        label="scene and fonts",
+    )
+    if fonts_ok:
+        report.checks.pop()  # a step of its own only when it finds something
 
     for argv in cast:
         run(
@@ -929,6 +987,8 @@ def _build_and_check(
             cwd=project,
             label=f"character {d.name}",
         )
+    if not fonts_ok:
+        return  # the steps below read the props' and the scene's fonts
     props = project / "assets" / "props"
     for d in _subdirs(props):
         try:

@@ -145,6 +145,132 @@ def test_the_report_names_no_server_path(tmp_path, monkeypatch):
     assert str(tmp_path) not in text and "/etc/hostname" not in text and "/root/" not in text
 
 
+def _text_prop(pack: Path, font: object) -> None:
+    prop = pack / "assets" / "props" / "sign_text" / "prop.json"
+    prop.parent.mkdir(parents=True)
+    prop.write_text(json.dumps({"kind": "TextDescriptor", "name": "sign_text", "text": "Hi", "font": font}), encoding="utf-8")
+
+
+def _override_font(pack: Path, font: object, *, scene: str = "scene.md") -> None:
+    def add(ir):
+        entities = ir.timeline[0].entities
+        entities.append(type(entities[0])(id="t", kind="prop", store="props", ref="title", overrides={"font": font}))
+
+    _edit_scene(pack, add, name=scene)
+
+
+def _caption_font(pack: Path, font: object) -> None:
+    from an.ir.schema import Captions
+
+    _edit_scene(pack, lambda scene: setattr(scene.meta, "captions", Captions(font=font)))
+
+
+def _edit_scene(pack: Path, edit, *, name: str = "scene.md") -> None:
+    import an.genres
+    from an.ir.sync import ir_to_markdown, markdown_to_ir
+
+    an.genres.load()
+    path = pack / name
+    scene = markdown_to_ir(path.read_text(encoding="utf-8"))
+    edit(scene)
+    path.write_text(ir_to_markdown(scene), encoding="utf-8")
+
+
+def _refused(report: PackReport) -> bool:
+    """The font check failed, and no step that reads a font ran."""
+    failed = [c.label for c in report.checks if not c.ok]
+    return failed == ["scene and fonts"] and not any(
+        c.label == "scene" or c.label.startswith("prop ") for c in report.checks
+    )
+
+
+@pytest.mark.parametrize("name_font", [_text_prop, _override_font, _caption_font])
+def test_a_font_outside_the_pack_is_refused_wherever_it_is_named(tmp_path, monkeypatch, name_font):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)  # its dialogue is written in the genre's sugar
+    name_font(pack, "/elsewhere/x.ttf")
+    report = check_pack(pack)
+    assert _refused(report), report.errors
+    assert "inside the pack" in report.errors[0]
+
+
+@pytest.mark.parametrize("font", ["../../x.ttf", "~/x.ttf", "~root/x.ttf", "C:/x.ttf", "file:///x.ttf", ["/x.ttf"]])
+def test_the_other_spellings_of_a_font_outside_the_pack(tmp_path, monkeypatch, font):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    _text_prop(pack, font)
+    assert _refused(check_pack(pack))
+
+
+def test_a_font_written_as_yaml_binary_is_read_as_the_engine_reads_it(tmp_path, monkeypatch):
+    import base64
+
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    _override_font(pack, "FONT_HERE")
+    scene = pack / "scene.md"
+    text = scene.read_text(encoding="utf-8")
+    assert text.count("FONT_HERE") == 1
+    binary = "!!binary " + base64.b64encode(b"/elsewhere/x.ttf").decode()
+    scene.write_text(text.replace("FONT_HERE", binary), encoding="utf-8")
+    assert _refused(check_pack(pack))
+
+
+@pytest.mark.parametrize("hops", [1, 2])
+def test_a_font_in_a_scene_file_the_scene_continues_from_is_checked(tmp_path, monkeypatch, hops):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    names = ["scene.md", *(f"scene.s{n}.md" for n in range(hops))]
+    for name in names[1:]:
+        shutil.copyfile(pack / "scene.md", pack / name)
+    for name, source in zip(names, names[1:]):
+        def continue_it(scene, source=source):
+            shot = scene.timeline[0]
+            shot.continue_from = f"{source}#{shot.id}"
+
+        _edit_scene(pack, continue_it, name=name)
+    _override_font(pack, "/elsewhere/x.ttf", scene=names[-1])
+    report = check_pack(pack)
+    assert _refused(report) and names[-1] in report.errors[0], report.errors
+
+
+def test_a_pack_whose_scene_continues_from_another_file_passes(tmp_path, monkeypatch):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    shutil.copyfile(pack / "scene.md", pack / "scene.before.md")
+
+    def continue_it(scene):
+        shot = scene.timeline[0]
+        shot.continue_from = f"scene.before.md#{shot.id}"
+
+    _edit_scene(pack, continue_it)
+    report = check_pack(pack)
+    assert report.ok, report.format()
+
+
+def test_a_scene_that_cannot_be_read_stops_the_steps_that_read_it(tmp_path, monkeypatch):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    (pack / "scene.md").write_text("# T\n\n```yaml meta\ntitle: [unclosed\n```\n", encoding="utf-8")
+    report = check_pack(pack)
+    assert _refused(report) and "the scene cannot be read" in report.errors[0], report.errors
+
+
+def test_the_font_findings_stay_short(tmp_path, monkeypatch):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    _text_prop(pack, [{"font": "/" + "x" * 5000}] * 50)
+    assert len(check_pack(pack).format()) < 10_000
+
+
+def test_a_font_inside_the_pack_is_left_to_the_engine(tmp_path, monkeypatch):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    _text_prop(pack, "fonts/title.ttf")
+    labels = [c.label for c in check_pack(pack).checks]
+    assert "scene and fonts" not in labels and "scene" in labels
+
+
 def _png(path: Path, size: tuple[int, int]) -> None:
     """A picture with a transparent background and an opaque shape in the middle."""
     from PIL import Image, ImageDraw
@@ -356,7 +482,8 @@ def test_child_limits_reach_every_child_including_the_voice_check(tmp_path, monk
     assert report.ok, report.format()
     steps = [c for c in report.checks if c.label.split()[0] not in {"file", "svg", "voice"}]
     assert any(c.label == "voices (engine checks)" for c in steps)
-    assert len(marker.read_text()) == len(steps)
+    # one more child than steps: the scene and font check, listed only when it fails
+    assert len(marker.read_text()) == len(steps) + 1
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="the refusal is Windows-only")
