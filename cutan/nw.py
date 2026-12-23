@@ -44,6 +44,7 @@ so ``import an`` stays nw-free. A host imports ``cutan.nw`` explicitly.
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from typing import Callable, Optional
 from uuid import uuid4
@@ -188,12 +189,24 @@ def _scene_body(root: Path) -> dict:
     return {"scene_files": digests}
 
 
-def _record_scene(project) -> object:
-    """Upsert the scene document as the film's authored input; return its id."""
+def _authored(root: Path) -> tuple[bytes, str]:
+    """What a person or an agent wrote of the scene, and nothing a render stamps:
+    ``scene.md`` as it is, and what ``ir/scene.json`` says in ``scene.md``'s terms
+    (speech timings and audio keys are JSON only)."""
+    from an.ir.sync import ir_to_markdown, scene_from_json_doc
+
+    md, ir = (root / rel for rel in SCENE_FILES)
+    scene = scene_from_json_doc(json.loads(ir.read_text(encoding="utf-8")))
+    return md.read_bytes(), ir_to_markdown(scene)
+
+
+def _record_scene(project, body: dict) -> object:
+    """Upsert the scene document (``body``, a :func:`_scene_body`) as the film's
+    authored input; return its id."""
     return project.graph.upsert_entity(
         tier=SCENE_TIER,
         body_schema_uri=SCENE_SCHEMA_URI,
-        body=_scene_body(Path(project.root)),
+        body=body,
         was_attributed_to=ATTRIBUTION,
     )
 
@@ -302,11 +315,14 @@ def _render(
     Only shots whose inputs changed are re-rendered (an's shot cache);
     ``force_render`` renders every shot. Speech is spoken by each voice's own
     provider: free offline unless a voice declares a paid one (ElevenLabs)."""
+    from an.project import load
     from an.render import render_project
 
     if should_cancel is not None and should_cancel():
         raise GenreOpCancelled("cancelled before rendering")
-    scene_id = _record_scene(project)
+    root = Path(project.root)
+    load(root, check_kinds=False)  # settles scene.md and its JSON, as the render will
+    rendered, authored = _scene_body(root), _authored(root)
     output = Path(
         render_project(
             project.root,
@@ -315,6 +331,12 @@ def _render(
             echo_warnings=False,
         )
     )
+    # The render writes the speech it made back into the scene, so the scene the
+    # film shows is the one on disk now, unless somebody edited it meanwhile:
+    # then it is the one from before, and the film is stale at once.
+    if _authored(root) == authored:
+        rendered = _scene_body(root)
+    scene_id = _record_scene(project, rendered)
     film = _record_film(project, scene_id, output, output_name=output_name)
     return {"output_name": output_name, "path": film.body["path"]}
 
