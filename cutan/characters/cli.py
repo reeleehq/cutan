@@ -120,7 +120,6 @@ def new(
         (convert one of those with `an character feet-origin`)
     """
     target = _resolve_target(out_dir)
-    target.mkdir(parents=True, exist_ok=True)
     try:
         variants = _parse_variants(mouth_variants)
         palette_map = _parse_palette(palette)

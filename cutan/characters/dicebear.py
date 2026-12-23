@@ -26,6 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Optional
+from xml.sax.saxutils import quoteattr
 
 
 #: Pinned major. NOTE: 9.x and 10.x are both Active with End of Life "None" —
@@ -221,7 +222,7 @@ def wrap_dicebear_for_an(
         f'xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'viewBox="0 0 {canvas_size} {canvas_size}" '
         f'width="{canvas_size}" height="{canvas_size}" '
-        f'data-an-character="{name}">'
+        f"data-an-character={quoteattr(name)}>"
         f"{skeleton}"
         f"{illustration}"
         "</svg>"

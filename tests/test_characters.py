@@ -566,11 +566,14 @@ class TestPromoteSecond:
             assert (parts / "mouth" / f"mouth_{shape}.svg").exists()
 
 
-_NOT_FOLDER_NAMES = ["", ".", "..", " ", ". .", "../x", "x/..", "a/b", "a\\b", "/abs", "C:x", "a\nb", "a\0b"]
+_NOT_FOLDER_NAMES = ["", ".", "..", " ", ".\u3000", ". .", "../x", "x/..", "a/b", "a\\b", "/abs", "C:x", "a\nb", "a\0b"]
 
 
 def _files(root):
-    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None
+        for p in root.rglob("*")
+    }
 
 
 def _shelf(tmp_path):
@@ -596,7 +599,7 @@ def test_a_character_name_is_one_folder_name(tmp_path, name, overwrite):
     assert _files(tmp_path) == before
 
 
-@pytest.mark.parametrize("name", ["Ned", "amy-v1", "mary ann", "v1.2", "Zoë"])
+@pytest.mark.parametrize("name", ["Ned", "amy-v1", "mary ann", "v1.2", "Zoë", "Tom & Jerry"])
 def test_a_character_name_may_be_any_plain_folder_name(tmp_path, name):
     new_character(tmp_path, name=name, use_dicebear=False, views=False)
     desc = new_character(tmp_path, name=name, use_dicebear=False, views=False, overwrite=True)
@@ -632,6 +635,45 @@ def test_an_unreadable_source_leaves_the_target_as_it_was(tmp_path):
     broken = tmp_path / "broken.svg"
     broken.write_text("<svg", encoding="utf-8")
     before = _files(tmp_path)
-    with pytest.raises(Exception):
-        promote(project, entity="ned", as_="ned", source_svg=broken, use_dicebear=False, overwrite=True)
+    for source, error in [(broken, ET.ParseError), (tmp_path / "typo.svg", FileNotFoundError)]:
+        with pytest.raises(error):
+            promote(project, entity="ned", as_="ned", source_svg=source, use_dicebear=False, overwrite=True)
+        assert _files(tmp_path) == before
+
+
+def test_a_character_without_a_drawing_is_not_promoted_over_itself(tmp_path):
+    project, chars = _shelf(tmp_path)
+    (chars / "ned" / "ned.svg").unlink()
+    before = _files(tmp_path)
+    with pytest.raises(FileNotFoundError, match="no drawing"):
+        promote(project, entity="ned", as_="ned", use_dicebear=False, overwrite=True)
     assert _files(tmp_path) == before
+
+
+@pytest.mark.parametrize("error", [OSError, KeyboardInterrupt])
+def test_a_failure_midway_puts_the_earlier_character_back(tmp_path, monkeypatch, error):
+    from cutan.characters import factory
+
+    project, chars = _shelf(tmp_path)
+    before = _files(tmp_path)
+
+    def stop(*_, **__):
+        raise error("stop")
+
+    monkeypatch.setattr(factory, "write_default_mouths", stop)
+    monkeypatch.setitem(promote.__globals__, "write_default_mouths", stop)
+    for name in ("ned", "new"):
+        with pytest.raises(error, match="stop"):
+            new_character(chars, name=name, use_dicebear=False, overwrite=True)
+        with pytest.raises(error, match="stop"):
+            promote(project, entity="ned", as_=name, use_dicebear=False, overwrite=True)
+        assert _files(tmp_path) == before
+
+
+def test_a_replaced_character_leaves_nothing_beside_it(tmp_path):
+    project, chars = _shelf(tmp_path)
+    (chars / "ned" / "old.txt").write_text("old", encoding="utf-8")
+    new_character(chars, name="ned", use_dicebear=False, views=False, overwrite=True)
+    promote(project, entity="ned", as_="ned", use_dicebear=False, overwrite=True)
+    assert [p.name for p in chars.iterdir()] == ["ned"]
+    assert not (chars / "ned" / "old.txt").exists()
