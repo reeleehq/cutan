@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 10:13 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/2ba5b4f52da55251067393993b5e87142d37eac6"><code>2ba5b4f</code></a> on branch <code>main</code>, for **cutan 0.0.153** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 10:43 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/1682f3b78176151ab692bd1920b29d4b9383a27a"><code>1682f3b</code></a> on branch <code>main</code>, for **cutan 0.0.153** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,9 +15,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/cutan/commit/2ba5b4f52da55251067393993b5e87142d37eac6"><code>2ba5b4f52da55251067393993b5e87142d37eac6</code></a> |
+| Commit | <a href="https://github.com/reeleehq/cutan/commit/1682f3b78176151ab692bd1920b29d4b9383a27a"><code>1682f3b78176151ab692bd1920b29d4b9383a27a</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | <code>0.0.153</code> |
+| Tags at this commit | none |
 | Working tree | clean |
 | Remote | <code>https://github.com/reeleehq/cutan</code> |
 
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>reeleehq/cutan</code> |
-| Run | <a href="https://github.com/reeleehq/cutan/actions/runs/51305233826">51305233826</a> |
+| Run | <a href="https://github.com/reeleehq/cutan/actions/runs/51311179330">51311179330</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>d895e411145d9a037301f7bb8e64037245d6cdb6</code> (in the history of the built commit) |
+| Event commit | <code>1682f3b78176151ab692bd1920b29d4b9383a27a</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -59,7 +59,7 @@ Latest release: <a href="https://pypi.org/project/cutan/0.0.153/">0.0.153</a>, t
 
 ```bash
 git clone https://github.com/reeleehq/cutan && cd cutan
-git checkout 2ba5b4f52da55251067393993b5e87142d37eac6
+git checkout 1682f3b78176151ab692bd1920b29d4b9383a27a
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

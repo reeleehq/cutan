@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-23 10:13 UTC** from commit 2ba5b4f on branch main, for **cutan 0.0.153** (from pyproject.toml).
+This documentation was built on **2026-12-23 10:43 UTC** from commit 1682f3b on branch main, for **cutan 0.0.153** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,9 +9,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2ba5b4f52da55251067393993b5e87142d37eac6 |
+| Commit              | 1682f3b78176151ab692bd1920b29d4b9383a27a |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.153                                  |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/cutan        |
 
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/cutan                                                                |
-| Run          | 51305233826                                                                   |
+| Run          | 51311179330                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | d895e411145d9a037301f7bb8e64037245d6cdb6 (in the history of the built commit) |
+| Event commit | 1682f3b78176151ab692bd1920b29d4b9383a27a (in the history of the built commit) |
 
 ## Tools
 
@@ -53,7 +53,7 @@ Latest release: 0.0.153, the same as the documented version.
 
 ```bash
 git clone https://github.com/reeleehq/cutan && cd cutan
-git checkout 2ba5b4f52da55251067393993b5e87142d37eac6
+git checkout 1682f3b78176151ab692bd1920b29d4b9383a27a
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -91,6 +91,17 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A `WordTimingProvider` over a fixed list of timings.
 
+#### *property* cache_version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+A digest of the words, so corrected timings are a new mouth track.
+
+```pycon
+>>> before = StaticWordTimings([("hello", 0.5, 1.0)])
+>>> after = StaticWordTimings([("hello", 0.4, 1.0)])
+>>> before.name == after.name, before.cache_version == after.cache_version
+(True, False)
+```
+
 ### *class* cutan.audio.WhisperLipSync(\*, model_size='tiny', device='cpu', compute_type='int8', char_to_viseme=None, phone_to_viseme=<function phone_viseme>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
@@ -146,13 +157,15 @@ pipeline).
   * **min_gap_for_rest** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – minimum inter-word silence (seconds) before
     we insert a rest keyframe. Defaults to `0.20`.
 
-#### cache_version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'phones-1'*
+#### *property* cache_version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
-tracks cached from its
-words alone are re-aligned once.
+What re-keys this provider’s cached tracks (`an.audio.lipsync.
+CACHE_VERSION_ATTR`): how a clip’s phones are read (an#491, an#727); the
+word provider’s own `cache_version`, when it states one; and this
+object’s settings, when they are not the defaults.
 
-* **Type:**
-  A clip’s phones are preferred now (an#491, an#727)
+A provider whose words can change under one `name` states one, as
+[`StaticWordTimings`](#cutan.audio.StaticWordTimings) does; without it the old track is reused.
 
 #### emits_word_timings *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= True*
 

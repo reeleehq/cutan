@@ -4,6 +4,12 @@ cutan.audio.injectable\_lipsync
 .. automodule:: cutan.audio.injectable_lipsync
 
    
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MIN_GAP_FOR_REST
+   
    .. rubric:: Classes
 
    .. autosummary::

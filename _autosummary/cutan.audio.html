@@ -255,6 +255,17 @@ binary says so in <a class="reference internal" href="#cutan.audio.RhubarbLipSyn
 <p>A <code class="xref py py-class docutils literal notranslate"><span class="pre">WordTimingProvider</span></code> over a fixed list of timings.</p>
 <dl class="field-list simple">
 </dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="cutan.audio.StaticWordTimings.cache_version">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cache_version</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><span class="pre">str</span><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.audio.StaticWordTimings.cache_version" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.audio.StaticWordTimings.cache_version'">¶</a></dt>
+<dd><p>A digest of the words, so corrected timings are a new mouth track.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">before</span> <span class="o">=</span> <span class="n">StaticWordTimings</span><span class="p">([(</span><span class="s2">"hello"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)])</span>
+</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">after</span> <span class="o">=</span> <span class="n">StaticWordTimings</span><span class="p">([(</span><span class="s2">"hello"</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)])</span>
+</span><span id="line-3"><span class="gp">&gt;&gt;&gt; </span><span class="n">before</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">after</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">before</span><span class="o">.</span><span class="n">cache_version</span> <span class="o">==</span> <span class="n">after</span><span class="o">.</span><span class="n">cache_version</span>
+</span><span id="line-4"><span class="go">(True, False)</span>
+</span></code></pre></div>
+</div>
+</dd></dl>
 </dd></dl>
 <dl class="py class">
 <dt class="sig sig-object py" id="cutan.audio.WhisperLipSync">
@@ -314,16 +325,15 @@ we insert a rest keyframe. Defaults to <code class="docutils literal notranslate
 </ul>
 </dd>
 </dl>
-<dl class="py attribute">
+<dl class="py property">
 <dt class="sig sig-object py" id="cutan.audio.WordTimingsLipSync.cache_version">
-<span class="sig-name descname"><span class="pre">cache_version</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><span class="pre">str</span><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'phones-1'</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.audio.WordTimingsLipSync.cache_version" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.audio.WordTimingsLipSync.cache_version'">¶</a></dt>
-<dd><p>tracks cached from its
-words alone are re-aligned once.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A clip’s phones are preferred now (an#491, an#727)</p>
-</dd>
-</dl>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cache_version</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><span class="pre">str</span><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.audio.WordTimingsLipSync.cache_version" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.audio.WordTimingsLipSync.cache_version'">¶</a></dt>
+<dd><p>What re-keys this provider’s cached tracks (<code class="docutils literal notranslate"><span class="pre">an.audio.lipsync.</span>
+<span class="pre">CACHE_VERSION_ATTR</span></code>): how a clip’s phones are read (an#491, an#727); the
+word provider’s own <code class="docutils literal notranslate"><span class="pre">cache_version</span></code>, when it states one; and this
+object’s settings, when they are not the defaults.</p>
+<p>A provider whose words can change under one <code class="docutils literal notranslate"><span class="pre">name</span></code> states one, as
+<a class="reference internal" href="#cutan.audio.StaticWordTimings" title="cutan.audio.StaticWordTimings"><code class="xref py py-class docutils literal notranslate"><span class="pre">StaticWordTimings</span></code></a> does; without it the old track is reused.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cutan.audio.WordTimingsLipSync.emits_word_timings">
@@ -396,7 +406,10 @@ words alone are re-aligned once.</p>
 <li><a :data-current="activeSection === '#cutan.audio.RhubarbLipSync.uses_dialog_file'" class="reference internal" href="#cutan.audio.RhubarbLipSync.uses_dialog_file"><code class="docutils literal notranslate"><span class="pre">RhubarbLipSync.uses_dialog_file</span></code></a></li>
 </ul>
 </li>
-<li><a :data-current="activeSection === '#cutan.audio.StaticWordTimings'" class="reference internal" href="#cutan.audio.StaticWordTimings"><code class="docutils literal notranslate"><span class="pre">StaticWordTimings</span></code></a></li>
+<li><a :data-current="activeSection === '#cutan.audio.StaticWordTimings'" class="reference internal" href="#cutan.audio.StaticWordTimings"><code class="docutils literal notranslate"><span class="pre">StaticWordTimings</span></code></a><ul>
+<li><a :data-current="activeSection === '#cutan.audio.StaticWordTimings.cache_version'" class="reference internal" href="#cutan.audio.StaticWordTimings.cache_version"><code class="docutils literal notranslate"><span class="pre">StaticWordTimings.cache_version</span></code></a></li>
+</ul>
+</li>
 <li><a :data-current="activeSection === '#cutan.audio.WhisperLipSync'" class="reference internal" href="#cutan.audio.WhisperLipSync"><code class="docutils literal notranslate"><span class="pre">WhisperLipSync</span></code></a><ul>
 <li><a :data-current="activeSection === '#cutan.audio.WhisperLipSync.cache_version'" class="reference internal" href="#cutan.audio.WhisperLipSync.cache_version"><code class="docutils literal notranslate"><span class="pre">WhisperLipSync.cache_version</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.audio.WhisperLipSync.emits_word_timings'" class="reference internal" href="#cutan.audio.WhisperLipSync.emits_word_timings"><code class="docutils literal notranslate"><span class="pre">WhisperLipSync.emits_word_timings</span></code></a></li>

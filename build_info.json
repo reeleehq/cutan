@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T10:13:49Z",
+  "built_at": "2026-12-23T10:43:53Z",
   "package": {
     "name": "cutan",
     "version": "0.0.153",
@@ -9,26 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "2ba5b4f52da55251067393993b5e87142d37eac6",
-    "short_commit": "2ba5b4f",
+    "commit": "1682f3b78176151ab692bd1920b29d4b9383a27a",
+    "short_commit": "1682f3b",
     "branch": "main",
-    "tags": [
-      "0.0.153"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/cutan",
-    "commit_url": "https://github.com/reeleehq/cutan/commit/2ba5b4f52da55251067393993b5e87142d37eac6",
+    "commit_url": "https://github.com/reeleehq/cutan/commit/1682f3b78176151ab692bd1920b29d4b9383a27a",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/cutan",
-    "sha": "d895e411145d9a037301f7bb8e64037245d6cdb6",
+    "sha": "1682f3b78176151ab692bd1920b29d4b9383a27a",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51305233826",
-    "run_url": "https://github.com/reeleehq/cutan/actions/runs/51305233826",
+    "run_id": "51311179330",
+    "run_url": "https://github.com/reeleehq/cutan/actions/runs/51311179330",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -58,7 +56,7 @@
   },
   "site": {
     "modules_documented": 97,
-    "objects_documented": 1072
+    "objects_documented": 1075
   },
   "pypi": {
     "checked": true,
@@ -66,7 +64,7 @@
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/cutan && cd cutan\ngit checkout 2ba5b4f52da55251067393993b5e87142d37eac6\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/cutan && cd cutan\ngit checkout 1682f3b78176151ab692bd1920b29d4b9383a27a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

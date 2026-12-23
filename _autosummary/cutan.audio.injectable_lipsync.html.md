@@ -31,17 +31,37 @@ lipsync = WordTimingsLipSync(StaticWordTimings(timings))
 track = lipsync.align(audio_clip, "hello world")
 ```
 
+### Module Attributes
+
+| [`MIN_GAP_FOR_REST`](#cutan.audio.injectable_lipsync.MIN_GAP_FOR_REST)   | How long a silence between two words must be, seconds, to close the mouth.   |
+|---------------------------------------------------------------------|------------------------------------------------------------------------------|
+
 ### Classes
 
 | [`StaticWordTimings`](#cutan.audio.injectable_lipsync.StaticWordTimings)(words, \*[, label])   | A `WordTimingProvider` over a fixed list of timings.   |
 |------------------------------------------------------------------------------------------|--------------------------------------------------------|
 | [`WordTimingsLipSync`](#cutan.audio.injectable_lipsync.WordTimingsLipSync)(provider, \*[, ...]) | `LipSyncProvider` driven by a `WordTimingProvider`.    |
 
+### cutan.audio.injectable_lipsync.MIN_GAP_FOR_REST *: [float](https://docs.python.org/3/builtins/functions.html#float)* *= 0.2*
+
+How long a silence between two words must be, seconds, to close the mouth.
+
 ### *class* cutan.audio.injectable_lipsync.StaticWordTimings(words, `*`, label='static')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A `WordTimingProvider` over a fixed list of timings.
+
+#### *property* cache_version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+A digest of the words, so corrected timings are a new mouth track.
+
+```pycon
+>>> before = StaticWordTimings([("hello", 0.5, 1.0)])
+>>> after = StaticWordTimings([("hello", 0.4, 1.0)])
+>>> before.name == after.name, before.cache_version == after.cache_version
+(True, False)
+```
 
 ### *class* cutan.audio.injectable_lipsync.WordTimingsLipSync(provider, `*`, char_to_viseme=None, convention='rhubarb', rest_viseme='X', min_gap_for_rest=0.2)
 
@@ -66,13 +86,15 @@ pipeline).
   * **min_gap_for_rest** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – minimum inter-word silence (seconds) before
     we insert a rest keyframe. Defaults to `0.20`.
 
-#### cache_version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'phones-1'*
+#### *property* cache_version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
-tracks cached from its
-words alone are re-aligned once.
+What re-keys this provider’s cached tracks (`an.audio.lipsync.
+CACHE_VERSION_ATTR`): how a clip’s phones are read (an#491, an#727); the
+word provider’s own `cache_version`, when it states one; and this
+object’s settings, when they are not the defaults.
 
-* **Type:**
-  A clip’s phones are preferred now (an#491, an#727)
+A provider whose words can change under one `name` states one, as
+[`StaticWordTimings`](#cutan.audio.injectable_lipsync.StaticWordTimings) does; without it the old track is reused.
 
 #### emits_word_timings *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= True*
 
