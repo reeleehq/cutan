@@ -104,7 +104,7 @@
 - [cutan.verify.regions](_autosummary/cutan.verify.regions.html.md): Mouth and body cadence apart: “mouths on ones, bodies on twos” made measurable (cutan#80).
 - [cutan.verify.style](_autosummary/cutan.verify.style.html.md): Style lint: measure a render’s cadence, cut rate and palette, and compare them to a style’s targets.
 - [For AI agents](ai-agents.html.md): cutan ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 02:08 UTC from commit 9a45e92 on branch main, for cutan 0...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 04:01 UTC from commit 8a1d1dc on branch main, for cutan 0...
 
 ## Optional
 

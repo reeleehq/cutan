@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-22 02:08 UTC** from commit 9a45e92 on branch main, for **cutan 0.0.149** (from pyproject.toml).
+This documentation was built on **2026-12-23 04:01 UTC** from commit 8a1d1dc on branch main, for **cutan 0.0.150** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.150) is behind the latest release on PyPI (0.0.151): `pip install cutan` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 9a45e92bb15c4a4eec53712769f59946871dc04e |
+| Commit              | 8a1d1dc4787678711c99923e32ded23300940bf2 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/cutan                                                                |
-| Run          | 50949845522                                                                   |
+| Run          | 51241610714                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 9a45e92bb15c4a4eec53712769f59946871dc04e (in the history of the built commit) |
+| Event commit | 8a1d1dc4787678711c99923e32ded23300940bf2 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.149, the same as the documented version.
+Latest release: 0.0.151, newer than the documented version (0.0.150).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/cutan && cd cutan
-git checkout 9a45e92bb15c4a4eec53712769f59946871dc04e
+git checkout 8a1d1dc4787678711c99923e32ded23300940bf2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
