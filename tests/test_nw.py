@@ -6,6 +6,8 @@ the declared genre must not claim an engine it does not have.
 """
 
 import importlib.util
+import json
+import os
 import subprocess
 import sys
 
@@ -160,3 +162,129 @@ def test_render_quotes_free_until_the_scene_speaks_with_a_paid_voice(tmp_path, m
     monkeypatch.setattr(an.audio, "speech_quote", paid)
     assert render.price(proj, {"force_render": True}).to_dict() == {"usd": None, "status": "unknown"}
     assert seen and seen[0][1]  # an was handed the project's own scene and mall
+
+
+SPOKEN = """
+## Shot s1 (cutout)
+
+```yaml shot
+{duration: 2}
+```
+
+```dialogue
+narrator: Hello there.
+```
+"""
+
+
+def _speaking_project(tmp_path, monkeypatch, *, during=None):
+    """An nw project whose scene speaks, and a render that does what `an`'s does
+    to the scene files: it synthesizes the lines and writes the stamped scene
+    back. ``during(root)`` then runs, as an edit made while the shots render."""
+    import an.render
+    from an.audio.pipeline import produce_audio_for_scene
+    from an.project import load
+
+    import nw
+    from cutan.audio import OfflineLipSync
+    from cutan.nw import CUTOUT_ANIMATION_SLUG
+
+    def rendering(project_dir, *, output_name, **_):
+        loaded = load(project_dir)
+        scene = produce_audio_for_scene(
+            loaded.scene, loaded.mall, lipsync=OfflineLipSync(), announce=None
+        )
+        loaded.mall["scenes"]["main"] = scene
+        if during is not None:
+            during(tmp_path / "p")
+        out = tmp_path / "p" / "output" / f"{output_name}.mp4"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"not really an mp4")
+        return out
+
+    monkeypatch.setattr(an.render, "render_project", rendering)
+    nw.create_genre_project(CUTOUT_ANIMATION_SLUG, "u@x", "p", projects_dir=tmp_path)
+    md = tmp_path / "p" / "scene.md"
+    md.write_text("# Talk\n\n```yaml meta\ntitle: Talk\n```\n" + SPOKEN)
+    later = md.stat().st_mtime + 5  # the edit is newer than the seeded scene.json
+    os.utime(md, (later, later))
+    return nw.Project(tmp_path / "p")
+
+
+def _stale_after_render(proj):
+    import nw
+    from cutan.nw import CUTOUT_ANIMATION_SLUG
+
+    nw.genre_op(CUTOUT_ANIMATION_SLUG, "render").run(proj, {})
+    films = nw.genre_op(CUTOUT_ANIMATION_SLUG, "status").run(proj, {})["films"]
+    return [f["stale"] for f in films]
+
+
+@needs_storage
+def test_a_new_film_with_dialogue_is_not_stale(tmp_path, monkeypatch):
+    """The render writes the speech's timings into ``ir/scene.json``: its own
+    write is not an edit of the scene it rendered."""
+    proj = _speaking_project(tmp_path, monkeypatch)
+    before = (tmp_path / "p" / "ir" / "scene.json").read_bytes()
+    assert _stale_after_render(proj) == [False]
+    assert (tmp_path / "p" / "ir" / "scene.json").read_bytes() != before
+    assert _stale_after_render(proj) == [False]
+
+
+def _edit_markdown(root):
+    md = root / "scene.md"
+    md.write_text(md.read_text().replace("Hello there.", "Goodbye."))
+
+
+def _edit_json(root):
+    path = root / "ir" / "scene.json"
+    path.write_text(path.read_text().replace("Hello there.", "Goodbye."))
+    later = path.stat().st_mtime + 5  # of scene.md's own age, scene.md would win
+    os.utime(path, (later, later))
+
+
+def _set_voice_loudness(root):
+    path = root / "ir" / "scene.json"
+    doc = json.loads(path.read_text())
+    doc["meta"]["voice_loudness"] = {"target_lufs": -20.0}
+    path.write_text(json.dumps(doc))
+    later = path.stat().st_mtime + 5
+    os.utime(path, (later, later))
+
+
+@needs_storage
+@pytest.mark.parametrize("edit", [_edit_markdown, _edit_json, _set_voice_loudness])
+def test_a_scene_edited_while_it_renders_leaves_a_stale_film(tmp_path, monkeypatch, edit):
+    assert _stale_after_render(_speaking_project(tmp_path, monkeypatch, during=edit)) == [True]
+
+
+@needs_storage
+@pytest.mark.parametrize("name", ["scene.md", "ir/scene.json"])
+def test_a_half_saved_scene_does_not_lose_the_film(tmp_path, monkeypatch, name):
+    """The film is made (its speech perhaps paid for) when somebody's save is
+    caught half-way: it is recorded, against the scene it was rendered from."""
+    import nw
+    from cutan.nw import CUTOUT_ANIMATION_SLUG, _films
+
+    def cut_short(root):
+        path = root / name
+        path.write_bytes(path.read_bytes()[: 40 if name.endswith("json") else 0])
+
+    proj = _speaking_project(tmp_path, monkeypatch, during=cut_short)
+    result = nw.genre_op(CUTOUT_ANIMATION_SLUG, "render").run(proj, {})
+    assert result["path"] == "output/main.mp4"
+    assert [f.body["output_name"] for f in _films(proj)] == ["main"]
+
+
+@needs_storage
+def test_a_project_with_no_scene_is_refused(tmp_path, monkeypatch):
+    import nw
+    from nw import GenreOpRefused
+
+    from cutan.nw import CUTOUT_ANIMATION_SLUG
+
+    proj = _speaking_project(tmp_path, monkeypatch)
+    for name in ("scene.md", "ir/scene.json"):
+        (tmp_path / "p" / name).unlink()
+    with pytest.raises(GenreOpRefused, match="no scene"):
+        nw.genre_op(CUTOUT_ANIMATION_SLUG, "render").run(proj, {})

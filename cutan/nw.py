@@ -44,6 +44,7 @@ so ``import an`` stays nw-free. A host imports ``cutan.nw`` explicitly.
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from typing import Callable, Optional
 from uuid import uuid4
@@ -188,12 +189,46 @@ def _scene_body(root: Path) -> dict:
     return {"scene_files": digests}
 
 
-def _record_scene(project) -> object:
-    """Upsert the scene document as the film's authored input; return its id."""
+#: What a render stamps on a dialogue line of ``ir/scene.json``.
+RENDER_STAMPS: tuple[str, ...] = (
+    "start",
+    "duration",
+    "viseme_track",
+    "word_timings",
+    "audio_ref",
+    "viseme_ref",
+    "leveled",
+)
+
+
+def _authored(root: Path) -> Optional[tuple[str, dict]]:
+    """What a person or an agent wrote of the scene: ``scene.md`` as it is, and
+    ``ir/scene.json`` without :data:`RENDER_STAMPS`. ``None`` when it cannot be
+    read, as in the middle of somebody's save."""
+    from an.ir.sync import scene_from_json_doc, unset_unwritten_duration
+
+    md_path, ir_path = (root / rel for rel in SCENE_FILES)
+    try:
+        md = md_path.read_text(encoding="utf-8")
+        doc = json.loads(ir_path.read_text(encoding="utf-8"))
+        scene = unset_unwritten_duration(scene_from_json_doc(doc), md)
+    except Exception:  # noqa: BLE001 - whatever the reason, it cannot be compared
+        return None
+    said = scene.model_dump(mode="json")
+    for shot in said["timeline"]:
+        for line in shot["dialogue"]:
+            for stamp in RENDER_STAMPS:
+                line.pop(stamp, None)
+    return md, said
+
+
+def _record_scene(project, body: dict) -> object:
+    """Upsert the scene document (``body``, a :func:`_scene_body`) as the film's
+    authored input; return its id."""
     return project.graph.upsert_entity(
         tier=SCENE_TIER,
         body_schema_uri=SCENE_SCHEMA_URI,
-        body=_scene_body(Path(project.root)),
+        body=body,
         was_attributed_to=ATTRIBUTION,
     )
 
@@ -302,11 +337,15 @@ def _render(
     Only shots whose inputs changed are re-rendered (an's shot cache);
     ``force_render`` renders every shot. Speech is spoken by each voice's own
     provider: free offline unless a voice declares a paid one (ElevenLabs)."""
+    from an.project import load
     from an.render import render_project
 
     if should_cancel is not None and should_cancel():
         raise GenreOpCancelled("cancelled before rendering")
-    scene_id = _record_scene(project)
+    root = Path(project.root)
+    _scene_body(root)  # refuses a project with no scene
+    load(root, check_kinds=False)  # settles scene.md and its JSON, as the render will
+    rendered, authored = _scene_body(root), _authored(root)
     output = Path(
         render_project(
             project.root,
@@ -315,6 +354,17 @@ def _render(
             echo_warnings=False,
         )
     )
+    # The render writes the speech it made back into the scene, so the scene the
+    # film shows is the one on disk now, unless somebody edited it meanwhile:
+    # then it is the one from before, and the film is stale at once. The files
+    # are digested first, so an edit after that is one the comparison sees.
+    try:
+        written_back = _scene_body(root)
+    except GenreOpRefused:  # the files went away meanwhile
+        written_back = rendered
+    if authored is not None and _authored(root) == authored:
+        rendered = written_back
+    scene_id = _record_scene(project, rendered)
     film = _record_film(project, scene_id, output, output_name=output_name)
     return {"output_name": output_name, "path": film.body["path"]}
 

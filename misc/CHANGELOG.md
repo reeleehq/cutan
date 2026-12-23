@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-23
+- **A film rendered through nw is not stale at once**: the `render` op recorded the scene before the render, which then wrote the speech's timings into `ir/scene.json`, so a first film with dialogue was reported stale. The scene is recorded after the render; one edited while it renders still leaves a stale film.
+
 ## 2026-12-22
 - **The character analyser counts a part only when the compiler draws it** (an#913; an API level 23): `limbs.*`, `swap.view`, `face.*` and `rig.joints`/`rig.limits` read `an.stage.rig.built_slots`, so art that only another skin or a swap key carries, a part a baked face suppresses, or a part nested under an undrawn one (`nesting: bones`) no longer counts. `CHARACTER_ANALYSER_VERSION` 0.6.0 (stored library snapshots are re-analysed); `REQUIRED_AN_API_LEVEL` 23.
 
