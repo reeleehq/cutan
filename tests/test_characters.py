@@ -566,7 +566,7 @@ class TestPromoteSecond:
             assert (parts / "mouth" / f"mouth_{shape}.svg").exists()
 
 
-_NOT_FOLDER_NAMES = ["", ".", "..", " ", ".\u3000", ". .", "../x", "x/..", "a/b", "a\\b", "/abs", "C:x", "a\nb", "a\0b"]
+_NOT_FOLDER_NAMES = ["", ".", "..", ".ned", " ", ".\u3000", ". .", "../x", "x/..", "a/b", "a\\b", "/abs", "C:x", "a\nb", "a\0b"]
 
 
 def _files(root):
@@ -703,3 +703,66 @@ def test_a_folder_made_meanwhile_by_another_is_left_alone(tmp_path, monkeypatch,
         with fresh_folder(folder, overwrite=overwrite):
             raise AssertionError("not reached")
     assert _files(tmp_path) == {"ned": None, "ned/theirs.txt": b"theirs"}
+
+
+@pytest.mark.parametrize("overwrite", [True, False])
+def test_one_call_at_a_time_makes_a_character(tmp_path, overwrite):
+    from cutan.characters.factory import fresh_folder
+
+    folder = tmp_path / "ned"
+    if overwrite:
+        folder.mkdir()
+        (folder / "a.txt").write_text("first", encoding="utf-8")
+    before = _files(tmp_path)
+    with pytest.raises(ZeroDivisionError):
+        with fresh_folder(folder, overwrite=overwrite):
+            with pytest.raises(FileExistsError, match="another call"):
+                with fresh_folder(folder, overwrite=True):
+                    raise AssertionError("not reached")
+            1 / 0
+    assert _files(tmp_path) == before
+
+
+def test_many_calls_at_once_leave_one_whole_character(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from cutan.characters.factory import fresh_folder
+
+    folder = tmp_path / "ned"
+    folder.mkdir()
+    (folder / "0.txt").write_text("first", encoding="utf-8")
+
+    def replace(i):
+        try:
+            with fresh_folder(folder, overwrite=True):
+                for part in "abc":
+                    (folder / f"{part}.txt").write_text(str(i), encoding="utf-8")
+                if i % 2:
+                    raise ValueError
+        except (FileExistsError, ValueError):
+            return False
+        return True
+
+    for _ in range(10):
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(replace, range(8)))
+        names = {p.name for p in folder.iterdir()}
+        assert names in ({"0.txt"}, {"a.txt", "b.txt", "c.txt"})
+        assert len({p.read_text(encoding="utf-8") for p in folder.iterdir()}) == 1
+        assert [p.name for p in tmp_path.iterdir()] == ["ned"]
+
+
+def test_an_error_stays_itself_when_the_unfinished_folder_cannot_move(tmp_path, monkeypatch):
+    from cutan.characters.factory import fresh_folder
+
+    rename = Path.rename
+
+    def in_use(self, target):
+        if Path(target).name == "unfinished":
+            raise PermissionError("in use")
+        return rename(self, target)
+
+    monkeypatch.setattr(Path, "rename", in_use)
+    with pytest.raises(ZeroDivisionError):
+        with fresh_folder(tmp_path / "ned", overwrite=False):
+            1 / 0

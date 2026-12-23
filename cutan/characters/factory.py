@@ -828,7 +828,8 @@ def check_character_name(name: str) -> str:
 
     A character is the folder ``characters/<name>``, which ``overwrite`` replaces,
     so a name that is empty, ``.`` or ``..``, or that holds a path separator or a
-    drive, would stand for some other folder. Any plain folder name is fine; the
+    drive, would stand for some other folder. A name with a leading dot is refused
+    too: the character stores do not list it. Any other folder name is fine; the
     narrower names of a cast are :data:`cutan.characters.cast.NAME_RE`.
 
     >>> check_character_name("amy-v1")
@@ -836,18 +837,19 @@ def check_character_name(name: str) -> str:
     >>> check_character_name("..")
     Traceback (most recent call last):
     ...
-    ValueError: '..' is not a character name: it must name one folder (no path separator or ':', and not only dots or spaces)
+    ValueError: '..' is not a character name: it must name one folder (no path separator or ':', no leading dot, and not only spaces)
     """
     if (
         not isinstance(name, str)
         or not name.replace(".", "").strip()
+        or name.startswith(".")
         or any(c in "/\\:" or ord(c) < 32 for c in name)
         # Windows drops them: "ned." would be the folder "ned"
         or (os.name == "nt" and name[-1] in ". ")
     ):
         raise ValueError(
             f"{name!r} is not a character name: it must name one folder "
-            "(no path separator or ':', and not only dots or spaces)"
+            "(no path separator or ':', no leading dot, and not only spaces)"
         )
     return name
 
@@ -857,7 +859,8 @@ def fresh_folder(folder: Path, *, overwrite: bool):
     """Make ``folder``, empty, for the body to fill; if the body fails, all is as before.
 
     With ``overwrite`` an existing folder is set aside, not deleted, until the body is
-    done. Without it, an existing one raises :class:`FileExistsError`.
+    done. Without it, an existing one raises :class:`FileExistsError`, and so does a
+    second call for the same folder while a first one is at it.
 
     >>> import tempfile
     >>> folder = Path(tempfile.mkdtemp()) / "ned"
@@ -874,7 +877,14 @@ def fresh_folder(folder: Path, *, overwrite: bool):
         if folder.is_symlink() or not folder.is_dir():
             raise NotADirectoryError(folder)
     folder.parent.mkdir(parents=True, exist_ok=True)
-    aside = Path(tempfile.mkdtemp(prefix=".replaced-", dir=folder.parent))
+    aside = folder.with_name(f".replaced-{folder.name}")
+    try:
+        aside.mkdir()  # one call at a time, whatever thread or process it is in
+    except FileExistsError as e:
+        raise FileExistsError(
+            f"{aside} is there: another call is making {folder.name}, or one was stopped "
+            "and the character it was replacing is in that folder"
+        ) from e
     earlier = aside / "earlier"
     made = False  # a folder this call did not make is never touched
     try:
@@ -888,9 +898,12 @@ def fresh_folder(folder: Path, *, overwrite: bool):
             if made and folder.exists():
                 folder.rename(aside / "unfinished")
             if earlier.exists():
+                if folder.exists():
+                    raise FileExistsError(folder)
                 earlier.rename(folder)
         except OSError as e:
-            raise OSError(f"{folder} was not put back: it is in {earlier}") from e
+            if earlier.exists():
+                raise OSError(f"{folder} was not put back: it is in {earlier}") from e
         shutil.rmtree(aside, ignore_errors=True)
         raise
     shutil.rmtree(aside, ignore_errors=True)
