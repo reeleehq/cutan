@@ -807,7 +807,10 @@ def _replace_with_picture(
 
 
 def _subdirs(path: Path) -> list[Path]:
-    return sorted(p for p in path.iterdir() if p.is_dir()) if path.is_dir() else []
+    """The folders in ``path``, without the hidden ones (work in progress, not content)."""
+    if not path.is_dir():
+        return []
+    return sorted(p for p in path.iterdir() if p.is_dir() and p.name[0] != ".")
 
 
 class _OutOfTime(PackError):

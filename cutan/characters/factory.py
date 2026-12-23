@@ -31,6 +31,7 @@ import os
 import shutil
 import tempfile
 import textwrap
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Optional
@@ -875,21 +876,28 @@ def fresh_folder(folder: Path, *, overwrite: bool):
     folder.parent.mkdir(parents=True, exist_ok=True)
     aside = Path(tempfile.mkdtemp(prefix=".replaced-", dir=folder.parent))
     earlier = aside / "earlier"
-    had_one = folder.exists()
+    made = False  # a folder this call did not make is never touched
     try:
-        if had_one:
+        if overwrite and folder.exists():
             folder.rename(earlier)
         folder.mkdir()
+        made = True
         yield folder
     except BaseException:
-        # Moves only, so an error here loses nothing: `earlier` stays in `aside`.
-        if folder.exists() and had_one == earlier.exists():
-            folder.rename(aside / "unfinished")
-        if earlier.exists():
-            earlier.rename(folder)
+        try:  # moves only, so that a failure here loses nothing
+            if made and folder.exists():
+                folder.rename(aside / "unfinished")
+            if earlier.exists():
+                earlier.rename(folder)
+        except OSError as e:
+            raise OSError(f"{folder} was not put back: it is in {earlier}") from e
         shutil.rmtree(aside, ignore_errors=True)
         raise
     shutil.rmtree(aside, ignore_errors=True)
+    if aside.exists():
+        warnings.warn(
+            f"{aside} could not be removed; it holds the earlier {folder.name}"
+        )
 
 
 def _check_style_is_usable(style: str, *, acknowledge_attribution: bool) -> None:

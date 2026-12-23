@@ -677,3 +677,29 @@ def test_a_replaced_character_leaves_nothing_beside_it(tmp_path):
     promote(project, entity="ned", as_="ned", use_dicebear=False, overwrite=True)
     assert [p.name for p in chars.iterdir()] == ["ned"]
     assert not (chars / "ned" / "old.txt").exists()
+
+
+def test_a_missing_entity_replaces_a_character_when_told_to(tmp_path):
+    project, chars = _shelf(tmp_path)
+    desc = promote(project, entity="nobody", as_="ned", use_dicebear=False, overwrite=True)
+    assert desc == chars / "ned" / "character.json"
+
+
+@pytest.mark.parametrize("overwrite", [True, False])
+def test_a_folder_made_meanwhile_by_another_is_left_alone(tmp_path, monkeypatch, overwrite):
+    from cutan.characters.factory import fresh_folder
+
+    folder = tmp_path / "ned"
+    mkdir = Path.mkdir
+
+    def another_is_first(self, *args, **kwargs):
+        if self == folder:
+            mkdir(self)
+            (self / "theirs.txt").write_text("theirs", encoding="utf-8")
+        mkdir(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", another_is_first)
+    with pytest.raises(FileExistsError):
+        with fresh_folder(folder, overwrite=overwrite):
+            raise AssertionError("not reached")
+    assert _files(tmp_path) == {"ned": None, "ned/theirs.txt": b"theirs"}

@@ -60,7 +60,7 @@ def promote(
         directory name under ``assets/characters/`` and the descriptor's
         ``name`` field, so it must be the name of one folder.
     source_svg
-        Optional explicit path to a source SVG. If omitted, the function
+        Optional explicit path to a source SVG, which must exist. If omitted, the function
         looks for ``assets/characters/<entity>.svg`` or
         ``assets/characters/<entity>/<entity>.svg``.
     voice_ref
@@ -89,7 +89,8 @@ def promote(
         raise FileNotFoundError(src)
     target = chars_dir / as_
     if src is None or not src.exists():
-        if overwrite and target.exists() and target.samefile(chars_dir / entity):
+        own = chars_dir / entity
+        if overwrite and target.exists() and own.exists() and target.samefile(own):
             raise FileNotFoundError(f"{target} holds no drawing to promote")
         # Fall back to building from scratch — no inline source means we
         # treat the entity as a name and generate a fresh DiceBear character.
