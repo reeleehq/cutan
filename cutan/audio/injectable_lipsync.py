@@ -30,9 +30,12 @@ Drop-in usage::
 
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Sequence
 
 from an.audio.lipsync import (
+    CACHE_VERSION_ATTR,
     LipSyncProvider,
     VisemeTrack,
     WordTiming,
@@ -45,6 +48,14 @@ from an.audio.tts import AudioClip
 from cutan.audio.phones import PHONES_CACHE_VERSION
 
 
+#: How long a silence between two words must be, seconds, to close the mouth.
+MIN_GAP_FOR_REST: float = 0.20
+
+
+def _digest(value) -> str:
+    return hashlib.sha256(json.dumps(value).encode()).hexdigest()[:16]
+
+
 class StaticWordTimings:
     """A :class:`WordTimingProvider` over a fixed list of timings."""
 
@@ -53,6 +64,17 @@ class StaticWordTimings:
     def __init__(self, words: Sequence[WordTiming], *, label: str = "static") -> None:
         self._words = tuple(words)
         self.name = label
+
+    @property
+    def cache_version(self) -> str:
+        """A digest of the words, so corrected timings are a new mouth track.
+
+        >>> before = StaticWordTimings([("hello", 0.5, 1.0)])
+        >>> after = StaticWordTimings([("hello", 0.4, 1.0)])
+        >>> before.name == after.name, before.cache_version == after.cache_version
+        (True, False)
+        """
+        return _digest([[str(w), float(a), float(b)] for w, a, b in self._words])
 
     def words_for(
         self, audio: AudioClip, *, transcript: str = ""
@@ -82,9 +104,6 @@ class WordTimingsLipSync:
     """
 
     convention: str = "rhubarb"
-    #: A clip's phones are preferred now (an#491, an#727): tracks cached from its
-    #: words alone are re-aligned once.
-    cache_version: str = PHONES_CACHE_VERSION
 
     def __init__(
         self,
@@ -93,7 +112,7 @@ class WordTimingsLipSync:
         char_to_viseme: dict[str, str] | None = None,
         convention: str = "rhubarb",
         rest_viseme: str = _REST_VISEME,
-        min_gap_for_rest: float = 0.20,
+        min_gap_for_rest: float = MIN_GAP_FOR_REST,
     ) -> None:
         self.provider = provider
         self.convention = convention
@@ -108,6 +127,28 @@ class WordTimingsLipSync:
         # Disambiguate cache keys per-provider so swapping providers
         # invalidates the viseme cache.
         return f"word-timings:{getattr(self.provider, 'name', 'unknown')}"
+
+    @property
+    def cache_version(self) -> str:
+        """What re-keys this provider's cached tracks (``an.audio.lipsync.
+        CACHE_VERSION_ATTR``): how a clip's phones are read (an#491, an#727); the
+        word provider's own ``cache_version``, when it states one; and this
+        object's settings, when they are not the defaults.
+
+        A provider whose words can change under one ``name`` states one, as
+        :class:`StaticWordTimings` does; without it the old track is reused.
+        """
+        parts = [PHONES_CACHE_VERSION]
+        words_version = getattr(self.provider, CACHE_VERSION_ATTR, None)
+        if words_version is not None:
+            parts.append(str(words_version))
+        settings = [self._mapping, self.convention, self._rest, self._min_gap]
+        if settings != [_CHAR_TO_VISEME, "rhubarb", _REST_VISEME, MIN_GAP_FOR_REST]:
+            shapes = sorted((str(char), str(v)) for char, v in self._mapping.items())
+            parts.append(
+                _digest([shapes, self.convention, self._rest, float(self._min_gap)])
+            )
+        return "+".join(parts)
 
     #: Built from words, so the track carries them (an#96).
     emits_word_timings: bool = True

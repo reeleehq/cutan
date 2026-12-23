@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 - **A film rendered through nw is not stale at once**: the `render` op recorded the scene before the render, which then wrote the speech's timings into `ir/scene.json`, so a first film with dialogue was reported stale. The scene is recorded after the render; one edited while it renders still leaves a stale film.
+- **Corrected word timings make a new mouth track**: `StaticWordTimings` states a `cache_version`, a digest of its words, and `WordTimingsLipSync` puts it in its own. The key held only the label, so a corrected alignment kept the old mouth shapes. Settings that change the mouth (`char_to_viseme`, `rest_viseme`, `min_gap_for_rest`) are in the key too, when they are not the defaults. Tracks cached through `StaticWordTimings` are aligned once more; no speech is synthesized.
 
 ## 2026-12-22
 - **The character analyser counts a part only when the compiler draws it** (an#913; an API level 23): `limbs.*`, `swap.view`, `face.*` and `rig.joints`/`rig.limits` read `an.stage.rig.built_slots`, so art that only another skin or a swap key carries, a part a baked face suppresses, or a part nested under an undrawn one (`nesting: bones`) no longer counts. `CHARACTER_ANALYSER_VERSION` 0.6.0 (stored library snapshots are re-analysed); `REQUIRED_AN_API_LEVEL` 23.
