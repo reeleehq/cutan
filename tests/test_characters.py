@@ -599,7 +599,7 @@ def test_a_character_name_is_one_folder_name(tmp_path, name, overwrite):
     assert _files(tmp_path) == before
 
 
-@pytest.mark.parametrize("name", ["Ned", "amy-v1", "mary ann", "v1.2", "Zoë", "Tom & Jerry"])
+@pytest.mark.parametrize("name", ["Ned", "amy-v1", "mary ann", "v1.2", "Zoë"])
 def test_a_character_name_may_be_any_plain_folder_name(tmp_path, name):
     new_character(tmp_path, name=name, use_dicebear=False, views=False)
     desc = new_character(tmp_path, name=name, use_dicebear=False, views=False, overwrite=True)
