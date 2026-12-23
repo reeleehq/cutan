@@ -234,6 +234,20 @@ def test_a_font_in_a_scene_file_the_scene_continues_from_is_checked(tmp_path, mo
     assert _refused(report) and names[-1] in report.errors[0], report.errors
 
 
+def test_a_pack_whose_scene_continues_from_another_file_passes(tmp_path, monkeypatch):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    shutil.copyfile(pack / "scene.md", pack / "scene.before.md")
+
+    def continue_it(scene):
+        shot = scene.timeline[0]
+        shot.continue_from = f"scene.before.md#{shot.id}"
+
+    _edit_scene(pack, continue_it)
+    report = check_pack(pack)
+    assert report.ok, report.format()
+
+
 def test_a_scene_that_cannot_be_read_stops_the_steps_that_read_it(tmp_path, monkeypatch):
     _with_this_checkout(monkeypatch)
     pack = _example_copy(tmp_path)
