@@ -57,6 +57,7 @@ problem routes the way every other verifier’s does (an#78).
 | [`add_limits`](#cutan.characters.factory.add_limits)(char_dir, \*[, style, overwrite])     | Write hinge limits onto a character's bones, by part type (cutan#104).                                                                                                                                                                                                                                                                                                                                |
 | [`add_views`](#cutan.characters.factory.add_views)(char_dir)                              | Give a factory character its turnaround (an#197): `back`, `side` and `three_quarter` head and torso art beside the front, a `view` swap set projected onto those two slots, and a pose per view (`swap_poses`) — so `{kind: set, target: <entity>, property: view, value: side}` or [`cutan.motion.turn()`](cutan.motion.html.md#cutan.motion.turn) turns the whole character. |
 | [`brow_cover_unknowable`](#cutan.characters.factory.brow_cover_unknowable)(desc)                      | Whether `desc` is a factory head with a hat whose drawing is not the factory's for its recorded knobs (edited by hand), so its brow cover cannot be derived: only a declared `occluded` can say (an#284).                                                                                                                                                                                             |
+| [`check_character_name`](#cutan.characters.factory.check_character_name)(name)                       | `name`, or a `ValueError` when it is not the name of one folder.                                                                                                                                                                                                                                                                                                                                      |
 | [`declare_mouth_variants`](#cutan.characters.factory.declare_mouth_variants)(descriptor, variants)     | Declare a `viseme@<form>` set per variant on `descriptor` — the set's keys map to `mouth_<shape>_<form>` attachments, which are added to the default skin's `mouth` slot with the neutral mouth's geometry.                                                                                                                                                                                           |
 | [`derived_brow_cover`](#cutan.characters.factory.derived_brow_cover)(desc)                         | What covers a FACTORY head's brows, derived from its recorded knobs (an#284, ADR 0002 decision 2): its hat, as drawn (`_worn_seat()`), measured against the brows' acting range ([`seat_overlap()`](cutan.characters.brows.html.md#cutan.characters.brows.seat_overlap)).                                                                                                                |
 | [`factory_descriptor_source`](#cutan.characters.factory.factory_descriptor_source)(source_svg)            | The descriptor-level source of a character this factory drew, pinned to its drawing.                                                                                                                                                                                                                                                                                                                  |
@@ -384,6 +385,28 @@ be derived: only a declared `occluded` can say (an#284).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
+### cutan.characters.factory.check_character_name(name)
+
+`name`, or a `ValueError` when it is not the name of one folder.
+
+A character is the folder `characters/<name>`, which `overwrite` replaces,
+so a name that is empty, `.` or `..`, or that holds a path separator or a
+drive, would stand for some other folder. A name with a leading dot is refused
+too: the character stores do not list it. Any other folder name is fine; the
+narrower names of a cast are [`cutan.characters.cast.NAME_RE`](cutan.characters.cast.html.md#cutan.characters.cast.NAME_RE).
+
+```pycon
+>>> check_character_name("amy-v1")
+'amy-v1'
+>>> check_character_name("..")
+Traceback (most recent call last):
+...
+ValueError: '..' is not a character name: it must name one folder (no path separator or ':', no leading dot, and not only spaces)
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### cutan.characters.factory.declare_mouth_variants(descriptor, variants)
 
 Declare a `viseme@<form>` set per variant on `descriptor` — the set’s
@@ -539,7 +562,8 @@ Steps:
 Returns the path to the created `character.json`.
 
 Raises [`FileExistsError`](https://docs.python.org/3/builtins/exceptions.html#FileExistsError) if `out_dir/name` already exists and
-`overwrite=False`.
+`overwrite=False`, and [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError) if `name` is not the name of
+one folder ([`check_character_name()`](#cutan.characters.factory.check_character_name)).
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)

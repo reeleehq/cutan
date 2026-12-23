@@ -256,49 +256,52 @@ problem routes the way every other verifier’s does (an#78).</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.brow_cover_unknowable" title="cutan.characters.factory.brow_cover_unknowable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">brow_cover_unknowable</span></code></a>(desc)</p></td>
 <td><p>Whether <code class="docutils literal notranslate"><span class="pre">desc</span></code> is a factory head with a hat whose drawing is not the factory's for its recorded knobs (edited by hand), so its brow cover cannot be derived: only a declared <code class="docutils literal notranslate"><span class="pre">occluded</span></code> can say (an#284).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.declare_mouth_variants" title="cutan.characters.factory.declare_mouth_variants"><code class="xref py py-obj docutils literal notranslate"><span class="pre">declare_mouth_variants</span></code></a>(descriptor, variants)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.check_character_name" title="cutan.characters.factory.check_character_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_character_name</span></code></a>(name)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">name</span></code>, or a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when it is not the name of one folder.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.declare_mouth_variants" title="cutan.characters.factory.declare_mouth_variants"><code class="xref py py-obj docutils literal notranslate"><span class="pre">declare_mouth_variants</span></code></a>(descriptor, variants)</p></td>
 <td><p>Declare a <code class="docutils literal notranslate"><span class="pre">viseme@&lt;form&gt;</span></code> set per variant on <code class="docutils literal notranslate"><span class="pre">descriptor</span></code> — the set's keys map to <code class="docutils literal notranslate"><span class="pre">mouth_&lt;shape&gt;_&lt;form&gt;</span></code> attachments, which are added to the default skin's <code class="docutils literal notranslate"><span class="pre">mouth</span></code> slot with the neutral mouth's geometry.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.derived_brow_cover" title="cutan.characters.factory.derived_brow_cover"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derived_brow_cover</span></code></a>(desc)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.derived_brow_cover" title="cutan.characters.factory.derived_brow_cover"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derived_brow_cover</span></code></a>(desc)</p></td>
 <td><p>What covers a FACTORY head's brows, derived from its recorded knobs (an#284, ADR 0002 decision 2): its hat, as drawn (<code class="xref py py-func docutils literal notranslate"><span class="pre">_worn_seat()</span></code>), measured against the brows' acting range (<a class="reference internal" href="cutan.characters.brows.html#cutan.characters.brows.seat_overlap" title="cutan.characters.brows.seat_overlap"><code class="xref py py-func docutils literal notranslate"><span class="pre">seat_overlap()</span></code></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.factory_descriptor_source" title="cutan.characters.factory.factory_descriptor_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">factory_descriptor_source</span></code></a>(source_svg)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.factory_descriptor_source" title="cutan.characters.factory.factory_descriptor_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">factory_descriptor_source</span></code></a>(source_svg)</p></td>
 <td><p>The descriptor-level source of a character this factory drew, pinned to its drawing.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.factory_source" title="cutan.characters.factory.factory_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">factory_source</span></code></a>(data)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.factory_source" title="cutan.characters.factory.factory_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">factory_source</span></code></a>(data)</p></td>
 <td><p>The per-part source of a part this factory drew, pinned to its bytes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.gaze_travel_for" title="cutan.characters.factory.gaze_travel_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaze_travel_for</span></code></a>([rx, ry, pupil_r])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.gaze_travel_for" title="cutan.characters.factory.gaze_travel_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaze_travel_for</span></code></a>([rx, ry, pupil_r])</p></td>
 <td><p>The pupil's travel per axis, in view-box units: the sclera's clearance minus the pupil's radius — the semi-axes of the inner ellipse the gaze axes' unit circle maps onto.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.new_character" title="cutan.characters.factory.new_character"><code class="xref py py-obj docutils literal notranslate"><span class="pre">new_character</span></code></a>(out_dir, *, name[, seed, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.new_character" title="cutan.characters.factory.new_character"><code class="xref py py-obj docutils literal notranslate"><span class="pre">new_character</span></code></a>(out_dir, *, name[, seed, ...])</p></td>
 <td><p>Build a complete character on disk.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.recording_drawn" title="cutan.characters.factory.recording_drawn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">recording_drawn</span></code></a>(char_dir)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.recording_drawn" title="cutan.characters.factory.recording_drawn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">recording_drawn</span></code></a>(char_dir)</p></td>
 <td><p>Log what the body writes, then record the factory-stamped bytes it wrote at <code class="docutils literal notranslate"><span class="pre">char_dir</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.redraw_digests" title="cutan.characters.factory.redraw_digests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redraw_digests</span></code></a>(descriptor)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.redraw_digests" title="cutan.characters.factory.redraw_digests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redraw_digests</span></code></a>(descriptor)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{path:</span> <span class="pre">sha256}</span></code> of every file the factory draws from <code class="docutils literal notranslate"><span class="pre">descriptor</span></code>'s recipe (an#292).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.scale_part_files" title="cutan.characters.factory.scale_part_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scale_part_files</span></code></a>(paths, scale)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.scale_part_files" title="cutan.characters.factory.scale_part_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scale_part_files</span></code></a>(paths, scale)</p></td>
 <td><p>Rewrite each part SVG's root size by <code class="docutils literal notranslate"><span class="pre">scale</span></code> (its drawing untouched): the compiler draws a part at its own raster size, so that IS its size on screen.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.stage_extent" title="cutan.characters.factory.stage_extent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stage_extent</span></code></a>(desc)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.stage_extent" title="cutan.characters.factory.stage_extent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stage_extent</span></code></a>(desc)</p></td>
 <td><p>How far a character's art reaches above and below its stage point, in scene pixels at <code class="docutils literal notranslate"><span class="pre">stage.scale:</span> <span class="pre">1</span></code>: <code class="docutils literal notranslate"><span class="pre">{"top",</span> <span class="pre">"feet",</span> <span class="pre">"height"}</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.stamp_factory_descriptor" title="cutan.characters.factory.stamp_factory_descriptor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stamp_factory_descriptor</span></code></a>(char_dir)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.stamp_factory_descriptor" title="cutan.characters.factory.stamp_factory_descriptor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stamp_factory_descriptor</span></code></a>(char_dir)</p></td>
 <td><p>Record the factory as the source of the character it just drew at <code class="docutils literal notranslate"><span class="pre">char_dir</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.stamp_factory_parts" title="cutan.characters.factory.stamp_factory_parts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stamp_factory_parts</span></code></a>(char_dir, paths, *[, skip])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.stamp_factory_parts" title="cutan.characters.factory.stamp_factory_parts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stamp_factory_parts</span></code></a>(char_dir, paths, *[, skip])</p></td>
 <td><p>Give each part the factory drew a <code class="docutils literal notranslate"><span class="pre">cc0</span></code> per-part source pinned to its digest.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.stamp_generated_head" title="cutan.characters.factory.stamp_generated_head"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stamp_generated_head</span></code></a>(char_dir, source)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.stamp_generated_head" title="cutan.characters.factory.stamp_generated_head"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stamp_generated_head</span></code></a>(char_dir, source)</p></td>
 <td><p>Pin a generator's <code class="docutils literal notranslate"><span class="pre">source</span></code> (DiceBear's) to the bytes it produced at <code class="docutils literal notranslate"><span class="pre">char_dir</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.stand_on_feet" title="cutan.characters.factory.stand_on_feet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stand_on_feet</span></code></a>(char_dir, *[, undo])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.stand_on_feet" title="cutan.characters.factory.stand_on_feet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stand_on_feet</span></code></a>(char_dir, *[, undo])</p></td>
 <td><p>Convert an existing character to stand on its feet (an#285), or back.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cutan.characters.factory.view_poses" title="cutan.characters.factory.view_poses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">view_poses</span></code></a>([body, head_scale, slots])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cutan.characters.factory.view_poses" title="cutan.characters.factory.view_poses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">view_poses</span></code></a>([body, head_scale, slots])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{view:</span> <span class="pre">{slot:</span> <span class="pre">SlotPose}}</span></code> for the factory's rig built as <code class="docutils literal notranslate"><span class="pre">body</span></code> — what a view does besides swapping art: the back hides the face, the side hides the far eye and arm and slides the near eye and mouth to the profile edge.</p></td>
 </tr>
 </tbody>
@@ -674,6 +677,29 @@ be derived: only a declared <code class="docutils literal notranslate"><span cla
 </dl>
 </dd></dl>
 <dl class="py function">
+<dt class="sig sig-object py" id="cutan.characters.factory.check_character_name">
+<span class="sig-prename descclassname"><span class="pre">cutan.characters.factory.</span></span><span class="sig-name descname"><span class="pre">check_character_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cutan/characters/factory.html#check_character_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.characters.factory.check_character_name" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.characters.factory.check_character_name'">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">name</span></code>, or a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when it is not the name of one folder.</p>
+<p>A character is the folder <code class="docutils literal notranslate"><span class="pre">characters/&lt;name&gt;</span></code>, which <code class="docutils literal notranslate"><span class="pre">overwrite</span></code> replaces,
+so a name that is empty, <code class="docutils literal notranslate"><span class="pre">.</span></code> or <code class="docutils literal notranslate"><span class="pre">..</span></code>, or that holds a path separator or a
+drive, would stand for some other folder. A name with a leading dot is refused
+too: the character stores do not list it. Any other folder name is fine; the
+narrower names of a cast are <a class="reference internal" href="cutan.characters.cast.html#cutan.characters.cast.NAME_RE" title="cutan.characters.cast.NAME_RE"><code class="xref py py-data docutils literal notranslate"><span class="pre">cutan.characters.cast.NAME_RE</span></code></a>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">check_character_name</span><span class="p">(</span><span class="s2">"amy-v1"</span><span class="p">)</span>
+</span><span id="line-2"><span class="go">'amy-v1'</span>
+</span><span id="line-3"><span class="gp">&gt;&gt;&gt; </span><span class="n">check_character_name</span><span class="p">(</span><span class="s2">".."</span><span class="p">)</span>
+</span><span id="line-4"><span class="gt">Traceback (most recent call last):</span>
+</span><span id="line-5"><span class="c">...</span>
+</span><span id="line-6"><span class="gr">ValueError</span>: <span class="n">'..' is not a character name: it must name one folder (no path separator or ':', no leading dot, and not only spaces)</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
 <dt class="sig sig-object py" id="cutan.characters.factory.declare_mouth_variants">
 <span class="sig-prename descclassname"><span class="pre">cutan.characters.factory.</span></span><span class="sig-name descname"><span class="pre">declare_mouth_variants</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">descriptor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variants</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cutan/characters/factory.html#declare_mouth_variants"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#cutan.characters.factory.declare_mouth_variants" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#cutan.characters.factory.declare_mouth_variants'">¶</a></dt>
 <dd><p>Declare a <code class="docutils literal notranslate"><span class="pre">viseme@&lt;form&gt;</span></code> set per variant on <code class="docutils literal notranslate"><span class="pre">descriptor</span></code> — the set’s
@@ -839,7 +865,8 @@ character is complete out of the box.</p></li>
 </ol>
 <p>Returns the path to the created <code class="docutils literal notranslate"><span class="pre">character.json</span></code>.</p>
 <p>Raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileExistsError" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileExistsError</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a> if <code class="docutils literal notranslate"><span class="pre">out_dir/name</span></code> already exists and
-<code class="docutils literal notranslate"><span class="pre">overwrite=False</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">overwrite=False</span></code>, and <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a> if <code class="docutils literal notranslate"><span class="pre">name</span></code> is not the name of
+one folder (<a class="reference internal" href="#cutan.characters.factory.check_character_name" title="cutan.characters.factory.check_character_name"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_character_name()</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
@@ -1054,6 +1081,7 @@ slots a rig has (a rig without the eye stack has no pupils to pose).</p>
 <li><a :data-current="activeSection === '#cutan.characters.factory.add_limits'" class="reference internal" href="#cutan.characters.factory.add_limits"><code class="docutils literal notranslate"><span class="pre">add_limits()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.characters.factory.add_views'" class="reference internal" href="#cutan.characters.factory.add_views"><code class="docutils literal notranslate"><span class="pre">add_views()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.characters.factory.brow_cover_unknowable'" class="reference internal" href="#cutan.characters.factory.brow_cover_unknowable"><code class="docutils literal notranslate"><span class="pre">brow_cover_unknowable()</span></code></a></li>
+<li><a :data-current="activeSection === '#cutan.characters.factory.check_character_name'" class="reference internal" href="#cutan.characters.factory.check_character_name"><code class="docutils literal notranslate"><span class="pre">check_character_name()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.characters.factory.declare_mouth_variants'" class="reference internal" href="#cutan.characters.factory.declare_mouth_variants"><code class="docutils literal notranslate"><span class="pre">declare_mouth_variants()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.characters.factory.derived_brow_cover'" class="reference internal" href="#cutan.characters.factory.derived_brow_cover"><code class="docutils literal notranslate"><span class="pre">derived_brow_cover()</span></code></a></li>
 <li><a :data-current="activeSection === '#cutan.characters.factory.factory_descriptor_source'" class="reference internal" href="#cutan.characters.factory.factory_descriptor_source"><code class="docutils literal notranslate"><span class="pre">factory_descriptor_source()</span></code></a></li>
@@ -1082,7 +1110,7 @@ slots a rig has (a rig without the eye stack has no pupils to pose).</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=8cac2a7c"></script>
+<script src="../_static/documentation_options.js?v=28d4ae65"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

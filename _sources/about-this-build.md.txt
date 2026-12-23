@@ -5,19 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 04:01 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/8a1d1dc4787678711c99923e32ded23300940bf2"><code>8a1d1dc</code></a> on branch <code>main</code>, for **cutan 0.0.150** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 07:09 UTC** from commit <a href="https://github.com/reeleehq/cutan/commit/df2c0ca4fa532f61fe0e0fc04215865191cf708e"><code>df2c0ca</code></a> on branch <code>main</code>, for **cutan 0.0.151** (from <code>pyproject.toml</code>).
 
 :::{warning}
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.150) is behind the latest release on PyPI (0.0.151): `pip install cutan` gives newer code than these docs describe.
+- The documented version (0.0.151) is behind the latest release on PyPI (0.0.152): `pip install cutan` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/cutan/commit/8a1d1dc4787678711c99923e32ded23300940bf2"><code>8a1d1dc4787678711c99923e32ded23300940bf2</code></a> |
+| Commit | <a href="https://github.com/reeleehq/cutan/commit/df2c0ca4fa532f61fe0e0fc04215865191cf708e"><code>df2c0ca4fa532f61fe0e0fc04215865191cf708e</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,9 +28,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>reeleehq/cutan</code> |
-| Run | <a href="https://github.com/reeleehq/cutan/actions/runs/51241610714">51241610714</a> |
+| Run | <a href="https://github.com/reeleehq/cutan/actions/runs/51271304843">51271304843</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>8a1d1dc4787678711c99923e32ded23300940bf2</code> (in the history of the built commit) |
+| Event commit | <code>df2c0ca4fa532f61fe0e0fc04215865191cf708e</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +55,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/cutan/0.0.151/">0.0.151</a>, newer than the documented version (0.0.150).
+Latest release: <a href="https://pypi.org/project/cutan/0.0.152/">0.0.152</a>, newer than the documented version (0.0.151).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/cutan && cd cutan
-git checkout 8a1d1dc4787678711c99923e32ded23300940bf2
+git checkout df2c0ca4fa532f61fe0e0fc04215865191cf708e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

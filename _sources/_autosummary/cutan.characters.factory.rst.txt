@@ -45,6 +45,7 @@ cutan.characters.factory
       add_limits
       add_views
       brow_cover_unknowable
+      check_character_name
       declare_mouth_variants
       derived_brow_cover
       factory_descriptor_source

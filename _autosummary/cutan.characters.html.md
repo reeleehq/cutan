@@ -625,7 +625,8 @@ Steps:
 Returns the path to the created `character.json`.
 
 Raises [`FileExistsError`](https://docs.python.org/3/builtins/exceptions.html#FileExistsError) if `out_dir/name` already exists and
-`overwrite=False`.
+`overwrite=False`, and [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError) if `name` is not the name of
+one folder (`check_character_name()`).
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
@@ -651,7 +652,7 @@ Promote `entity` from `project_dir`’s inline assets into the mall.
     `assets/characters/<entity>.svg`).
   * **as_** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The mall character id to register the result as. Becomes the
     directory name under `assets/characters/` and the descriptor’s
-    `name` field.
+    `name` field, so it must be the name of one folder.
   * **source_svg** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Optional explicit path to a source SVG. If omitted, the function
     looks for `assets/characters/<entity>.svg` or
     `assets/characters/<entity>/<entity>.svg`.
