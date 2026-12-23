@@ -161,6 +161,37 @@ for key, doc in voices.items():
         except Exception as e:
             print(f'  [error] voices/{key}.json: {e}')
 """
+#: Run the same way, on the project the pack was copied into, before any `an` step
+#: reads it: every `font` an asset document or the scene names (a text prop's, an
+#: entity's override, the captions') is a path inside the pack. A document that
+#: cannot be read is the later steps' finding.
+FONT_CHECK = """
+import json, sys
+from pathlib import Path
+from an.ir.sync import read_scene
+from an.stores._common import asset_ref_problem
+project = Path(sys.argv[1])
+def fonts(doc):
+    if isinstance(doc, dict):
+        if isinstance(doc.get('font'), str):
+            yield doc['font']
+        doc = list(doc.values())
+    for item in doc if isinstance(doc, (list, tuple)) else ():
+        yield from fonts(item)
+def documents():
+    for path in sorted((project / 'assets').rglob('*.json')):
+        yield path.relative_to(project).as_posix(), lambda: json.loads(path.read_text(encoding='utf-8'))
+    yield 'scene.md', lambda: read_scene(project).model_dump()
+for name, read in documents():
+    try:
+        doc = read()
+    except (OSError, ValueError):
+        continue
+    for font in fonts(doc):
+        problem = 'is in a home folder (`~`)' if font.startswith('~') else asset_ref_problem(font)
+        if problem:
+            print(f'  [error] {name}: font {font!r} {problem}: the font of a pack is a file inside the pack')
+"""
 SVG_NS = "{http://www.w3.org/2000/svg}"
 SVG_SHAPES = frozenset(
     {"path", "rect", "circle", "ellipse", "polygon", "polyline", "line", "text", "use"}
@@ -866,6 +897,13 @@ def _build_and_check(
     # `an` syncs scene.md and ir/scene.json by age: make the pack's scene the newer.
     later = (project / "ir" / "scene.json").stat().st_mtime + 2
     os.utime(project / "scene.md", (later, later))
+    if not run(
+        [python, *_NO_CWD_PATH, "-c", FONT_CHECK, str(project)],
+        cwd=project,
+        label="fonts",
+    ):
+        return  # the steps below would read the font
+    report.checks.pop()  # a step of its own only when it finds something
 
     for argv in cast:
         run(

@@ -145,6 +145,69 @@ def test_the_report_names_no_server_path(tmp_path, monkeypatch):
     assert str(tmp_path) not in text and "/etc/hostname" not in text and "/root/" not in text
 
 
+def _text_prop(pack: Path, font: str) -> None:
+    prop = pack / "assets" / "props" / "title" / "prop.json"
+    prop.parent.mkdir(parents=True)
+    prop.write_text(json.dumps({"kind": "TextDescriptor", "name": "title", "text": "Hi", "font": font}), encoding="utf-8")
+
+
+def _override_font(pack: Path, font: str) -> None:
+    _text_prop(pack, "fonts/title.ttf")
+    _edit_scene(pack, lambda shot: shot.entities.append(
+        type(shot.entities[0])(id="t", kind="prop", ref="title", overrides={"font": font})))
+
+
+def _caption_font(pack: Path, font: str) -> None:
+    from an.ir.schema import Captions
+
+    _edit_scene(pack, lambda shot: None, captions=Captions(font=font))
+
+
+def _edit_scene(pack: Path, edit, **meta) -> None:
+    from an.ir.sync import ir_to_markdown, markdown_to_ir
+
+    path = pack / "scene.md"
+    scene = markdown_to_ir(path.read_text(encoding="utf-8"))
+    edit(scene.shots[0])
+    for key, value in meta.items():
+        setattr(scene if key in type(scene).model_fields else scene.meta, key, value)
+    path.write_text(ir_to_markdown(scene), encoding="utf-8")
+
+
+@pytest.mark.parametrize("name_font", [_text_prop, _override_font, _caption_font])
+def test_a_font_outside_the_pack_is_refused_whether_or_not_it_exists(tmp_path, monkeypatch, name_font):
+    _with_this_checkout(monkeypatch)
+    there = tmp_path / "there.ttf"
+    there.write_bytes(b"not a font")
+    said = []
+    for n, font in enumerate((there, tmp_path / "missing.ttf")):
+        (tmp_path / str(n)).mkdir()
+        pack = _example_copy(tmp_path / str(n))
+        name_font(pack, str(font))
+        report = check_pack(pack)
+        assert [c.label for c in report.checks if not c.ok] == ["fonts"]
+        assert report.checks[-1].label == "fonts"  # no later step read it
+        assert "inside the pack" in report.errors[0]
+        said.append(report.to_dict(with_output=True))
+    assert said[0] == said[1]
+
+
+@pytest.mark.parametrize("font", ["../../x.ttf", "~/x.ttf", "~root/x.ttf", "C:/x.ttf", "file:///x.ttf"])
+def test_the_other_spellings_of_a_font_outside_the_pack(tmp_path, monkeypatch, font):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    _text_prop(pack, font)
+    assert [c.label for c in check_pack(pack).checks if not c.ok] == ["fonts"]
+
+
+def test_a_font_inside_the_pack_is_left_to_the_engine(tmp_path, monkeypatch):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    _text_prop(pack, "fonts/title.ttf")
+    labels = [c.label for c in check_pack(pack).checks]
+    assert "fonts" not in labels and "scene" in labels
+
+
 def _png(path: Path, size: tuple[int, int]) -> None:
     """A picture with a transparent background and an opaque shape in the middle."""
     from PIL import Image, ImageDraw
