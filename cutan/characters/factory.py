@@ -27,6 +27,7 @@ import hashlib
 import math
 import re
 import json
+import os
 import shutil
 import textwrap
 from dataclasses import dataclass
