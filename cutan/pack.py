@@ -163,15 +163,19 @@ for key, doc in voices.items():
 """
 #: Run the same way, on the project the pack was copied into, before any `an` step
 #: that uses a font: every `font` an asset document or the scene names (a text prop's,
-#: an entity's override, the captions') is a path inside the pack. The scene is loaded
-#: by the engine's own loader and read as the JSON it writes, so both see the same
-#: values; one that cannot be loaded fails here. An asset document that is not JSON
+#: an entity's override, the captions') is a path inside the pack. Any key called `font`
+#: counts, a free-form one too. The scene, and every scene file its shots continue
+#: from, is read by the engine's own reader and as the JSON it writes, so both see the
+#: same values; one that cannot be read fails here. An asset document that is not JSON
 #: is the later steps' finding. A few findings, cut short, are enough.
 FONT_CHECK = """
-import itertools, json, sys
+import itertools, json, sys, warnings
 from pathlib import Path
 import an
+from an.continuity import parse_continue
+from an.ir.sync import read_scene
 from an.stores._common import asset_ref_problem
+warnings.simplefilter('ignore')  # `an validate` reports them
 project = Path(sys.argv[1])
 def fonts(doc):
     if isinstance(doc, dict):
@@ -192,13 +196,21 @@ def findings():
         except (OSError, ValueError):
             continue
         yield from ((name, font) for font in fonts(doc) if problem(font))
-    scene = an.load(project, sync=False, check_kinds=False).scene
-    yield from (('scene.md', font) for font in fonts(json.loads(scene.model_dump_json())) if problem(font))
+    scenes = {'scene.md': an.load(project, sync=False, check_kinds=False).scene}
+    unread = ['scene.md']
+    while unread:
+        name = unread.pop()
+        yield from ((name, font) for font in fonts(json.loads(scenes[name].model_dump_json())) if problem(font))
+        for shot in scenes[name].timeline:
+            other = parse_continue(shot.continue_from)[0] if shot.continue_from else None
+            if other and other not in scenes:
+                scenes[other] = read_scene(project, other)
+                unread.append(other)
 try:
     for name, font in itertools.islice(findings(), 5):
-        print(f'  [error] {name}: font {str(font)[:200]!r} {problem(font)}: the font of a pack is a file inside the pack')
+        print(f'  [error] {name}: font {str(font)[:200]!r} {problem(font)}: a font stays inside the pack, and a pack holds no font files, so leave `font` out')
 except Exception as e:
-    print('  [error] scene.md cannot be read: ' + ' '.join(str(e).split())[:500])
+    print('  [error] the scene cannot be read: ' + ' '.join(str(e).split())[:500])
 """
 SVG_NS = "{http://www.w3.org/2000/svg}"
 SVG_SHAPES = frozenset(

@@ -151,12 +151,12 @@ def _text_prop(pack: Path, font: object) -> None:
     prop.write_text(json.dumps({"kind": "TextDescriptor", "name": "sign_text", "text": "Hi", "font": font}), encoding="utf-8")
 
 
-def _override_font(pack: Path, font: object) -> None:
-    def add(scene):
-        entities = scene.timeline[0].entities
+def _override_font(pack: Path, font: object, *, scene: str = "scene.md") -> None:
+    def add(ir):
+        entities = ir.timeline[0].entities
         entities.append(type(entities[0])(id="t", kind="prop", store="props", ref="title", overrides={"font": font}))
 
-    _edit_scene(pack, add)
+    _edit_scene(pack, add, name=scene)
 
 
 def _caption_font(pack: Path, font: object) -> None:
@@ -165,12 +165,12 @@ def _caption_font(pack: Path, font: object) -> None:
     _edit_scene(pack, lambda scene: setattr(scene.meta, "captions", Captions(font=font)))
 
 
-def _edit_scene(pack: Path, edit) -> None:
+def _edit_scene(pack: Path, edit, *, name: str = "scene.md") -> None:
     import an.genres
     from an.ir.sync import ir_to_markdown, markdown_to_ir
 
     an.genres.load()
-    path = pack / "scene.md"
+    path = pack / name
     scene = markdown_to_ir(path.read_text(encoding="utf-8"))
     edit(scene)
     path.write_text(ir_to_markdown(scene), encoding="utf-8")
@@ -216,12 +216,30 @@ def test_a_font_written_as_yaml_binary_is_read_as_the_engine_reads_it(tmp_path, 
     assert _refused(check_pack(pack))
 
 
+@pytest.mark.parametrize("hops", [1, 2])
+def test_a_font_in_a_scene_file_the_scene_continues_from_is_checked(tmp_path, monkeypatch, hops):
+    _with_this_checkout(monkeypatch)
+    pack = _example_copy(tmp_path)
+    names = ["scene.md", *(f"scene.s{n}.md" for n in range(hops))]
+    for name in names[1:]:
+        shutil.copyfile(pack / "scene.md", pack / name)
+    for name, source in zip(names, names[1:]):
+        def continue_it(scene, source=source):
+            shot = scene.timeline[0]
+            shot.continue_from = f"{source}#{shot.id}"
+
+        _edit_scene(pack, continue_it, name=name)
+    _override_font(pack, "/elsewhere/x.ttf", scene=names[-1])
+    report = check_pack(pack)
+    assert _refused(report) and names[-1] in report.errors[0], report.errors
+
+
 def test_a_scene_that_cannot_be_read_stops_the_steps_that_read_it(tmp_path, monkeypatch):
     _with_this_checkout(monkeypatch)
     pack = _example_copy(tmp_path)
     (pack / "scene.md").write_text("# T\n\n```yaml meta\ntitle: [unclosed\n```\n", encoding="utf-8")
     report = check_pack(pack)
-    assert _refused(report) and "scene.md cannot be read" in report.errors[0], report.errors
+    assert _refused(report) and "the scene cannot be read" in report.errors[0], report.errors
 
 
 def test_the_font_findings_stay_short(tmp_path, monkeypatch):
