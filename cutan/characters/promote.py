@@ -16,7 +16,6 @@ from typing import Any, Optional
 from cutan.characters.descriptor_io import write_descriptor
 from cutan.characters.factory import (
     check_character_name,
-    fresh_folder,
     new_character,
     _synthesize_brow,
     _synthesize_eye_closed,
@@ -60,7 +59,7 @@ def promote(
         directory name under ``assets/characters/`` and the descriptor's
         ``name`` field, so it must be the name of one folder.
     source_svg
-        Optional explicit path to a source SVG, which must exist. If omitted, the function
+        Optional explicit path to a source SVG. If omitted, the function
         looks for ``assets/characters/<entity>.svg`` or
         ``assets/characters/<entity>/<entity>.svg``.
     voice_ref
@@ -85,13 +84,7 @@ def promote(
     # stores make folders on the first write): that reads as "no characters",
     # exactly as an empty folder does; the writes below make it.
     src = _resolve_source(chars_dir, entity, source_svg)
-    if source_svg is not None and not src.is_file():
-        raise FileNotFoundError(src)
-    target = chars_dir / as_
     if src is None or not src.exists():
-        own = chars_dir / entity
-        if overwrite and target.exists() and own.exists() and target.samefile(own):
-            raise FileNotFoundError(f"{target} holds no drawing to promote")
         # Fall back to building from scratch — no inline source means we
         # treat the entity as a name and generate a fresh DiceBear character.
         logger.warning(
@@ -109,78 +102,84 @@ def promote(
             overwrite=overwrite,
         )
 
-    # Read before the target is replaced: the source may be the target's own.
+    target = chars_dir / as_
+    if target.exists():
+        if not overwrite:
+            raise FileExistsError(target)
+        import shutil
+
+        shutil.rmtree(target)
+    target.mkdir(parents=True)
+    parts_dir = target / "parts"
+    parts_dir.mkdir()
+    mouth_dir = parts_dir / "mouth"
+    mouth_dir.mkdir()
+
+    # Normalize and copy
     tree = normalize_svg(src)
+    canonical = target / f"{as_}.svg"
+    write_svg(tree, canonical)
+    pivots = extract_pivots(tree)
 
-    with fresh_folder(target, overwrite=overwrite):
-        parts_dir = target / "parts"
-        parts_dir.mkdir()
-        mouth_dir = parts_dir / "mouth"
-        mouth_dir.mkdir()
+    # Slice known parts
+    sliced: list[str] = []
+    for part_id in (
+        "head",
+        "torso",
+        "arm_l",
+        "arm_r",
+        "leg_l",
+        "leg_r",
+        "brow_l",
+        "brow_r",
+    ):
+        try:
+            part_tree = extract_part(tree, part_id)
+        except KeyError:
+            continue
+        write_svg(part_tree, parts_dir / f"{part_id}.svg")
+        sliced.append(part_id)
 
-        canonical = target / f"{as_}.svg"
-        write_svg(tree, canonical)
-        pivots = extract_pivots(tree)
+    # Try eye variants — if the source has them, use them; otherwise
+    # synthesize so the character is complete.
+    for variant in ("eye_l_open", "eye_l_closed", "eye_r_open", "eye_r_closed"):
+        try:
+            part_tree = extract_part(tree, variant)
+            write_svg(part_tree, parts_dir / f"{variant}.svg")
+            sliced.append(variant)
+        except KeyError:
+            side = "l" if "_l_" in variant else "r"
+            if "open" in variant:
+                _synthesize_eye_open(parts_dir / f"{variant}.svg", side=side)
+            else:
+                _synthesize_eye_closed(parts_dir / f"{variant}.svg", side=side)
 
-        # Slice known parts
-        sliced: list[str] = []
-        for part_id in (
-            "head",
-            "torso",
-            "arm_l",
-            "arm_r",
-            "leg_l",
-            "leg_r",
-            "brow_l",
-            "brow_r",
-        ):
-            try:
-                part_tree = extract_part(tree, part_id)
-            except KeyError:
-                continue
-            write_svg(part_tree, parts_dir / f"{part_id}.svg")
-            sliced.append(part_id)
+    # Brows fallback
+    for variant in ("brow_l", "brow_r"):
+        if not (parts_dir / f"{variant}.svg").exists():
+            side = "l" if variant.endswith("_l") else "r"
+            _synthesize_brow(parts_dir / f"{variant}.svg", side=side)
 
-        # Try eye variants — if the source has them, use them; otherwise
-        # synthesize so the character is complete.
-        for variant in ("eye_l_open", "eye_l_closed", "eye_r_open", "eye_r_closed"):
-            try:
-                part_tree = extract_part(tree, variant)
-                write_svg(part_tree, parts_dir / f"{variant}.svg")
-                sliced.append(variant)
-            except KeyError:
-                side = "l" if "_l_" in variant else "r"
-                if "open" in variant:
-                    _synthesize_eye_open(parts_dir / f"{variant}.svg", side=side)
-                else:
-                    _synthesize_eye_closed(parts_dir / f"{variant}.svg", side=side)
+    # Always write the default mouth set (caller can replace afterwards).
+    write_default_mouths(mouth_dir)
 
-        # Brows fallback
-        for variant in ("brow_l", "brow_r"):
-            if not (parts_dir / f"{variant}.svg").exists():
-                side = "l" if variant.endswith("_l") else "r"
-                _synthesize_brow(parts_dir / f"{variant}.svg", side=side)
-
-        # Always write the default mouth set (caller can replace afterwards).
-        write_default_mouths(mouth_dir)
-
-        # Descriptor
-        descriptor = CharacterDescriptor(
-            name=as_,
-            display_name=as_.replace("-", " ").replace("_", " ").title(),
-            voice_ref=voice_ref,
-            source_svg=f"{as_}.svg",
-            # The illustrator's own joints become the rig. Before an#75 this line
-            # stored `list(pivots.keys())` and dropped every coordinate, so the art
-            # was sliced correctly and then hung on a generic skeleton.
-            bones=bones_from_pivots(pivots),
-            metadata={
-                "promoted_from": entity,
-                "sliced_parts": sliced,
-                "pivots_detected": sorted(pivots),
-            },
-        )
-        return write_descriptor(target, descriptor)
+    # Descriptor
+    descriptor = CharacterDescriptor(
+        name=as_,
+        display_name=as_.replace("-", " ").replace("_", " ").title(),
+        voice_ref=voice_ref,
+        source_svg=f"{as_}.svg",
+        # The illustrator's own joints become the rig. Before an#75 this line
+        # stored `list(pivots.keys())` and dropped every coordinate, so the art
+        # was sliced correctly and then hung on a generic skeleton.
+        bones=bones_from_pivots(pivots),
+        metadata={
+            "promoted_from": entity,
+            "sliced_parts": sliced,
+            "pivots_detected": sorted(pivots),
+        },
+    )
+    return write_descriptor(target, descriptor)
 
 
 def _resolve_source(

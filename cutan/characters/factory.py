@@ -27,11 +27,8 @@ import hashlib
 import math
 import re
 import json
-import os
 import shutil
-import tempfile
 import textwrap
-import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Optional
@@ -854,65 +851,6 @@ def check_character_name(name: str) -> str:
     return name
 
 
-@contextlib.contextmanager
-def fresh_folder(folder: Path, *, overwrite: bool):
-    """Make ``folder``, empty, for the body to fill; if the body fails, all is as before.
-
-    With ``overwrite`` an existing folder is set aside, not deleted, until the body is
-    done. Without it, an existing one raises :class:`FileExistsError`, and so does a
-    second call for the same folder while a first one is at it.
-
-    >>> import tempfile
-    >>> folder = Path(tempfile.mkdtemp()) / "ned"
-    >>> with fresh_folder(folder, overwrite=False):
-    ...     _ = (folder / "a.txt").write_text("first")
-    >>> with contextlib.suppress(ZeroDivisionError), fresh_folder(folder, overwrite=True):
-    ...     _ = 1 / 0
-    >>> (folder / "a.txt").read_text()
-    'first'
-    """
-    if folder.exists():
-        if not overwrite:
-            raise FileExistsError(folder)
-        if folder.is_symlink() or not folder.is_dir():
-            raise NotADirectoryError(folder)
-    folder.parent.mkdir(parents=True, exist_ok=True)
-    aside = folder.with_name(f".replaced-{folder.name}")
-    try:
-        aside.mkdir()  # one call at a time, whatever thread or process it is in
-    except FileExistsError as e:
-        raise FileExistsError(
-            f"{aside} is there: another call is making {folder.name}, or one was stopped "
-            "and the character it was replacing is in that folder"
-        ) from e
-    earlier = aside / "earlier"
-    made = False  # a folder this call did not make is never touched
-    try:
-        if overwrite and folder.exists():
-            folder.rename(earlier)
-        folder.mkdir()
-        made = True
-        yield folder
-    except BaseException:
-        try:  # moves only, so that a failure here loses nothing
-            if made and folder.exists():
-                folder.rename(aside / "unfinished")
-            if earlier.exists():
-                if folder.exists():
-                    raise FileExistsError(folder)
-                earlier.rename(folder)
-        except OSError as e:
-            if earlier.exists():
-                raise OSError(f"{folder} was not put back: it is in {earlier}") from e
-        shutil.rmtree(aside, ignore_errors=True)
-        raise
-    shutil.rmtree(aside, ignore_errors=True)
-    if aside.exists():
-        warnings.warn(
-            f"{aside} could not be removed; it holds the earlier {folder.name}"
-        )
-
-
 def _check_style_is_usable(style: str, *, acknowledge_attribution: bool) -> None:
     """Refuse a style whose licence puts a duty on the user, unless acknowledged.
 
@@ -1183,190 +1121,185 @@ def new_character(
             "a DiceBear avatar's is not. Pass use_dicebear=False (`--offline`)."
         )
     out = Path(out_dir) / name
-    with fresh_folder(out, overwrite=overwrite):
-        parts_dir = out / "parts"
-        parts_dir.mkdir()
-        mouth_dir = parts_dir / "mouth"
-        mouth_dir.mkdir()
+    if out.exists():
+        if not overwrite:
+            raise FileExistsError(out)
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    parts_dir = out / "parts"
+    parts_dir.mkdir()
+    mouth_dir = parts_dir / "mouth"
+    mouth_dir.mkdir()
 
-        # Step 1 & 2: source art
-        seed_used = seed or name
-        seat = _hat_seat(hat, float(head_scale))
-        looks = _resolve_looks(
-            seed_used,
-            palette_,
-            hat=hat,
-            hat_seat=seat.transform,
-            hair_style=hair_style,
-            hair_length=hair_length,
-            clothing_pattern=pattern,
-        )
-        metadata: dict[str, object] = {"art_provenance": "fallback_geometric"}
-        source: AssetSource | None = None
-        if use_dicebear:
-            _check_style_is_usable(
-                style, acknowledge_attribution=acknowledge_attribution
-            )
-            try:
-                avatar = fetch_dicebear(seed_used, style=style)
-                metadata = {
-                    "art_provenance": "dicebear",
-                    "dicebear_style": style,
-                    "dicebear_seed": seed_used,
-                }
-                source = dicebear_source(style, seed=seed_used)
-            except RuntimeError as e:
-                avatar = looks.head_svg
-                metadata = {
-                    "art_provenance": "fallback_geometric",
-                    "dicebear_error": str(e),
-                }
-        else:
+    # Step 1 & 2: source art
+    seed_used = seed or name
+    seat = _hat_seat(hat, float(head_scale))
+    looks = _resolve_looks(
+        seed_used,
+        palette_,
+        hat=hat,
+        hat_seat=seat.transform,
+        hair_style=hair_style,
+        hair_length=hair_length,
+        clothing_pattern=pattern,
+    )
+    metadata: dict[str, object] = {"art_provenance": "fallback_geometric"}
+    source: AssetSource | None = None
+    if use_dicebear:
+        _check_style_is_usable(style, acknowledge_attribution=acknowledge_attribution)
+        try:
+            avatar = fetch_dicebear(seed_used, style=style)
+            metadata = {
+                "art_provenance": "dicebear",
+                "dicebear_style": style,
+                "dicebear_seed": seed_used,
+            }
+            source = dicebear_source(style, seed=seed_used)
+        except RuntimeError as e:
             avatar = looks.head_svg
-        head_is_ours = avatar is looks.head_svg
+            metadata = {
+                "art_provenance": "fallback_geometric",
+                "dicebear_error": str(e),
+            }
+    else:
+        avatar = looks.head_svg
+    head_is_ours = avatar is looks.head_svg
 
-        canonical = wrap_dicebear_for_an(avatar, name=name)
-        canonical_path = out / f"{name}.svg"
-        _drawn.write_text(canonical_path, canonical, encoding="utf-8")
+    canonical = wrap_dicebear_for_an(avatar, name=name)
+    canonical_path = out / f"{name}.svg"
+    _drawn.write_text(canonical_path, canonical, encoding="utf-8")
 
-        # Step 3: write self-contained per-part SVGs (centered, sized to fill
-        # their own canvas). Done independently of the canonical for clean
-        # texture loading in Pixi.
-        tree = normalize_svg(canonical_path)
-        pivots = extract_pivots(tree)
-        roles: dict[str, dict[str, str]] = {}
-        _write_head_part(
-            parts_dir / "head.svg", avatar, height=REFERENCE_HEAD_HEIGHT * head_scale
-        )
-        if head_is_ours:
-            roles["parts/head.svg"] = looks.head_roles
-        roles["parts/torso.svg"] = _write_torso_part(
-            parts_dir / "torso.svg",
-            clothing=looks.clothing,
-            accent=looks.accent,
+    # Step 3: write self-contained per-part SVGs (centered, sized to fill
+    # their own canvas). Done independently of the canonical for clean
+    # texture loading in Pixi.
+    tree = normalize_svg(canonical_path)
+    pivots = extract_pivots(tree)
+    roles: dict[str, dict[str, str]] = {}
+    _write_head_part(
+        parts_dir / "head.svg", avatar, height=REFERENCE_HEAD_HEIGHT * head_scale
+    )
+    if head_is_ours:
+        roles["parts/head.svg"] = looks.head_roles
+    roles["parts/torso.svg"] = _write_torso_part(
+        parts_dir / "torso.svg",
+        clothing=looks.clothing,
+        accent=looks.accent,
+        body=body,
+        sash=looks.accessory if sash else None,
+        pattern=looks.pattern,
+    )
+    for side in ("l", "r"):
+        roles[f"parts/arm_{side}.svg"] = _write_arm_part(
+            parts_dir / f"arm_{side}.svg",
+            side=side,
+            color=looks.clothing,
+            hand=looks.hand,
             body=body,
-            sash=looks.accessory if sash else None,
             pattern=looks.pattern,
         )
-        for side in ("l", "r"):
-            roles[f"parts/arm_{side}.svg"] = _write_arm_part(
-                parts_dir / f"arm_{side}.svg",
-                side=side,
-                color=looks.clothing,
-                hand=looks.hand,
-                body=body,
-                pattern=looks.pattern,
-            )
-            roles[f"parts/leg_{side}.svg"] = _write_leg_part(
-                parts_dir / f"leg_{side}.svg", side=side, color=looks.leg, body=body
-            )
-
-        # Step 4: default mouths, plus the form variants (an#98)
-        variants = (
-            DEFAULT_MOUTH_VARIANTS if mouth_variants is None else dict(mouth_variants)
+        roles[f"parts/leg_{side}.svg"] = _write_leg_part(
+            parts_dir / f"leg_{side}.svg", side=side, color=looks.leg, body=body
         )
-        write_default_mouths(mouth_dir, variants=variants)
 
-        # Step 5: derived parts (eyes, brows)
-        _synthesize_eye_open(parts_dir / "eye_l_open.svg", side="l")
-        _synthesize_eye_closed(parts_dir / "eye_l_closed.svg", side="l")
-        _synthesize_eye_open(parts_dir / "eye_r_open.svg", side="r")
-        _synthesize_eye_closed(parts_dir / "eye_r_closed.svg", side="r")
-        _synthesize_brow(parts_dir / "brow_l.svg", side="l", color=looks.brow)
-        _synthesize_brow(parts_dir / "brow_r.svg", side="r", color=looks.brow)
-        for side in ("l", "r"):
-            roles[f"parts/eye_{side}_open.svg"] = {PUPIL_COLOUR: "pupil"}
-            roles[f"parts/brow_{side}.svg"] = {looks.brow: "hair"}
+    # Step 4: default mouths, plus the form variants (an#98)
+    variants = (
+        DEFAULT_MOUTH_VARIANTS if mouth_variants is None else dict(mouth_variants)
+    )
+    write_default_mouths(mouth_dir, variants=variants)
 
-        # Step 6: descriptor. `face_overlay` is DECLARED here (an#87): a DiceBear
-        # avatar has its face baked into the head SVG, so the overlay face parts
-        # and the viseme channel are suppressed by this fact — the compiler no
-        # longer sniffs metadata.art_provenance, which is provenance again.
-        if not head_is_ours:
-            # A DiceBear head carries its own skin and hair, which this factory did
-            # not draw and cannot tag. Tagging them on the body alone would let a
-            # pack repaint the hands and brows and not the face — so the body
-            # keeps them untagged too, and the compiler says the pack could not
-            # reach this rig's skin/hair.
-            roles = {
-                part: kept
-                for part, m in roles.items()
-                if (kept := {lit: r for lit, r in m.items() if r not in HEAD_ART_ROLES})
-            }
-        descriptor = CharacterDescriptor(
-            name=name,
-            display_name=name.title(),
-            voice_ref=voice_ref,
-            source_svg=f"{name}.svg",
-            face_overlay=metadata.get("art_provenance") != "dicebear",
-            metadata={**metadata, "pivots_detected": list(pivots.keys())},
-            source=source,
-            colour_roles=roles,
-            **(
-                {}
-                if build == DFLT_BUILD and head_scale == 1.0
-                else {"bones": _bones_for(body, head_scale=head_scale)}
-            ),
-        )
-        if head_is_ours:  # the factory's brows rest below its own hairline (cutan#61)
-            for slot_name in BROW_SLOTS:
-                for att in (
-                    descriptor.skins["default"].slots.get(slot_name, {}).values()
-                ):
-                    att.y = round(att.y + BROW_DROP, 1)
-        # A hat that still covers the brows, worn as high and as flat as it goes,
-        # is NOT stored (an#284): the analyser derives it from the recorded knobs
-        # and seat (`derived_brow_cover`), so the answer never goes stale.
-        declare_mouth_variants(descriptor, variants)
-        descriptor.metadata["seed"] = seed_used
-        # The knobs, recorded only when set — so a default character's descriptor
-        # carries nothing it did not carry before them.
-        for key, value, default in (
-            ("build", build, DFLT_BUILD),
-            ("hat", hat, DFLT_HAT),
-            # Where the hat was worn, as drawn: a redraw reads this, never a
-            # recomputation that a later preset or pose could move (review-278 M2).
-            ("hat_seat", seat.transform, None),
-            ("hair_style", hair_style, DFLT_HAIR_STYLE),
-            ("hair_length", hair_length, DFLT_HAIR_LENGTH),
-            ("sash", sash, False),
-            ("palette", dict(palette_), {}),
-            (
-                "clothing_pattern",
-                pattern.as_dict() if pattern is not None else None,
-                None,
-            ),
-        ):
-            if value != default:
-                descriptor.metadata[key] = value
-        if feet_origin:
-            # The root bone is the ground contact (an#285); its parent-relative
-            # position is its world position, having no parent.
-            root = next(b for b in descriptor.bones if b.parent is None)
-            descriptor.origin = (root.x, root.y)
-        desc_path = write_descriptor(out, descriptor)
-        if gaze and descriptor.face_overlay:
-            add_gaze(out)  # the lid's fill is read off the head art it just wrote
-            _factory_half_lid(out)  # a glare reads (cutan#61)
-        if head_scale != 1.0:
-            _scale_face(out, head_scale)
-        if views and head_is_ours:
-            add_views(out)
-        # Last, so every part is stamped with the bytes it finally has. A DiceBear
-        # head is not this factory's drawing: it keeps the descriptor's source.
-        stamp_factory_parts(
-            out,
-            _attachment_paths(out)
-            - ({"parts/head.svg"} if not head_is_ours else set()),
-        )
-        if source is None:
-            # The descriptor says who made the character (an#251): the factory,
-            # pinned to the drawing the parts were cut from.
-            stamp_factory_descriptor(out)
-        else:
-            # DiceBear's source speaks only for DiceBear's bytes (review-259 S1):
-            # pinned on the head it drew and on the drawing wrapping it.
-            stamp_generated_head(out, source)
+    # Step 5: derived parts (eyes, brows)
+    _synthesize_eye_open(parts_dir / "eye_l_open.svg", side="l")
+    _synthesize_eye_closed(parts_dir / "eye_l_closed.svg", side="l")
+    _synthesize_eye_open(parts_dir / "eye_r_open.svg", side="r")
+    _synthesize_eye_closed(parts_dir / "eye_r_closed.svg", side="r")
+    _synthesize_brow(parts_dir / "brow_l.svg", side="l", color=looks.brow)
+    _synthesize_brow(parts_dir / "brow_r.svg", side="r", color=looks.brow)
+    for side in ("l", "r"):
+        roles[f"parts/eye_{side}_open.svg"] = {PUPIL_COLOUR: "pupil"}
+        roles[f"parts/brow_{side}.svg"] = {looks.brow: "hair"}
+
+    # Step 6: descriptor. `face_overlay` is DECLARED here (an#87): a DiceBear
+    # avatar has its face baked into the head SVG, so the overlay face parts
+    # and the viseme channel are suppressed by this fact — the compiler no
+    # longer sniffs metadata.art_provenance, which is provenance again.
+    if not head_is_ours:
+        # A DiceBear head carries its own skin and hair, which this factory did
+        # not draw and cannot tag. Tagging them on the body alone would let a
+        # pack repaint the hands and brows and not the face — so the body
+        # keeps them untagged too, and the compiler says the pack could not
+        # reach this rig's skin/hair.
+        roles = {
+            part: kept
+            for part, m in roles.items()
+            if (kept := {lit: r for lit, r in m.items() if r not in HEAD_ART_ROLES})
+        }
+    descriptor = CharacterDescriptor(
+        name=name,
+        display_name=name.title(),
+        voice_ref=voice_ref,
+        source_svg=f"{name}.svg",
+        face_overlay=metadata.get("art_provenance") != "dicebear",
+        metadata={**metadata, "pivots_detected": list(pivots.keys())},
+        source=source,
+        colour_roles=roles,
+        **(
+            {}
+            if build == DFLT_BUILD and head_scale == 1.0
+            else {"bones": _bones_for(body, head_scale=head_scale)}
+        ),
+    )
+    if head_is_ours:  # the factory's brows rest below its own hairline (cutan#61)
+        for slot_name in BROW_SLOTS:
+            for att in descriptor.skins["default"].slots.get(slot_name, {}).values():
+                att.y = round(att.y + BROW_DROP, 1)
+    # A hat that still covers the brows, worn as high and as flat as it goes,
+    # is NOT stored (an#284): the analyser derives it from the recorded knobs
+    # and seat (`derived_brow_cover`), so the answer never goes stale.
+    declare_mouth_variants(descriptor, variants)
+    descriptor.metadata["seed"] = seed_used
+    # The knobs, recorded only when set — so a default character's descriptor
+    # carries nothing it did not carry before them.
+    for key, value, default in (
+        ("build", build, DFLT_BUILD),
+        ("hat", hat, DFLT_HAT),
+        # Where the hat was worn, as drawn: a redraw reads this, never a
+        # recomputation that a later preset or pose could move (review-278 M2).
+        ("hat_seat", seat.transform, None),
+        ("hair_style", hair_style, DFLT_HAIR_STYLE),
+        ("hair_length", hair_length, DFLT_HAIR_LENGTH),
+        ("sash", sash, False),
+        ("palette", dict(palette_), {}),
+        ("clothing_pattern", pattern.as_dict() if pattern is not None else None, None),
+    ):
+        if value != default:
+            descriptor.metadata[key] = value
+    if feet_origin:
+        # The root bone is the ground contact (an#285); its parent-relative
+        # position is its world position, having no parent.
+        root = next(b for b in descriptor.bones if b.parent is None)
+        descriptor.origin = (root.x, root.y)
+    desc_path = write_descriptor(out, descriptor)
+    if gaze and descriptor.face_overlay:
+        add_gaze(out)  # the lid's fill is read off the head art it just wrote
+        _factory_half_lid(out)  # a glare reads (cutan#61)
+    if head_scale != 1.0:
+        _scale_face(out, head_scale)
+    if views and head_is_ours:
+        add_views(out)
+    # Last, so every part is stamped with the bytes it finally has. A DiceBear
+    # head is not this factory's drawing: it keeps the descriptor's source.
+    stamp_factory_parts(
+        out,
+        _attachment_paths(out) - ({"parts/head.svg"} if not head_is_ours else set()),
+    )
+    if source is None:
+        # The descriptor says who made the character (an#251): the factory,
+        # pinned to the drawing the parts were cut from.
+        stamp_factory_descriptor(out)
+    else:
+        # DiceBear's source speaks only for DiceBear's bytes (review-259 S1):
+        # pinned on the head it drew and on the drawing wrapping it.
+        stamp_generated_head(out, source)
     return desc_path
 
 
