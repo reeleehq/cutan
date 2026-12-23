@@ -27,6 +27,7 @@ import hashlib
 import math
 import re
 import json
+import os
 import shutil
 import textwrap
 from dataclasses import dataclass
@@ -820,6 +821,37 @@ def stand_on_feet(char_dir: str | Path, *, undo: bool = False) -> dict[str, Any]
     }
 
 
+def check_character_name(name: str) -> str:
+    """``name``, or a ``ValueError`` when it is not the name of one folder.
+
+    A character is the folder ``characters/<name>``, which ``overwrite`` replaces,
+    so a name that is empty, ``.`` or ``..``, or that holds a path separator or a
+    drive, would stand for some other folder. A name with a leading dot is refused
+    too: the character stores do not list it. Any other folder name is fine; the
+    narrower names of a cast are :data:`cutan.characters.cast.NAME_RE`.
+
+    >>> check_character_name("amy-v1")
+    'amy-v1'
+    >>> check_character_name("..")
+    Traceback (most recent call last):
+    ...
+    ValueError: '..' is not a character name: it must name one folder (no path separator or ':', no leading dot, and not only spaces)
+    """
+    if (
+        not isinstance(name, str)
+        or not name.replace(".", "").strip()
+        or name.startswith(".")
+        or any(c in "/\\:" or ord(c) < 32 for c in name)
+        # Windows drops them: "ned." would be the folder "ned"
+        or (os.name == "nt" and name[-1] in ". ")
+    ):
+        raise ValueError(
+            f"{name!r} is not a character name: it must name one folder "
+            "(no path separator or ':', no leading dot, and not only spaces)"
+        )
+    return name
+
+
 def _check_style_is_usable(style: str, *, acknowledge_attribution: bool) -> None:
     """Refuse a style whose licence puts a duty on the user, unless acknowledged.
 
@@ -1061,8 +1093,10 @@ def new_character(
     Returns the path to the created ``character.json``.
 
     Raises :class:`FileExistsError` if ``out_dir/name`` already exists and
-    ``overwrite=False``.
+    ``overwrite=False``, and :class:`ValueError` if ``name`` is not the name of
+    one folder (:func:`check_character_name`).
     """
+    check_character_name(name)
     palette_ = _check_palette(palette)
     pattern = parse_clothing_pattern(clothing_pattern)
     if pattern is not None and pattern.base and palette_.get("clothing"):

@@ -15,6 +15,7 @@ from typing import Any, Optional
 
 from cutan.characters.descriptor_io import write_descriptor
 from cutan.characters.factory import (
+    check_character_name,
     new_character,
     _synthesize_brow,
     _synthesize_eye_closed,
@@ -56,7 +57,7 @@ def promote(
     as_
         The mall character id to register the result as. Becomes the
         directory name under ``assets/characters/`` and the descriptor's
-        ``name`` field.
+        ``name`` field, so it must be the name of one folder.
     source_svg
         Optional explicit path to a source SVG. If omitted, the function
         looks for ``assets/characters/<entity>.svg`` or
@@ -74,6 +75,7 @@ def promote(
 
     Returns the path to the new ``character.json``.
     """
+    check_character_name(as_)
     pdir = Path(project_dir)
     chars_dir = pdir / "assets" / "characters"
     if not pdir.is_dir():
