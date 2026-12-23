@@ -564,3 +564,74 @@ class TestPromoteSecond:
         # Mouth set is the offline fallback
         for shape in MOUTH_SHAPES:
             assert (parts / "mouth" / f"mouth_{shape}.svg").exists()
+
+
+_NOT_FOLDER_NAMES = ["", ".", "..", " ", ". .", "../x", "x/..", "a/b", "a\\b", "/abs", "C:x", "a\nb", "a\0b"]
+
+
+def _files(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def _shelf(tmp_path):
+    """A project with one character, a neighbour folder, and a file beside both."""
+    chars = tmp_path / "project" / "assets" / "characters"
+    new_character(chars, name="ned", use_dicebear=False, views=False)
+    (chars.parent / "x").mkdir()
+    (chars.parent / "x" / "note.txt").write_text("kept", encoding="utf-8")
+    return tmp_path / "project", chars
+
+
+@pytest.mark.parametrize("overwrite", [True, False])
+@pytest.mark.parametrize("name", _NOT_FOLDER_NAMES)
+def test_a_character_name_is_one_folder_name(tmp_path, name, overwrite):
+    project, chars = _shelf(tmp_path)
+    before = _files(tmp_path)
+    with pytest.raises(ValueError, match="character name"):
+        new_character(chars, name=name, use_dicebear=False, overwrite=overwrite)
+    with pytest.raises(ValueError, match="character name"):
+        promote(project, entity="ned", as_=name, use_dicebear=False, overwrite=overwrite)
+    with pytest.raises(ValueError, match="character name"):
+        promote(project, entity="nobody", as_=name, use_dicebear=False, overwrite=overwrite)
+    assert _files(tmp_path) == before
+
+
+@pytest.mark.parametrize("name", ["Ned", "amy-v1", "mary ann", "v1.2", "Zoë"])
+def test_a_character_name_may_be_any_plain_folder_name(tmp_path, name):
+    new_character(tmp_path, name=name, use_dicebear=False, views=False)
+    desc = new_character(tmp_path, name=name, use_dicebear=False, views=False, overwrite=True)
+    assert desc == tmp_path / name / "character.json"
+
+
+def test_the_new_command_refuses_a_name_that_is_not_a_folder_name(tmp_path):
+    from cutan.characters.cli import new
+
+    _, chars = _shelf(tmp_path)
+    before = _files(tmp_path)
+    assert "character name" in str(new(".", out_dir=str(chars), offline=True, overwrite=True))
+    assert _files(tmp_path) == before
+
+
+def test_a_refused_style_leaves_the_character_as_it_was(tmp_path):
+    new_character(tmp_path, name="ned", use_dicebear=False, views=False)
+    before = _files(tmp_path)
+    with pytest.raises(ValueError, match="acknowledge"):
+        new_character(tmp_path, name="ned", style="adventurer", overwrite=True)
+    assert _files(tmp_path) == before
+
+
+def test_a_character_can_be_promoted_over_itself(tmp_path):
+    project, chars = _shelf(tmp_path)
+    desc = promote(project, entity="ned", as_="ned", use_dicebear=False, overwrite=True)
+    assert desc == chars / "ned" / "character.json"
+    assert (chars / "ned" / "ned.svg").is_file()
+
+
+def test_an_unreadable_source_leaves_the_target_as_it_was(tmp_path):
+    project, chars = _shelf(tmp_path)
+    broken = tmp_path / "broken.svg"
+    broken.write_text("<svg", encoding="utf-8")
+    before = _files(tmp_path)
+    with pytest.raises(Exception):
+        promote(project, entity="ned", as_="ned", source_svg=broken, use_dicebear=False, overwrite=True)
+    assert _files(tmp_path) == before

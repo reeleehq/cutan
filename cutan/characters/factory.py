@@ -820,6 +820,34 @@ def stand_on_feet(char_dir: str | Path, *, undo: bool = False) -> dict[str, Any]
     }
 
 
+def check_character_name(name: str) -> str:
+    """``name``, or a ``ValueError`` when it is not the name of one folder.
+
+    A character is the folder ``characters/<name>``, which ``overwrite`` replaces,
+    so a name that is empty, ``.`` or ``..``, or that holds a path separator or a
+    drive, would stand for some other folder. Any plain folder name is fine; the
+    narrower names of a cast are :data:`cutan.characters.cast.NAME_RE`.
+
+    >>> check_character_name("amy-v1")
+    'amy-v1'
+    >>> check_character_name("..")
+    Traceback (most recent call last):
+    ...
+    ValueError: '..' is not a character name: it must name one folder (no path separator or ':', and not only dots or spaces)
+    """
+    if (
+        not isinstance(name, str)
+        or not name.strip(" .")
+        or not name.strip()
+        or any(c in "/\\:" or ord(c) < 32 for c in name)
+    ):
+        raise ValueError(
+            f"{name!r} is not a character name: it must name one folder "
+            "(no path separator or ':', and not only dots or spaces)"
+        )
+    return name
+
+
 def _check_style_is_usable(style: str, *, acknowledge_attribution: bool) -> None:
     """Refuse a style whose licence puts a duty on the user, unless acknowledged.
 
@@ -1061,8 +1089,10 @@ def new_character(
     Returns the path to the created ``character.json``.
 
     Raises :class:`FileExistsError` if ``out_dir/name`` already exists and
-    ``overwrite=False``.
+    ``overwrite=False``, and :class:`ValueError` if ``name`` is not the name of
+    one folder (:func:`check_character_name`).
     """
+    check_character_name(name)
     palette_ = _check_palette(palette)
     pattern = parse_clothing_pattern(clothing_pattern)
     if pattern is not None and pattern.base and palette_.get("clothing"):
@@ -1087,6 +1117,8 @@ def new_character(
             "hats and hair are drawn for the offline head (its geometry is known); "
             "a DiceBear avatar's is not. Pass use_dicebear=False (`--offline`)."
         )
+    if use_dicebear:
+        _check_style_is_usable(style, acknowledge_attribution=acknowledge_attribution)
     out = Path(out_dir) / name
     if out.exists():
         if not overwrite:
@@ -1113,7 +1145,6 @@ def new_character(
     metadata: dict[str, object] = {"art_provenance": "fallback_geometric"}
     source: AssetSource | None = None
     if use_dicebear:
-        _check_style_is_usable(style, acknowledge_attribution=acknowledge_attribution)
         try:
             avatar = fetch_dicebear(seed_used, style=style)
             metadata = {
