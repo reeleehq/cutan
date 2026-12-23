@@ -6,6 +6,7 @@ the declared genre must not claim an engine it does not have.
 """
 
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -242,7 +243,48 @@ def _edit_json(root):
     os.utime(path, (later, later))
 
 
+def _set_voice_loudness(root):
+    path = root / "ir" / "scene.json"
+    doc = json.loads(path.read_text())
+    doc["meta"]["voice_loudness"] = {"target_lufs": -20.0}
+    path.write_text(json.dumps(doc))
+    later = path.stat().st_mtime + 5
+    os.utime(path, (later, later))
+
+
 @needs_storage
-@pytest.mark.parametrize("edit", [_edit_markdown, _edit_json])
+@pytest.mark.parametrize("edit", [_edit_markdown, _edit_json, _set_voice_loudness])
 def test_a_scene_edited_while_it_renders_leaves_a_stale_film(tmp_path, monkeypatch, edit):
     assert _stale_after_render(_speaking_project(tmp_path, monkeypatch, during=edit)) == [True]
+
+
+@needs_storage
+@pytest.mark.parametrize("name", ["scene.md", "ir/scene.json"])
+def test_a_half_saved_scene_does_not_lose_the_film(tmp_path, monkeypatch, name):
+    """The film is made (its speech perhaps paid for) when somebody's save is
+    caught half-way: it is recorded, against the scene it was rendered from."""
+    import nw
+    from cutan.nw import CUTOUT_ANIMATION_SLUG, _films
+
+    def cut_short(root):
+        path = root / name
+        path.write_bytes(path.read_bytes()[: 40 if name.endswith("json") else 0])
+
+    proj = _speaking_project(tmp_path, monkeypatch, during=cut_short)
+    result = nw.genre_op(CUTOUT_ANIMATION_SLUG, "render").run(proj, {})
+    assert result["path"] == "output/main.mp4"
+    assert [f.body["output_name"] for f in _films(proj)] == ["main"]
+
+
+@needs_storage
+def test_a_project_with_no_scene_is_refused(tmp_path, monkeypatch):
+    import nw
+    from nw import GenreOpRefused
+
+    from cutan.nw import CUTOUT_ANIMATION_SLUG
+
+    proj = _speaking_project(tmp_path, monkeypatch)
+    for name in ("scene.md", "ir/scene.json"):
+        (tmp_path / "p" / name).unlink()
+    with pytest.raises(GenreOpRefused, match="no scene"):
+        nw.genre_op(CUTOUT_ANIMATION_SLUG, "render").run(proj, {})

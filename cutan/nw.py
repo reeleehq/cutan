@@ -189,15 +189,37 @@ def _scene_body(root: Path) -> dict:
     return {"scene_files": digests}
 
 
-def _authored(root: Path) -> tuple[bytes, str]:
-    """What a person or an agent wrote of the scene, and nothing a render stamps:
-    ``scene.md`` as it is, and what ``ir/scene.json`` says in ``scene.md``'s terms
-    (speech timings and audio keys are JSON only)."""
-    from an.ir.sync import ir_to_markdown, scene_from_json_doc
+#: What a render stamps on a dialogue line of ``ir/scene.json``.
+RENDER_STAMPS: tuple[str, ...] = (
+    "start",
+    "duration",
+    "viseme_track",
+    "word_timings",
+    "audio_ref",
+    "viseme_ref",
+    "leveled",
+)
 
-    md, ir = (root / rel for rel in SCENE_FILES)
-    scene = scene_from_json_doc(json.loads(ir.read_text(encoding="utf-8")))
-    return md.read_bytes(), ir_to_markdown(scene)
+
+def _authored(root: Path) -> Optional[tuple[str, dict]]:
+    """What a person or an agent wrote of the scene: ``scene.md`` as it is, and
+    ``ir/scene.json`` without :data:`RENDER_STAMPS`. ``None`` when it cannot be
+    read, as in the middle of somebody's save."""
+    from an.ir.sync import scene_from_json_doc, unset_unwritten_duration
+
+    md_path, ir_path = (root / rel for rel in SCENE_FILES)
+    try:
+        md = md_path.read_text(encoding="utf-8")
+        doc = json.loads(ir_path.read_text(encoding="utf-8"))
+        scene = unset_unwritten_duration(scene_from_json_doc(doc), md)
+    except Exception:  # noqa: BLE001 - whatever the reason, it cannot be compared
+        return None
+    said = scene.model_dump(mode="json")
+    for shot in said["timeline"]:
+        for line in shot["dialogue"]:
+            for stamp in RENDER_STAMPS:
+                line.pop(stamp, None)
+    return md, said
 
 
 def _record_scene(project, body: dict) -> object:
@@ -321,6 +343,7 @@ def _render(
     if should_cancel is not None and should_cancel():
         raise GenreOpCancelled("cancelled before rendering")
     root = Path(project.root)
+    _scene_body(root)  # refuses a project with no scene
     load(root, check_kinds=False)  # settles scene.md and its JSON, as the render will
     rendered, authored = _scene_body(root), _authored(root)
     output = Path(
@@ -333,9 +356,14 @@ def _render(
     )
     # The render writes the speech it made back into the scene, so the scene the
     # film shows is the one on disk now, unless somebody edited it meanwhile:
-    # then it is the one from before, and the film is stale at once.
-    if _authored(root) == authored:
-        rendered = _scene_body(root)
+    # then it is the one from before, and the film is stale at once. The files
+    # are digested first, so an edit after that is one the comparison sees.
+    try:
+        written_back = _scene_body(root)
+    except GenreOpRefused:  # the files went away meanwhile
+        written_back = rendered
+    if authored is not None and _authored(root) == authored:
+        rendered = written_back
     scene_id = _record_scene(project, rendered)
     film = _record_film(project, scene_id, output, output_name=output_name)
     return {"output_name": output_name, "path": film.body["path"]}
